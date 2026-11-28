@@ -90,6 +90,19 @@ Non c'è niente da compilare: quello che finisce sul ramo `main` va online da so
    `<style>`), metti `Temi.bottone()` accanto a `Suoni.bottone()`, ridisegna su `document.addEventListener('temi:cambio', …)`
    e in fondo al tuo CSS dai lo stile alle tue carte coi gettoni `--t-*` (vedi «Temi» più sotto).
 
+## App
+
+La Sala giochi si installa come un'app: sul telefono va nella schermata Home e si apre a tutto schermo.
+Su Android e sui computer con Chrome o Edge la pagina iniziale mostra «Installa l'app»; su iPhone e iPad lo stesso
+pulsante spiega come fare da Safari («Condividi» → «Aggiungi alla schermata Home»). Sull'iPhone l'app ha una memoria
+sua, separata da quella di Safari.
+
+- `manifest.webmanifest` (radice): nome, colori, icone (`icone/`, disegnate da noi), apertura a tutto schermo.
+- `lib/ambiente.js` lo collega in ogni pagina, aggiunge l'icona e i meta per iPhone e registra `sw.js`.
+- `sw.js`: chiede sempre prima alla rete (le modifiche arrivano subito) e tiene una copia di pagine, script,
+  immagini e caratteri già usati; senza rete, o se la rete tarda più di 4 secondi, usa la copia. Così i giochi già
+  aperti una volta funzionano anche offline contro il computer o sullo stesso telefono. MQTT e Supabase non passano da qui.
+
 ## Come funziona l'online di Gran Bazar
 
 Ogni partita è un documento JSON con un numero di versione (`v`) e un `nonce`.
