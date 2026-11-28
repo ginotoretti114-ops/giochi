@@ -425,6 +425,7 @@ html[data-mondo="natale"] .card .lbl { font-family: var(--t-font); font-size: cl
 <script src="motore.js"></script>
 <script>window.GB_HUB_URL = "../";</script>
 <script src="../lib/mqtt.min.js"></script>
+<script src="../lib/stanze.js"></script>
 <script src="../lib/suoni.js"></script>
 <script>
 (function () {
@@ -787,9 +788,21 @@ html[data-mondo="natale"] .card .lbl { font-family: var(--t-font); font-size: cl
       if (!s) return null;
       var o = E.clone(s); o.id = id; return o;
     }).filter(Boolean);
-    if (!rooms.length) return '<p class="muted">Nessuna partita ancora: creane una e manda il link al tuo amico.</p>';
+    if (!rooms.length) return '<p class="muted">Nessuna partita ancora: creane una e manda il link o il codice al tuo amico.</p>';
     rooms.sort(function (x, y) { return (y.updatedAt || 0) - (x.updatedAt || 0); });
     return '<ul class="games">' + rooms.map(gameItemHTML).join('') + '</ul>';
+  }
+  // Entrare in una partita col codice letto sul telefono di chi l'ha creata (va bene anche il link intero).
+  function codiceHTML() {
+    return '<label class="lab" for="codice">Hai un codice?</label>' +
+      '<div style="display:flex;gap:8px"><input id="codice" class="field" style="flex:1;min-width:0" maxlength="80" autocomplete="off" autocapitalize="characters" spellcheck="false" enterkeyhint="go" placeholder="Es. ABC DEF" aria-label="Codice della partita" value="' + esc(ui.codice || '') + '">' +
+      '<button type="button" class="btn" data-act="codice">Entra</button></div>' +
+      (ui.codiceErr ? '<p class="err small" role="alert" style="margin:0">' + esc(ui.codiceErr) + '</p>' : '');
+  }
+  // Il codice della partita, grande, da dettare a chi non ha il link.
+  function codiceMostraHTML(id) {
+    return '<p style="margin:0">Codice della partita<b style="display:block;font-size:28px;line-height:1.25;letter-spacing:.16em;white-space:nowrap">' + Stanze.mostraCodice(id) + '</b>' +
+      '<span class="muted small">Chi non ha il link lo scrive in «Hai un codice?», nella prima pagina del gioco.</span></p>';
   }
   function lobbyHTML() {
     var saved = ui.local && ui.local.status !== 'gameOver';
@@ -800,6 +813,7 @@ html[data-mondo="natale"] .card .lbl { font-family: var(--t-font); font-size: cl
       '<section class="panel"><div class="row-between"><label class="lab" for="nm">Il tuo nome al tavolo</label>' + netChipHTML() + '</div>' +
       '<input id="nm" class="field" maxlength="24" autocomplete="nickname" placeholder="Come ti chiamano?" value="' + esc(ui.name) + '">' +
       '<button type="button" class="btn primary wide" data-act="new"' + (ui.online === 'up' ? '' : ' disabled') + '>' + label + '</button>' +
+      codiceHTML() +
       (ui.online === 'down' || ui.online === 'off' ? '<p class="muted small" style="margin:0">Non riesco a raggiungere i server di gioco. Controlla la connessione: riprovo da solo.</p>' : '') +
       '</section>' +
       (isWide() ? '</div><div class="col-r">' : '') + '<section class="panel"><h2 class="h2">Le tue partite</h2>' + roomsListHTML() + '</section>' +
@@ -808,7 +822,7 @@ html[data-mondo="natale"] .card .lbl { font-family: var(--t-font); font-size: cl
       (saved ? '<button type="button" class="linkbtn" data-act="local-reset">Ricomincia da capo</button>' : '') + '</section>' +
       '<section class="panel howto"><h2 class="h2">Per giocare con un amico</h2><ol>' +
       '<li>Scrivi il tuo nome e tocca <b>Nuova partita online</b>.</li>' +
-      '<li>Manda il link della partita al tuo amico, per esempio su WhatsApp.</li>' +
+      '<li>Manda il link della partita al tuo amico, per esempio su WhatsApp, oppure dagli il codice.</li>' +
       '<li>Lui lo apre, scrive il suo nome e si siede. Il tavolo si aggiorna da solo a ogni mossa, anche se giocate a ore di distanza.</li>' +
       '</ol></section>' +
       '<p class="note">Le mosse passano da due server pubblici gratuiti (HiveMQ ed EMQX), senza account: viaggiano solo i nomi e le carte. Ogni partita resta salvata anche sui vostri telefoni.</p>' +
@@ -831,8 +845,9 @@ html[data-mondo="natale"] .card .lbl { font-family: var(--t-font); font-size: cl
     var top = '<header class="topbar"><button class="linkbtn" data-act="lobby">‹ Partite</button><span class="round">Tavolo apparecchiato' + netDot() + '</span><button class="linkbtn" data-act="rules">Regole</button></header>';
     if (seat === 0) {
       var url = shareUrl(ui.gameId), canShare = typeof navigator.share === 'function';
-      return top + '<section class="panel">' + fanHTML() + '<h2 class="h2">Manda il link al tuo amico</h2>' +
+      return top + '<section class="panel">' + fanHTML() + '<h2 class="h2">Manda il link o il codice al tuo amico</h2>' +
         '<p style="margin:0">Quando lo apre e si siede, le carte vengono distribuite e si comincia.</p>' +
+        codiceMostraHTML(ui.gameId) +
         '<input id="share-url" class="field share" readonly value="' + esc(url) + '" aria-label="Link della partita">' +
         '<div class="btnrow">' + (canShare ? '<button type="button" class="btn primary" data-act="share">Condividi…</button>' : '') +
         '<button type="button" class="btn' + (canShare ? '' : ' primary') + '" data-act="copy">' + (ui.copied ? 'Copiato!' : 'Copia link') + '</button></div>' +
@@ -847,7 +862,7 @@ html[data-mondo="natale"] .card .lbl { font-family: var(--t-font); font-size: cl
     if (!ui.game) {
       if (ui.online === 'off') return shellHTML('Il gioco online non riesce a partire in questo browser: prova ad aprire il link con Chrome o Safari.', true);
       return ui.gameMissing
-        ? shellHTML('Non trovo ancora questa partita. Si carica appena l\'altro giocatore apre la pagina; controlla anche che il link sia completo.', true)
+        ? shellHTML('Non trovo ancora questa partita. Si carica appena l\'altro giocatore apre la pagina; controlla anche il codice o il link.', true)
         : shellHTML('Cerco la partita…');
     }
     if (ui.game.status === 'waiting') return waitingHTML(ui.game);
@@ -1244,7 +1259,7 @@ html[data-mondo="natale"] .card .lbl { font-family: var(--t-font); font-size: cl
     if (ui.online !== 'up') return;
     var name = (ui.name || '').trim() || 'Giocatore 1';
     LS.set('gb-name', name);
-    var id = rnd36(10);
+    var id = Stanze.codice();
     var s = E.newGame({ key: ui.myKey, name: name });
     s.nonce = rnd36(10);
     addRoom(id); saveRoom(id, s);
@@ -1334,8 +1349,17 @@ html[data-mondo="natale"] .card .lbl { font-family: var(--t-font); font-size: cl
     share: function () {
       var s = ui.game;
       var text = (s ? nameOf(s, 0) : 'Un amico') + ' ti sfida a Gran Bazar: apri il link e siediti al tavolo.';
-      if (navigator.share) navigator.share({ title: 'Gran Bazar', text: text, url: shareUrl(ui.gameId) }).catch(function () { /* annullato */ });
+      if (navigator.share) navigator.share({ title: 'Gran Bazar', text: text + ' Codice: ' + Stanze.mostraCodice(ui.gameId) + '.', url: shareUrl(ui.gameId) }).catch(function () { /* annullato */ });
       else actions.copy();
+    },
+    codice: function () {
+      var id = Stanze.leggiCodice(ui.codice);
+      if (!id) {
+        ui.codiceErr = (ui.codice || '').trim() ? 'Il codice è di 6 lettere e cifre: controlla di averlo scritto giusto.' : 'Scrivi il codice che vedi sul telefono di chi ha creato la partita.';
+        render(); return;
+      }
+      ui.codice = ''; ui.codiceErr = '';
+      go('#partita-' + id);
     },
     copy: function () {
       var url = shareUrl(ui.gameId);
@@ -1395,10 +1419,12 @@ html[data-mondo="natale"] .card .lbl { font-family: var(--t-font); font-size: cl
   document.addEventListener('input', function (ev) {
     var t = ev.target;
     if (t.id === 'nm') { ui.name = t.value; LS.set('gb-name', t.value); }
+    else if (t.id === 'codice') { ui.codice = t.value; ui.codiceErr = ''; }
     else if (t.id === 'ln1') { ui.ln1 = t.value; LS.set('gb-ln1', t.value); }
     else if (t.id === 'ln2') { ui.ln2 = t.value; LS.set('gb-ln2', t.value); }
   });
   document.addEventListener('keydown', function (ev) {
+    if (ev.key === 'Enter' && ev.target && ev.target.id === 'codice') { ev.preventDefault(); actions.codice(); return; }
     if (ev.key === 'Escape' && ui.sheet) { ui.sheet = null; render(); }
   });
 
