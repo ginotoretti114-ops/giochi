@@ -6,7 +6,7 @@ https://ginotoretti114-ops.github.io/giochi/
 ## Giochi
 
 - **Gran Bazar** (`gran-bazar/`): gioco di carte per due mercanti. Si gioca online
-  (chi crea la partita manda il link all'altro) oppure passandosi lo stesso telefono.
+  (chi crea la partita manda il link all'altro, o gli dà il codice) oppure passandosi lo stesso telefono.
 - **Sottozero** (`sottozero/`): da 2 a 8 giocatori, ognuno con una griglia di carte coperte da
   scambiare e scoprire; vince chi, dopo i round scelti (3, 5 o 9), ha meno punti. Online o sullo stesso telefono.
 - **Piccante** (`piccante/`): gioco a prese da 2 a 8 giocatori con scommessa. Ogni presa sbagliata è un
@@ -101,6 +101,11 @@ rimanda le versioni più recenti che conosce, così i due server si riallineano 
 
 I server sono pubblici: chi conosce il codice della partita può leggerla. Per questo nelle
 partite ci sono solo i nomi scelti dai giocatori e le carte.
+
+Il codice è l'id della partita: 6 caratteri facili da dettare (`Stanze.codice()`, senza 0, o, 1, i, l),
+mostrati in sala d'attesa come «ABC DEF» (`Stanze.mostraCodice`). Chi non ha il link lo scrive nella
+lobby, in «Hai un codice?»: `Stanze.leggiCodice` accetta maiuscole, spazi, trattini, il link intero e
+anche i vecchi id di 10 caratteri. Gran Bazar include `lib/stanze.js` solo per questi codici.
 
 Le regole stanno in `gran-bazar/motore.js`, `sottozero/motore.js`, `piccante/motore.js` e `diavolerie/motore.js`
 (codice puro, senza interfaccia). Sottozero, Piccante e Diavolerie usano lo stesso schema tramite `lib/stanze.js`. Nota: i punti delle carte azione di Sottozero
@@ -234,5 +239,6 @@ node stalla-matta/test/bot.test.js             # i bot dei tre livelli uno contr
 node valanga/test/motore.test.js               # mazzo, penalità che si sommano, 0 e 7, roulette, 25 carte + 210 partite da 2 a 8 giocatori
 node valanga/test/bot.test.js                  # i bot dei tre livelli uno contro l'altro
 node lib/test/profilo.test.js                  # esperienza, medaglie, sfide del giorno e unione tra dispositivi
+node lib/test/stanze.test.js                   # codici delle partite online: come nascono, si leggono e si mostrano
 PARTITE=3000 node gran-bazar/test/motore.test.js
 ```

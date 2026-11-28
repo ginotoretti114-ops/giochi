@@ -890,9 +890,21 @@ html[data-mondo="draghi"] .pc.back { background: radial-gradient(circle at 50% 0
   function roomsListHTML() {
     if (!net) return '<p class="muted">Il gioco online non è disponibile in questo browser.</p>';
     var rooms = net.elenco().map(function (id) { var s = net.carica(id); if (!s) return null; var o = K.clone(s); o.id = id; return o; }).filter(Boolean);
-    if (!rooms.length) return '<p class="muted">Nessuna partita ancora: creane una e manda il link ai tuoi amici.</p>';
+    if (!rooms.length) return '<p class="muted">Nessuna partita ancora: creane una e manda il link o il codice ai tuoi amici.</p>';
     rooms.sort(function (a, b) { return (b.updatedAt || 0) - (a.updatedAt || 0); });
     return '<ul class="games">' + rooms.map(gameItemHTML).join('') + '</ul>';
+  }
+  // Entrare in una partita col codice letto sul telefono di chi l'ha creata (va bene anche il link intero).
+  function codiceHTML() {
+    return '<label class="lab" for="codice">Hai un codice?</label>' +
+      '<div style="display:flex;gap:8px"><input id="codice" class="field" style="flex:1;min-width:0" maxlength="80" autocomplete="off" autocapitalize="characters" spellcheck="false" enterkeyhint="go" placeholder="Es. ABC DEF" aria-label="Codice della partita" value="' + esc(ui.codice || '') + '">' +
+      '<button type="button" class="btn" data-act="codice">Entra</button></div>' +
+      (ui.codiceErr ? '<p class="err small" role="alert" style="margin:0">' + esc(ui.codiceErr) + '</p>' : '');
+  }
+  // Il codice della partita, grande, da dettare a chi non ha il link.
+  function codiceMostraHTML(id) {
+    return '<p style="margin:0">Codice della partita<b style="display:block;font-size:28px;line-height:1.25;letter-spacing:.16em;white-space:nowrap">' + Stanze.mostraCodice(id) + '</b>' +
+      '<span class="muted small">Chi non ha il link lo scrive in «Hai un codice?», nella prima pagina del gioco.</span></p>';
   }
   function lobbyHTML() {
     var saved = ui.local && ui.local.status !== 'gameOver';
@@ -904,6 +916,7 @@ html[data-mondo="draghi"] .pc.back { background: radial-gradient(circle at 50% 0
       '<input id="nm" class="field" maxlength="20" autocomplete="nickname" placeholder="Come ti chiamano?" value="' + esc(ui.name) + '">' +
       modesHTML() +
       '<button type="button" class="btn primary wide" data-act="new"' + (ui.online === 'up' ? '' : ' disabled') + '>' + label + '</button>' +
+      codiceHTML() +
       (ui.online === 'down' || ui.online === 'off' ? '<p class="muted small" style="margin:0">Non riesco a raggiungere i server di gioco. Controlla la connessione: riprovo da solo.</p>' : '') +
       '</section>' +
       (isWide() ? '</div><div class="col-r">' : '') + '<section class="panel"><h2 class="h2">Le tue partite</h2>' + roomsListHTML() + '</section>' +
@@ -912,7 +925,7 @@ html[data-mondo="draghi"] .pc.back { background: radial-gradient(circle at 50% 0
       (saved ? '<button type="button" class="linkbtn" data-act="local-reset">Ricomincia da capo</button>' : '') + '</section>' +
       '<section class="panel howto"><h2 class="h2">Per giocare online</h2><ol>' +
       '<li>Scrivi il tuo nome, scegli le missioni e tocca <b>Nuova partita online</b>.</li>' +
-      '<li>Manda il link della partita agli amici, per esempio su WhatsApp: possono sedersi fino a 8 giocatori.</li>' +
+      '<li>Manda il link della partita agli amici, per esempio su WhatsApp, oppure dai loro il codice: possono sedersi fino a 8 giocatori.</li>' +
       '<li>Quando ci siete tutti, chi ha creato la partita tocca <b>Inizia</b>. Ognuno vede solo le sue carte e il tavolo si aggiorna da solo.</li></ol></section>' +
       '<p class="note">Le mosse passano da due server pubblici gratuiti (HiveMQ ed EMQX), senza account: viaggiano solo i nomi e le carte. Ogni partita resta salvata anche sui vostri telefoni.</p>' +
       '<p class="foot"><button type="button" class="linkbtn accent" data-act="rules">Regole in breve</button></p>' + (isWide() ? '</div></div>' : '');
@@ -940,7 +953,7 @@ html[data-mondo="draghi"] .pc.back { background: radial-gradient(circle at 50% 0
       return '<li><span class="n">' + (i + 1) + '</span><span>' + hn(s, i) + '</span><span class="tag">' + (i === s.host ? 'ha creato la partita' : '') + (i === seat ? (i === s.host ? ' · tu' : 'tu') : '') + '</span></li>';
     }).join('') + '</ul>';
     var url = shareUrl(ui.gameId), canShare = typeof navigator.share === 'function';
-    var share = '<input id="share-url" class="field share" readonly value="' + esc(url) + '" aria-label="Link della partita">' +
+    var share = codiceMostraHTML(ui.gameId) + '<input id="share-url" class="field share" readonly value="' + esc(url) + '" aria-label="Link della partita">' +
       '<div class="btnrow">' + (canShare ? '<button type="button" class="btn primary" data-act="share">Condividi…</button>' : '') +
       '<button type="button" class="btn' + (canShare ? '' : ' primary') + '" data-act="copy">' + (ui.copied ? 'Copiato!' : 'Copia link') + '</button></div>';
     var body;
@@ -949,7 +962,7 @@ html[data-mondo="draghi"] .pc.back { background: radial-gradient(circle at 50% 0
         '<label class="lab" for="nm">Il tuo nome</label><input id="nm" class="field" maxlength="20" autocomplete="nickname" placeholder="Come ti chiamano?" value="' + esc(ui.name) + '">' +
         '<button type="button" class="btn primary wide" data-act="join"' + (ui.online === 'up' ? '' : ' disabled') + '>' + (ui.online === 'up' ? 'Siediti al tavolo' : 'Mi collego…') + '</button>';
     } else if (seat === s.host) {
-      body = '<p style="margin:0">Manda il link agli amici. Quando ci siete tutti, distribuisci le carte.</p>' + share +
+      body = '<p style="margin:0">Manda il link o il codice agli amici. Quando ci siete tutti, distribuisci le carte.</p>' + share +
         '<button type="button" class="btn primary wide" data-act="start"' + (s.seats.length >= 2 && ui.online === 'up' ? '' : ' disabled') + '>' +
         (s.seats.length >= 2 ? 'Inizia con ' + s.seats.length + ' giocatori' : 'Serve almeno un altro giocatore') + '</button>';
     } else {
@@ -961,7 +974,7 @@ html[data-mondo="draghi"] .pc.back { background: radial-gradient(circle at 50% 0
   function onlineGameHTML() {
     if (!ui.game) {
       if (!net || ui.online === 'off') return shellHTML('Il gioco online non riesce a partire in questo browser: prova ad aprire il link con Chrome o Safari.', true);
-      return ui.gameMissing ? shellHTML('Non trovo ancora questa partita. Si carica appena qualcuno del tavolo apre la pagina; controlla anche che il link sia completo.', true) : shellHTML('Cerco la partita…');
+      return ui.gameMissing ? shellHTML('Non trovo ancora questa partita. Si carica appena qualcuno del tavolo apre la pagina; controlla anche il codice o il link.', true) : shellHTML('Cerco la partita…');
     }
     if (ui.game.status === 'waiting') return waitingHTML(ui.game);
     return boardHTML(ui.game);
@@ -1261,7 +1274,7 @@ html[data-mondo="draghi"] .pc.back { background: radial-gradient(circle at 50% 0
     if (!net || ui.online !== 'up') return;
     var name = (ui.name || '').trim() || 'Giocatore 1';
     LS.set('pc-name', name);
-    var id = rnd36(10);
+    var id = Stanze.codice();
     var s = K.newGame({ key: ui.myKey, name: name, missions: ui.missions });
     s.nonce = net.nonce();
     net.aggiungi(id); net.salva(id, s); net.guarda(id); net.pubblica(id, s);
@@ -1330,8 +1343,17 @@ html[data-mondo="draghi"] .pc.back { background: radial-gradient(circle at 50% 0
     'show-result': function () { ui.hideResultKey = null; render(); },
     share: function () {
       var s = ui.game, text = (s ? nameOf(s, s.host) : 'Un amico') + ' ti invita a Piccante: apri il link e siediti al tavolo.';
-      if (navigator.share) navigator.share({ title: 'Piccante', text: text, url: shareUrl(ui.gameId) }).catch(function () { /* annullato */ });
+      if (navigator.share) navigator.share({ title: 'Piccante', text: text + ' Codice: ' + Stanze.mostraCodice(ui.gameId) + '.', url: shareUrl(ui.gameId) }).catch(function () { /* annullato */ });
       else actions.copy();
+    },
+    codice: function () {
+      var id = Stanze.leggiCodice(ui.codice);
+      if (!id) {
+        ui.codiceErr = (ui.codice || '').trim() ? 'Il codice è di 6 lettere e cifre: controlla di averlo scritto giusto.' : 'Scrivi il codice che vedi sul telefono di chi ha creato la partita.';
+        render(); return;
+      }
+      ui.codice = ''; ui.codiceErr = '';
+      go('#partita-' + id);
     },
     copy: function () {
       var done = function () { ui.copied = true; render(); setTimeout(function () { ui.copied = false; render(); }, 2200); };
@@ -1409,10 +1431,12 @@ html[data-mondo="draghi"] .pc.back { background: radial-gradient(circle at 50% 0
   document.addEventListener('input', function (ev) {
     var t = ev.target;
     if (t.id === 'nm') { ui.name = t.value; LS.set('pc-name', t.value); }
+    else if (t.id === 'codice') { ui.codice = t.value; ui.codiceErr = ''; }
     else if (t.id === 'jv') { setJv(+t.value); updateJolly(); }
     else if (/^ln-\d+$/.test(t.id)) { ui.localNames[+t.id.slice(3)] = t.value; LS.set('pc-lnames', JSON.stringify(ui.localNames)); }
   });
-  document.addEventListener('keydown', function (ev) { if (ev.key === 'Escape' && ui.sheet) { ui.sheet = null; render(); } });
+  document.addEventListener('keydown', function (ev) {
+    if (ev.key === 'Enter' && ev.target && ev.target.id === 'codice') { ev.preventDefault(); actions.codice(); return; } if (ev.key === 'Escape' && ui.sheet) { ui.sheet = null; render(); } });
   var resizeTimer = null;
   window.addEventListener('resize', function () {
     clearTimeout(resizeTimer);
