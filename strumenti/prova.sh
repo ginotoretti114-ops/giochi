@@ -67,6 +67,14 @@ for f in pathlib.Path(sys.argv[1]).rglob('*.html'):
     if 'name="robots"' not in s:
         s = s.replace('<head>', '<head>\n<meta name="robots" content="noindex">', 1)
         f.write_text(s, encoding='utf-8')
+# l'app del sito di prova si chiama in un altro modo, così sul telefono non si confonde con quella vera
+m = pathlib.Path(sys.argv[1]) / 'manifest.webmanifest'
+if m.exists():
+    import json
+    d = json.loads(m.read_text(encoding='utf-8'))
+    d['name'] = 'Sala giochi (prova)'
+    d['short_name'] = 'Prova giochi'
+    m.write_text(json.dumps(d, ensure_ascii=False, indent=2) + '\n', encoding='utf-8')
 PY
 rm -rf "$W/prova"
 cp -a "$snap" "$W/prova"
