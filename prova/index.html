@@ -5,7 +5,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Sala giochi</title>
-<meta name="description" content="Giochi da tavolo da fare online con gli amici: crei la partita, mandi il link e si gioca.">
+<meta name="description" content="Giochi da tavolo da fare online con gli amici: crei la partita, mandi il link o il codice e si gioca.">
 <meta name="theme-color" content="#131833">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect x='12' y='4' width='40' height='56' rx='7' fill='%23f5aa3e'/%3E%3Ccircle cx='32' cy='32' r='9' fill='none' stroke='%232a1903' stroke-width='4'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -61,13 +61,30 @@ header p { color: var(--muted); margin: 12px 0 0; max-width: 42ch; font-size: 17
 .play:focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
 @media (hover: hover) and (pointer: fine) { .play:hover { filter: brightness(1.1); } .game:hover { border-color: #56639f; } }
 footer { margin-top: 30px; color: var(--muted); font-size: 14px; }
+/* App: il pulsantino «Installa l'app» sotto la presentazione, e le istruzioni per iPhone e iPad */
+.app-riga { margin-top: 14px; }
+.app-riga:empty { display: none; }
+.app-btn { font: 700 14px/1 var(--font-body); color: var(--text); background: var(--raise); border: 1px solid var(--line);
+  border-radius: 999px; padding: 0 14px; min-height: 40px; cursor: pointer; white-space: nowrap; }
+.app-btn:focus-visible, .app-ok:focus-visible { outline: 3px solid var(--saffron); outline-offset: 2px; }
+.app-aiuto { margin-top: 16px; background: var(--panel); border: 1px solid var(--line); border-radius: 16px; padding: 14px 16px; max-width: 60ch; }
+.app-aiuto p { margin: 0 0 8px; color: var(--text); font-size: 16px; max-width: none; }
+.app-aiuto .nota { color: var(--muted); font-size: 14px; }
+.app-ok { font: 700 15px/1 var(--font-body); color: var(--on-saffron); background: var(--saffron); border: 0; border-radius: 10px; min-height: 40px; padding: 0 16px; cursor: pointer; }
 </style>
 </head>
 <body>
 <main>
   <header>
     <div class="top"><h1>Sala <span>giochi</span></h1><span id="snd"></span></div>
-    <p>Giochi da tavolo da fare online con gli amici: crei la partita, mandi il link e si gioca.</p>
+    <p>Giochi da tavolo da fare online con gli amici: crei la partita, mandi il link o il codice e si gioca.</p>
+    <div id="app" class="app-riga"></div>
+    <div id="app-aiuto" class="app-aiuto" hidden>
+      <p><b>Per avere la Sala giochi nella schermata Home:</b> in Safari apri «Condividi» (su iOS 26 dai tre puntini accanto
+        all'indirizzo) e scegli «Aggiungi alla schermata Home». Si aprirà a tutto schermo, come un'app.</p>
+      <p class="nota">Sull'iPhone l'app ha una memoria tutta sua: il profilo e le partite di Safari lì non ci sono.</p>
+      <button type="button" class="app-ok">Ho capito</button>
+    </div>
   </header>
   <section id="profilo" aria-label="Il tuo profilo"></section>
   <ul class="list" id="list">
@@ -161,6 +178,30 @@ var GIOCHI = [
 
 // Musica di sottofondo della sala e pulsante audio (la scelta vale per tutti i giochi).
 if (window.Suoni) { Suoni.tema('sala'); document.getElementById('snd').innerHTML = Suoni.bottone(); }
+
+// App: «Installa l'app» compare solo dove si può installare (Chrome, Edge e simili lo dicono col loro evento)
+// e su iPhone e iPad, dove si aggiunge alla schermata Home a mano: lì il pulsante apre le istruzioni.
+(function () {
+  var box = document.getElementById('app'), aiuto = document.getElementById('app-aiuto');
+  if (!box || !aiuto) return;
+  var giaApp = (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) || window.navigator.standalone === true;
+  if (giaApp) return;
+  var ios = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  var richiesta = null;
+  var mostra = function () { box.innerHTML = '<button type="button" class="app-btn">📲 Installa l\'app</button>'; };
+  window.addEventListener('beforeinstallprompt', function (e) { e.preventDefault(); richiesta = e; mostra(); });
+  window.addEventListener('appinstalled', function () { richiesta = null; box.innerHTML = ''; aiuto.hidden = true; });
+  if (ios) mostra();
+  box.addEventListener('click', function (e) {
+    if (!e.target.closest('.app-btn')) return;
+    if (richiesta) {
+      var r = richiesta;
+      r.prompt();
+      if (r.userChoice) r.userChoice.then(function (scelta) { if (scelta && scelta.outcome === 'accepted') { richiesta = null; box.innerHTML = ''; } });
+    } else if (ios) aiuto.hidden = !aiuto.hidden;
+  });
+  aiuto.addEventListener('click', function (e) { if (e.target.closest('.app-ok')) aiuto.hidden = true; });
+})();
 
 (function () {
   var list = document.getElementById('list');
