@@ -35,6 +35,9 @@ https://ginotoretti114-ops.github.io/giochi/
 - **Valanga** (`valanga/`): da 2 a 8 giocatori, carte a colori senza pietà: le carte pesca (fino a +10) si sommano,
   il 7 scambia le mani, lo 0 le fa girare tutte e chi arriva a 25 carte è fuori. Vince chi finisce le carte, o
   l'ultimo rimasto. Online, sullo stesso telefono (che dice a chi passarlo) o contro il computer (da 1 a 5 bot).
+- **Visioni** (`visioni/`): da 3 a 6 giocatori, carte illustrate: il Narratore racconta una carta con una frase, gli
+  altri danno la loro carta più somigliante e tutti cercano quella giusta. 84 carte disegnate per il sito.
+  Online (il Narratore può anche dire la frase a voce) o contro il computer (da 2 a 5 bot).
 
 Tutte le pagine hanno musica di sottofondo ed effetti sonori, con un pulsante per scegliere tra musica ed
 effetti, solo effetti o niente (la scelta vale per tutti i giochi).
@@ -76,13 +79,13 @@ Non c'è niente da compilare: quello che finisce sul ramo `main` va online da so
 2. Aggiungi una voce all'array `GIOCHI` in `index.html`.
 3. Tutti i giochi stanno sullo stesso sito, quindi condividono la memoria del browser:
    - usa un prefisso tuo per `localStorage` (Gran Bazar usa `gb-…`, Sottozero `sz-…`, Piccante `pc-…`,
-     Diavolerie `dv-…`, Sette Stelle `ss-…`, Polvere e Piombo `pp-…`, Stalla Matta `sm-…`, Valanga `va-…`; la scelta dell'audio è `sala-audio`, comune a tutti);
+     Diavolerie `dv-…`, Sette Stelle `ss-…`, Polvere e Piombo `pp-…`, Stalla Matta `sm-…`, Valanga `va-…`, Visioni `vi-…`; la scelta dell'audio è `sala-audio`, comune a tutti);
    - per l'online usa argomenti MQTT tuoi (Gran Bazar usa `granbazar/v1/<partita>/state`, Sottozero `sottozero/v1/…`,
      Piccante `piccante/v1/…`, Diavolerie `diavolerie/v1/…`, Sette Stelle `settestelle/v1/…`, Polvere e Piombo `polvereepiombo/v1/…`,
-     Stalla Matta `stallamatta/v1/…`, Valanga `valanga/v1/…`).
+     Stalla Matta `stallamatta/v1/…`, Valanga `valanga/v1/…`, Visioni `visioni/v1/…`).
 4. Per un gioco online a turni conviene partire da `lib/stanze.js`, come fa Sottozero.
 5. Per i suoni includi `../lib/suoni.js`, scegli la musica con `Suoni.tema('nome')` (temi: `sala`, `bazar`,
-   `sottozero`, `piccante`, `diavolerie`, `settestelle`, `polvere`, `stalla`, `valanga`; per aggiungerne uno basta una voce in `THEMES`), metti il pulsante con
+   `sottozero`, `piccante`, `diavolerie`, `settestelle`, `polvere`, `stalla`, `valanga`, `visioni`; per aggiungerne uno basta una voce in `THEMES`), metti il pulsante con
    `Suoni.bottone()` e suona gli effetti con `Suoni.effetto('carta')` o `Suoni.sequenza([...])`
    (effetti: `click`, `carta`, `mescola`, `dadi`, `anima`, `moneta`, `compra`, `evoca`, `ruba`, `scarta`, `turno`,
    `vittoria`, `errore`, `punti`, `fuoco`). I browser fanno partire l'audio solo dopo il primo tocco sulla pagina.
@@ -165,7 +168,7 @@ con la classe `t-pannello`.
 Ogni gioco ha anche dei «mondi», temi solo suoi che cambiano ambientazione e nomi ma non le regole: Gran Bazar
 «Porto dei pirati» e «Mercatino di Natale», Sottozero «Vulcano» e «Acquario», Piccante «Laboratorio pazzo» e «Draghi»,
 Sette Stelle «Spazio» e «Luna park», Polvere e Piombo «Samurai», «Pirati» e «Gangster», Stalla Matta «Fondale» e
-«Peluche», Valanga «Caramelle». Stanno in `<gioco>/mondi.js` (nel `<head>` dopo `lib/temi.js`), che li dichiara con
+«Peluche», Valanga «Caramelle» (Visioni per ora non ne ha, e quindi non ha la tavolozza). Stanno in `<gioco>/mondi.js` (nel `<head>` dopo `lib/temi.js`), che li dichiara con
 `Temi.mondi({ chiave: '<prefisso>mondo', lista })` e dà i nomi del mondo: il gioco li cambia nel testo già pronto
 (`parole()` attorno a `innerHTML`, in un solo passaggio e con parole dello stesso genere e della stessa iniziale, così
 le frasi restano giuste) e usa i disegni o le emoji del mondo. Un mondo veste l'interfaccia col suo tema base
@@ -234,6 +237,21 @@ finisce le carte o l'ultimo rimasto; il conteggio a punti fino a 1000, facoltati
 I bot (`ValangaBot` in `valanga/bot.js`) guardano solo la propria mano, quante carte hanno gli altri e gli scarti;
 online li muove il telefono di chi ha creato la partita, che decide anche se un bot becca chi non ha detto «Valanga!».
 
+## Visioni
+
+Segue le regole del famoso gioco di carte illustrate in cui si racconta una carta con una frase, con nome e 84 carte
+disegnate da noi in SVG (`visioni/carte.js`, mostrate come immagini). Da 3 a 6 giocatori, 6 carte in mano: il
+Narratore sceglie una carta e scrive una frase (o la dice a voce, se siete insieme o in chiamata), gli altri danno la
+carta più somigliante, le carte si mescolano e tutti tranne il Narratore votano quella che credono sua (non la propria).
+Se la trovano tutti o nessuno, il Narratore prende 0 e gli altri 2; altrimenti 3 al Narratore e a chi l'ha trovata, e
+chi non è Narratore prende 1 punto per ogni voto alla sua carta. In tre si tengono 7 carte, se ne danno 2 a testa e chi
+la trova da solo prende 4, come il Narratore. Si va avanti finché si pesca l'ultima carta del mazzo (anche pari merito).
+Nella scelta e nel voto si muove tutti insieme: online, se due mosse si incrociano, la pagina rimanda la propria.
+Ogni carta ha qualche parola nascosta: i bot (`VisioniBot` in `visioni/bot.js`) raccontano con una di quelle parole e
+confrontano la frase con le parole delle loro carte (anche plurali, verbi e parole vicine); il difficile prova i suoi
+indizi immaginando le mani degli altri e sceglie quello che fa trovare la carta a qualcuno ma non a tutti. Vedono solo
+quello che vede un giocatore (`Visioni.vista`). Online li muove il telefono di chi ha creato la partita.
+
 ## Collaudo
 
 ```
@@ -251,6 +269,9 @@ node stalla-matta/test/motore.test.js          # una prova per ogni carta + 350 
 node stalla-matta/test/bot.test.js             # i bot dei tre livelli uno contro l'altro, col mazzo base e con le espansioni
 node valanga/test/motore.test.js               # mazzo, penalità che si sommano, 0 e 7, roulette, 25 carte + 210 partite da 2 a 8 giocatori
 node valanga/test/bot.test.js                  # i bot dei tre livelli uno contro l'altro
+node visioni/test/motore.test.js               # fasi, punteggio (anche in tre), fine del mazzo + 200 partite da 3 a 6 giocatori
+node visioni/test/bot.test.js                  # parole delle frasi, bot che non sbirciano, livelli in ordine di forza
+node visioni/test/carte.test.js                # 84 disegni ben formati, id non doppi, parole nascoste
 node lib/test/profilo.test.js                  # esperienza, medaglie, sfide del giorno e unione tra dispositivi
 node lib/test/stanze.test.js                   # codici delle partite online: come nascono, si leggono e si mostrano
 PARTITE=3000 node gran-bazar/test/motore.test.js
