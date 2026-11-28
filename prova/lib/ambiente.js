@@ -35,7 +35,7 @@
     metti('meta', { name: 'mobile-web-app-capable', content: 'yes' }, 'meta[name="mobile-web-app-capable"]');
     metti('meta', { name: 'apple-mobile-web-app-capable', content: 'yes' }, 'meta[name="apple-mobile-web-app-capable"]');
     metti('meta', { name: 'apple-mobile-web-app-status-bar-style', content: 'black' }, 'meta[name="apple-mobile-web-app-status-bar-style"]');
-    metti('meta', { name: 'apple-mobile-web-app-title', content: 'Sala giochi' }, 'meta[name="apple-mobile-web-app-title"]');
+    metti('meta', { name: 'apple-mobile-web-app-title', content: prova ? 'Prova giochi' : 'Sala giochi' }, 'meta[name="apple-mobile-web-app-title"]');
     if (!('serviceWorker' in navigator)) return;
     var registra = function () { navigator.serviceWorker.register(radice + 'sw.js', { scope: radice }).catch(function () { /* senza app si gioca lo stesso */ }); };
     if (document.readyState === 'complete') registra(); else window.addEventListener('load', registra);
