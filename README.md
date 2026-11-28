@@ -103,7 +103,7 @@ I server sono pubblici: chi conosce il codice della partita può leggerla. Per q
 partite ci sono solo i nomi scelti dai giocatori e le carte.
 
 Il codice è l'id della partita: 6 caratteri facili da dettare (`Stanze.codice()`, senza 0, o, 1, i, l),
-mostrati in sala d'attesa come «ABC DEF» (`Stanze.mostraCodice`). Chi non ha il link lo scrive nella
+mostrati in sala d'attesa come «ABC DEF» (`Stanze.mostraCodice`), con accanto un tastino che li copia. Chi non ha il link lo scrive nella
 lobby, in «Hai un codice?»: `Stanze.leggiCodice` accetta maiuscole, spazi, trattini, il link intero e
 anche i vecchi id di 10 caratteri. Gran Bazar include `lib/stanze.js` solo per questi codici.
 
