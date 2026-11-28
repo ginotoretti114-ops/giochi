@@ -85,6 +85,10 @@ button.vc:focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
 /* ---------- lobby ---------- */
 .hubnav { padding-top: 6px; display: flex; justify-content: space-between; align-items: center; }
 .hubnav a { text-decoration: none; display: inline-block; }
+/* La barra in alto resta ferma mentre si scorre: «‹ Tutti i giochi» e «‹ Partite» sempre a portata di dito.
+   Lo sfondo copre tutta la larghezza della finestra (ombra larga, tagliata sopra e sotto). */
+.hubnav, .topbar { position: sticky; top: 0; z-index: 5; padding-bottom: 6px; background: var(--table);
+  box-shadow: 0 0 0 100vmax var(--table); clip-path: inset(0 -100vmax); }
 .brand { text-align: center; padding: 14px 0 8px; }
 .brand h1 { font: 52px/1 var(--font-display); margin: 4px 0 0; }
 .brand h1 span { color: var(--saffron); }
@@ -696,8 +700,13 @@ html[data-mondo="caramelle"] .vc.ring { box-shadow: inset 0 0 0 calc(var(--w) * 
       (ui.codiceErr ? '<p class="err small" role="alert" style="margin:0">' + esc(ui.codiceErr) + '</p>' : '');
   }
   // Il codice della partita, grande, da dettare a chi non ha il link.
+  // accanto, un tastino che lo copia con un tocco (per incollarlo in chat)
+  var ICONA_COPIA = '<svg viewBox="0 0 24 24" aria-hidden="true" style="fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/></svg>';
+  var ICONA_OK = '<svg viewBox="0 0 24 24" aria-hidden="true" style="fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
   function codiceMostraHTML(id) {
-    return '<p style="margin:0">Codice della partita<b style="display:block;font-size:28px;line-height:1.25;letter-spacing:.16em;white-space:nowrap">' + Stanze.mostraCodice(id) + '</b>' +
+    return '<p style="margin:0">Codice della partita' +
+      '<span style="display:flex;align-items:center;gap:10px"><b style="font-size:28px;line-height:1.25;letter-spacing:.16em;white-space:nowrap">' + Stanze.mostraCodice(id) + '</b>' +
+      '<button type="button" class="icon-btn" style="width:40px;height:40px' + (ui.codCopiato ? ';color:var(--saffron);border-color:var(--saffron)' : '') + '" data-act="copia-codice" title="Copia il codice" aria-label="' + (ui.codCopiato ? 'Codice copiato' : 'Copia il codice') + '">' + (ui.codCopiato ? ICONA_OK : ICONA_COPIA) + '</button></span>' +
       '<span class="muted small">Chi non ha il link lo scrive in «Hai un codice?», nella prima pagina del gioco.</span></p>';
   }
   function lobbyHTML() {
@@ -1143,6 +1152,21 @@ html[data-mondo="caramelle"] .vc.ring { box-shadow: inset 0 0 0 calc(var(--w) * 
       }
       ui.codice = ''; ui.codiceErr = '';
       go('#partita-' + id);
+    },
+    'copia-codice': function () {
+      var testo = Stanze.mostraCodice(ui.gameId);
+      var fatto = function () { ui.codCopiato = true; render(); setTimeout(function () { ui.codCopiato = false; render(); }, 2000); };
+      var riserva = function () {   // browser senza appunti moderni: si copia da un campo nascosto
+        try {
+          var t = document.createElement('textarea');
+          t.value = testo; t.setAttribute('readonly', ''); t.style.position = 'fixed'; t.style.opacity = '0';
+          document.body.appendChild(t); t.select();
+          var ok = document.execCommand('copy');
+          document.body.removeChild(t);
+          if (ok) fatto();
+        } catch (e) { /* niente appunti: il codice resta da leggere */ }
+      };
+      try { navigator.clipboard.writeText(testo).then(fatto, riserva); } catch (e) { riserva(); }
     },
     copy: function () {
       var done = function () { ui.copied = true; render(); setTimeout(function () { ui.copied = false; render(); }, 2200); };
