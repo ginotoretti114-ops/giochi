@@ -125,7 +125,11 @@
     // Visioni: carillon sognante e lento (lidio), accordi sospesi e campanelli lontani.
     visioni: { bpm: 68, steps: 8, root: 62, scale: [0, 2, 4, 6, 7, 9, 11], prog: [[0, 4, 7, 11], [2, 6, 9, 14], [-3, 0, 4, 7], [-5, -1, 2, 6]],
       bass: [1, 0, 0, 0, 0, 0, 5, 0], arp: [0, 2, 1, 3, 2, null, 3, 1], drums: ['', '', '', '', 'w', '', '', ''],
-      lead: { type: 'sine', gain: 0.28, decay: 1.4 }, arpI: { type: 'sine', gain: 0.1, decay: 0.8 }, bassI: { type: 'sine', gain: 0.36, decay: 1.8 }, mel: 0.28, bell: true }
+      lead: { type: 'sine', gain: 0.28, decay: 1.4 }, arpI: { type: 'sine', gain: 0.1, decay: 0.8 }, bassI: { type: 'sine', gain: 0.36, decay: 1.8 }, mel: 0.28, bell: true },
+    // Cupole: corde pizzicate sul mare, in un modo greco (frigio dominante), passo tranquillo.
+    cupole: { bpm: 96, steps: 8, root: 62, scale: [0, 1, 4, 5, 7, 8, 10], prog: [[0, 4, 7], [-2, 1, 5], [-4, 0, 3], [-5, -1, 2]],
+      bass: [1, 0, 0, 1, 0, 0, 5, 0], arp: [0, 1, 2, 1, 0, 2, 1, null], drums: ['k', '', 'h', '', 's', '', 'h', ''],
+      lead: { type: 'triangle', gain: 0.2, decay: 0.35 }, arpI: { type: 'triangle', gain: 0.13, decay: 0.22 }, bassI: { type: 'triangle', gain: 0.42, decay: 0.4 }, mel: 0.42 }
   };
 
   // Melodia: un motivo di 2 battute ripetuto e poi variato, sulle note della scala vicine all'accordo.

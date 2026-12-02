@@ -25,12 +25,13 @@
     { id: 'polvere-e-piombo', nome: 'Polvere e Piombo', bot: true },
     { id: 'stalla-matta', nome: 'Stalla Matta', bot: true },
     { id: 'valanga', nome: 'Valanga', bot: true },
-    { id: 'visioni', nome: 'Visioni', bot: true }
+    { id: 'visioni', nome: 'Visioni', bot: true },
+    { id: 'cupole', nome: 'Cupole', bot: true }
   ];
   var ICONE = {
     'gran-bazar': ['🐪', '💎'], 'sottozero': ['❄️', '🧊'], 'piccante': ['🌶️', '🌋'],
     'diavolerie': ['😈', '🔮'], 'sette-stelle': ['🌠', '🌌'], 'polvere-e-piombo': ['🐎', '🏜️'],
-    'stalla-matta': ['🦄', '🌈'], 'valanga': ['🏔️', '🌨️'], 'visioni': ['🌙', '🗝️']
+    'stalla-matta': ['🦄', '🌈'], 'valanga': ['🏔️', '🌨️'], 'visioni': ['🌙', '🗝️'], 'cupole': ['🏛️', '🔵']
   };
   var XP_LOCALE = 10, XP_FINITA = 20, XP_VITTORIA = 30, XP_SFIDA = 40, XP_TUTTE = 60;
   var MOLT = { facile: 0.5, medio: 0.75, difficile: 1 }, RANGO = { facile: 1, medio: 2, difficile: 3 };
@@ -134,6 +135,7 @@
     if (G.id === 'sette-stelle') delGioco.push(S('sette', 'Fai sette stelle in un round di Sette Stelle', 1, function (t) { return t.eventi.sette || 0; }));
     if (G.id === 'valanga') delGioco.push(S('sommerso', 'Fai arrivare un avversario a 25 carte a Valanga', 1, function (t) { return t.eventi.sommerso || 0; }));
     if (G.id === 'visioni') delGioco.push(S('racconto', 'A Visioni, racconta una carta che trova qualcuno ma non tutti', 1, function (t) { return t.eventi.racconto || 0; }));
+    if (G.id === 'cupole') delGioco.push(S('blocco', 'A Cupole, chiudi con una cupola la torre su cui l\'avversario stava per salire', 1, function (t) { return t.eventi.blocco || 0; }));
     return [pesca(r, quante), pesca(r, vittorie), pesca(r, delGioco)];
   }
   function statoSfide(p, g) {
@@ -182,7 +184,8 @@
     M('fuorilegge', 'Banda del deserto', 'Vinci da Fuorilegge a Polvere e Piombo', '🌵', function (c) { return (c.T.eventi['vince-F'] || 0) >= 1; }),
     M('rinnegato', 'Lupo solitario', 'Vinci da Rinnegato a Polvere e Piombo', '🐺', function (c) { return (c.T.eventi['vince-R'] || 0) >= 1; }),
     M('senza-pieta', 'Senza pietà', 'Fai arrivare un avversario a 25 carte a Valanga', '❄️', function (c) { return (c.T.eventi.sommerso || 0) >= 1; }),
-    M('cantastorie', 'Cantastorie', 'A Visioni, racconta 5 carte che trova qualcuno ma non tutti', '📖', function (c) { return (c.T.eventi.racconto || 0) >= 5; })
+    M('cantastorie', 'Cantastorie', 'A Visioni, racconta 5 carte che trova qualcuno ma non tutti', '📖', function (c) { return (c.T.eventi.racconto || 0) >= 5; }),
+    M('guardiano', 'Guardiano delle torri', 'A Cupole, chiudi 5 volte con una cupola la torre su cui l\'avversario stava per salire', '🛡️', function (c) { return (c.T.eventi.blocco || 0) >= 5; })
   );
   function contesto(p) {
     var n = 0, tutte = 0;
