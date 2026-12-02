@@ -1,0 +1,1144 @@
+<!DOCTYPE html>
+<html lang="it" data-stili="no">
+<head>
+<meta name="robots" content="noindex">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Due Imperi</title>
+<meta name="description" content="Gioco di carte per due: in tre ere costruisci la tua civiltà antica, con risorse, scienza, eserciti e meraviglie. Vinci con la supremazia militare, quella scientifica o con più punti. Online, sullo stesso telefono o contro il computer.">
+<meta name="theme-color" content="#131833">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M3 21h18v-2H3zM5 18h2v-7H5zm4 0h2v-7H9zm4 0h2v-7h-2zm4 0h2v-7h-2zM2 10h20L12 3z' fill='%23f5aa3e'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Rozha+One&display=swap">
+<script src="../lib/ambiente.js"></script>
+<script src="../lib/temi.js"></script>
+<link rel="stylesheet" href="../lib/temi.css">
+<style>
+:root {
+  /* Due Imperi: la notte indaco della sala giochi; le carte sono rettangoli colorati per tipo, con icone. */
+  --table: #131833;
+  --panel: #1b2246;
+  --raise: #283161;
+  --line: #3b4784;
+  --text: #f6eedd;
+  --muted: #b3b5d4;
+  --saffron: #f5aa3e;
+  --on-saffron: #2a1903;
+  --bad: #ff9f8a;
+  --good: #7ad7a2;
+  --c-marrone: #9a6a3f; --c-grigio: #8b93a1; --c-blu: #3d7fe0; --c-verde: #2f9e62; --c-giallo: #e2ae2f; --c-rosso: #d6453a; --c-viola: #8b5bd6;
+  --w: min(15vw, 66px);   /* larghezza di una carta nella struttura */
+  --font-display: "Rozha One", Georgia, "Times New Roman", serif;
+  --font-body: "Atkinson Hyperlegible", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --emoji: "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", sans-serif;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+html, body { height: 100%; }
+body { margin: 0; background: var(--table); color: var(--text); font: 16px/1.4 var(--font-body); -webkit-text-size-adjust: 100%; }
+.defs { position: absolute; width: 0; height: 0; overflow: hidden; }
+#app { max-width: 560px; margin: 0 auto; padding: 0 16px; min-height: 100%; display: flex; flex-direction: column; }
+button { font: inherit; color: inherit; }
+h1, h2, h3 { text-wrap: balance; }
+.muted { color: var(--muted); }
+.small { font-size: 13px; }
+.err { color: var(--bad); }
+.em { font-family: var(--emoji); font-style: normal; }
+
+/* ---------- lobby ---------- */
+.hubnav { padding-top: 6px; display: flex; justify-content: space-between; align-items: center; }
+.hubnav a { text-decoration: none; display: inline-block; }
+.hubnav, .topbar { position: sticky; top: 0; z-index: 5; padding-bottom: 6px; background: var(--table);
+  box-shadow: 0 0 0 100vmax var(--table); clip-path: inset(0 -100vmax); }
+.brand { text-align: center; padding: 14px 0 8px; }
+.brand h1 { font: 50px/1 var(--font-display); margin: 4px 0 0; }
+.brand h1 span { color: var(--saffron); }
+.brand .tag { color: var(--muted); margin: 8px auto 0; max-width: 44ch; }
+.brand svg { width: 230px; height: auto; display: block; margin: 0 auto; }
+.panel { background: var(--panel); border: 1px solid var(--line); border-radius: 16px; padding: 16px; margin: 14px 0 0; display: grid; gap: 10px; }
+.h2 { font: 22px/1.15 var(--font-display); margin: 0; }
+.lab { font-size: 14px; color: var(--muted); }
+.field { width: 100%; padding: 12px 14px; border-radius: 12px; border: 1.5px solid var(--line); background: var(--table); color: var(--text); font: 17px/1.2 var(--font-body); }
+.field:focus-visible { outline: 3px solid var(--saffron); outline-offset: 1px; }
+.field.share { font-size: 14px; color: var(--muted); }
+.row-between { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
+.net { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; color: var(--muted); }
+.net i, .netdot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: var(--muted); }
+.net.up i, .netdot.up { background: var(--good); box-shadow: 0 0 0 3px rgba(122, 215, 162, .18); }
+.net.down i, .netdot.down, .net.off i, .netdot.off { background: var(--bad); }
+.netdot { margin-left: 8px; vertical-align: 3px; }
+.games { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.gitem { display: flex; align-items: stretch; gap: 6px; }
+.gopen { flex: 1; display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 2px 10px; text-align: left; padding: 11px 12px; border-radius: 12px; border: 1.5px solid var(--line); background: var(--raise); cursor: pointer; }
+.gnames { font-weight: 700; }
+.gstate { grid-column: 1; font-size: 14px; color: var(--muted); }
+.gcta { grid-column: 2; grid-row: 1 / span 2; font-weight: 700; font-size: 14px; padding: 7px 11px; border-radius: 10px; background: var(--panel); border: 1px solid var(--line); }
+.gitem.hot .gopen { border-color: var(--saffron); }
+.gitem.hot .gstate { color: var(--saffron); }
+.gitem.hot .gcta { background: var(--saffron); color: var(--on-saffron); border-color: var(--saffron); }
+.icon-btn { width: 44px; flex: none; display: grid; place-items: center; border-radius: 12px; border: 1.5px solid var(--line); background: transparent; color: var(--muted); cursor: pointer; }
+.icon-btn svg { width: 20px; height: 20px; }
+.howto ol { margin: 0; padding-left: 22px; display: grid; gap: 8px; }
+.howto li::marker { color: var(--saffron); font-weight: 700; }
+.note { text-align: center; font-size: 13px; color: var(--muted); max-width: 44ch; margin: 18px auto 0; line-height: 1.45; }
+.foot { text-align: center; margin: 14px 0 28px; }
+.seated { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+.seated li { display: flex; align-items: center; gap: 10px; padding: 7px 8px 7px 12px; border-radius: 12px; background: var(--raise); min-height: 44px; }
+.seated .tag { margin-left: auto; font-size: 13px; color: var(--muted); }
+.seated .icon-btn { width: 36px; height: 36px; }
+.names { display: grid; gap: 8px; }
+
+/* ---------- pulsanti ---------- */
+.btn { appearance: none; border: 1.5px solid var(--line); background: var(--raise); color: var(--text); border-radius: 12px; padding: 12px 14px; font: 700 15px/1.15 var(--font-body); cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 46px; touch-action: manipulation; }
+.btn.primary { background: var(--saffron); border-color: var(--saffron); color: var(--on-saffron); }
+.btn.big { min-height: 54px; font-size: 17px; }
+.btn.wide { width: 100%; }
+.btn.sm { min-height: 38px; padding: 7px 12px; font-size: 14px; }
+.btn:disabled { opacity: .42; cursor: default; }
+.btn:focus-visible, .linkbtn:focus-visible, .gopen:focus-visible, .icon-btn:focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
+.btn .costo { margin-left: auto; font-weight: 700; white-space: nowrap; }
+.linkbtn { background: none; border: 0; padding: 8px 4px; color: var(--muted); font-weight: 700; font-size: 14px; cursor: pointer; text-decoration: none; }
+.linkbtn.accent { color: var(--saffron); }
+.btnrow { display: flex; gap: 8px; flex-wrap: wrap; }
+.btnrow .btn { flex: 1; }
+.seg { display: inline-flex; border: 1.5px solid var(--line); border-radius: 12px; overflow: hidden; }
+.seg button { background: transparent; border: 0; padding: 8px 11px; font-weight: 700; font-size: 15px; color: var(--muted); cursor: pointer; min-width: 40px; }
+.seg button[aria-pressed="true"] { background: var(--saffron); color: var(--on-saffron); }
+.seg button:focus-visible { outline: 3px solid #fff; outline-offset: -3px; }
+.botb { font: 14px/1 var(--emoji); }
+.thinking { display: inline-block; animation: think 1s ease-in-out infinite; }
+@keyframes think { 50% { opacity: .35; } }
+
+/* ---------- tavolo ---------- */
+.topbar { display: flex; align-items: center; justify-content: space-between; gap: 4px; padding: 6px 0 2px; }
+.topbar .round { font: 17px/1 var(--font-display); white-space: nowrap; }
+.topbar .right { display: flex; align-items: center; gap: 0; }
+.banner { margin: 8px 0 0; padding: 10px 12px; border-radius: 12px; background: var(--raise); border: 1px solid var(--line); font-size: 14px; }
+.status { font: 24px/1.1 var(--font-display); text-align: center; margin: 8px 0 2px; }
+.status.is-turn { color: var(--saffron); }
+.status.is-bad { color: #ff8a7a; }
+.status small { display: block; font: 700 12px/1.3 var(--font-body); color: var(--muted); letter-spacing: .08em; text-transform: uppercase; }
+
+/* le città */
+.citta { margin-top: 10px; background: var(--panel); border: 1.5px solid var(--line); border-radius: 14px; padding: 9px 10px; display: grid; gap: 6px; text-align: left; width: 100%; cursor: pointer; }
+.citta.turn { border-color: var(--saffron); box-shadow: 0 0 0 1px var(--saffron); }
+.citta .testa { display: flex; align-items: center; gap: 8px; }
+.citta .nm { font-weight: 700; flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.citta .dato { font-weight: 700; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.chips { display: flex; flex-wrap: wrap; gap: 4px; }
+.chip { display: inline-flex; align-items: center; gap: 2px; padding: 2px 6px; border-radius: 8px; background: var(--raise); font-size: 13px; font-weight: 700; white-space: nowrap; }
+.chip.c-marrone, .chip.c-grigio, .chip.c-blu, .chip.c-verde, .chip.c-giallo, .chip.c-rosso, .chip.c-viola { color: #fff; }
+.chip.c-marrone { background: var(--c-marrone); } .chip.c-grigio { background: var(--c-grigio); } .chip.c-blu { background: var(--c-blu); }
+.chip.c-verde { background: var(--c-verde); } .chip.c-giallo { background: var(--c-giallo); color: #2a1903; } .chip.c-rosso { background: var(--c-rosso); } .chip.c-viola { background: var(--c-viola); }
+.chip.tok { background: #f3e2b8; color: #3a2500; }
+.mer { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; }
+.mer span { font-size: 11px; line-height: 1.15; padding: 4px 5px; border-radius: 7px; background: rgba(255, 255, 255, .06); border: 1px dashed rgba(246, 238, 221, .28); color: var(--muted); overflow: hidden; text-overflow: ellipsis; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; min-height: 28px; }
+.mer span.ok { background: linear-gradient(135deg, #f5d27a, #e2ae2f); border: 0; color: #2a1903; font-weight: 700; }
+.mer span.via { text-decoration: line-through; opacity: .5; }
+
+/* tracciato militare e gettoni */
+.campo { margin-top: 10px; background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 8px 10px 10px; display: grid; gap: 8px; }
+.binario { position: relative; display: grid; grid-template-columns: repeat(19, 1fr); gap: 2px; }
+.binario i { height: 20px; border-radius: 3px; background: rgba(255, 255, 255, .08); position: relative; }
+.binario i.z1 { background: rgba(214, 69, 58, .22); } .binario i.z2 { background: rgba(214, 69, 58, .38); } .binario i.z3 { background: rgba(214, 69, 58, .55); }
+.binario i.cap { background: var(--raise); }
+.binario i.cap.io { background: rgba(245, 170, 62, .5); } .binario i.cap.lui { background: rgba(139, 91, 214, .55); }
+.binario i.zero { background: rgba(255, 255, 255, .3); }
+.binario b { position: absolute; inset: -6px auto auto 50%; transform: translateX(-50%); font: 700 10px/1 var(--font-body); color: #2a1903; background: #f3e2b8; border-radius: 6px; padding: 2px 3px; white-space: nowrap; z-index: 1; }
+.pedina { position: absolute; top: -3px; width: 26px; height: 26px; margin-left: -13px; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #ff8a7a, #c02d22); box-shadow: 0 2px 6px rgba(0, 0, 0, .45), 0 0 0 2px #131833; display: grid; place-items: center; font: 14px/1 var(--emoji); transition: left .4s ease; }
+.binario-leg { display: flex; justify-content: space-between; font-size: 11px; color: var(--muted); margin-top: 2px; }
+.gettoni { display: flex; gap: 6px; justify-content: center; flex-wrap: wrap; }
+.gettone { display: grid; justify-items: center; gap: 1px; width: 58px; padding: 5px 2px 4px; border-radius: 999px 999px 12px 12px; background: radial-gradient(circle at 50% 30%, #2f9e62, #1f6b43); border: 0; color: #fff; cursor: pointer; font-size: 10px; line-height: 1.1; text-align: center; }
+.gettone i { font: 20px/1 var(--emoji); font-style: normal; }
+.gettone.sceglibile { box-shadow: 0 0 0 3px var(--saffron); animation: puls 1.4s ease-in-out infinite; }
+@keyframes puls { 50% { box-shadow: 0 0 0 5px rgba(245, 170, 62, .45); } }
+
+/* la struttura delle carte */
+.eta { margin-top: 10px; background: radial-gradient(ellipse at 50% 0%, #26305f, var(--panel) 70%); border: 1px solid var(--line); border-radius: 14px; padding: 10px 6px 12px; }
+.eta .hh { display: flex; justify-content: space-between; align-items: baseline; margin: 0 6px 8px; }
+.eta .hh b { font: 18px/1 var(--font-display); }
+.strut { position: relative; margin: 0 auto; }
+.kc { position: absolute; width: var(--w); height: calc(var(--w) * 1.38); border-radius: 7px; border: 0; padding: 0; overflow: hidden; display: flex; flex-direction: column; color: #fff; text-align: center;
+  box-shadow: 0 2px 5px rgba(0, 0, 0, .45), inset 0 0 0 1.5px rgba(255, 255, 255, .35); }
+.kc .band { height: 46%; display: grid; place-items: center; font: calc(var(--w) * .27)/1 var(--emoji); letter-spacing: -1px; padding: 0 2px; }
+.kc .nome { font: 700 calc(var(--w) * .13)/1.05 var(--font-body); padding: 1px 3px; flex: 1; display: grid; place-items: center; color: #1b1b24; background: #f6eedd; overflow: hidden; }
+.kc .co { font: calc(var(--w) * .16)/1.2 var(--font-body); padding: 2px 1px 3px; background: #ece3cf; color: #2a1903; white-space: nowrap; overflow: hidden; }
+.kc .co b { font: 700 calc(var(--w) * .15)/1 var(--font-body); }
+.kc.c-marrone .band { background: var(--c-marrone); } .kc.c-grigio .band { background: var(--c-grigio); } .kc.c-blu .band { background: var(--c-blu); }
+.kc.c-verde .band { background: var(--c-verde); } .kc.c-giallo .band { background: var(--c-giallo); } .kc.c-rosso .band { background: var(--c-rosso); } .kc.c-viola .band { background: var(--c-viola); }
+.kc.dorso { background: linear-gradient(145deg, #6b4a8f, #2c1f4a); display: grid; place-items: center; font: calc(var(--w) * .34)/1 var(--font-display); color: rgba(255, 255, 255, .7); }
+.kc.dorso.e1 { background: linear-gradient(145deg, #b06d2e, #5a3415); } .kc.dorso.e2 { background: linear-gradient(145deg, #4b77b8, #1f3561); } .kc.dorso.e3 { background: linear-gradient(145deg, #a8435f, #4c1a2c); }
+.kc.dorso.gilda { background: repeating-linear-gradient(45deg, #8b5bd6 0 6px, #6d43b4 6px 12px); }
+.kc.libera { cursor: pointer; box-shadow: 0 0 0 2.5px var(--saffron), 0 4px 10px rgba(0, 0, 0, .5); z-index: 2; }
+.kc.libera:focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
+.kc.chiusa { filter: brightness(.82); }
+.kc.nuova { animation: gira .4s ease-out both; }
+@keyframes gira { from { transform: rotateY(90deg); } to { transform: none; } }
+.kc .gratis { position: absolute; top: 2px; right: 2px; font: 12px/1 var(--emoji); background: #f6eedd; border-radius: 50%; width: 17px; height: 17px; display: grid; place-items: center; }
+.kc .nopuo { position: absolute; inset: auto 0 0 0; }
+
+/* carte grandi nei fogli */
+.big-card { width: 170px; margin: 0 auto; border-radius: 12px; overflow: hidden; box-shadow: 0 6px 18px rgba(0, 0, 0, .45); display: flex; flex-direction: column; text-align: center; color: #fff; }
+.big-card .band { padding: 14px 8px; font: 34px/1.1 var(--emoji); }
+.big-card .nome { background: #f6eedd; color: #1b1b24; font: 20px/1.1 var(--font-display); padding: 8px 6px 4px; }
+.big-card .co { background: #ece3cf; color: #2a1903; font: 17px/1.3 var(--font-body); padding: 4px 6px 8px; }
+.big-card.c-marrone .band { background: var(--c-marrone); } .big-card.c-grigio .band { background: var(--c-grigio); } .big-card.c-blu .band { background: var(--c-blu); }
+.big-card.c-verde .band { background: var(--c-verde); } .big-card.c-giallo .band { background: var(--c-giallo); } .big-card.c-rosso .band { background: var(--c-rosso); } .big-card.c-viola .band { background: var(--c-viola); }
+.effetti { margin: 0; padding-left: 20px; display: grid; gap: 4px; }
+.lista-mer { display: grid; gap: 8px; }
+.tile-mer { display: grid; gap: 3px; text-align: left; padding: 10px 12px; border-radius: 12px; border: 1.5px solid #b8912f; background: linear-gradient(135deg, rgba(245, 210, 122, .22), rgba(226, 174, 47, .1)); }
+button.tile-mer { cursor: pointer; width: 100%; }
+.tile-mer b { font: 19px/1.1 var(--font-display); color: #ffd98a; }
+.tile-mer .co { font: 15px/1.3 var(--font-body); }
+button.tile-mer:disabled { opacity: .5; cursor: default; }
+.tile-mer .tx { font-size: 14px; }
+.scarti { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; }
+.scarti .kc { position: relative; --w: 64px; }
+table.score { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+table.score th, table.score td { padding: 6px; text-align: right; border-bottom: 1px solid var(--line); }
+table.score th:first-child, table.score td:first-child { text-align: left; }
+table.score thead th { color: var(--muted); font-size: 13px; }
+table.score tr.tot td { font-weight: 700; color: var(--saffron); }
+.actions { position: sticky; bottom: 0; z-index: 3; margin: 14px -16px 0; padding: 10px 16px calc(12px + env(safe-area-inset-bottom)); background: rgba(19, 24, 51, .96); border-top: 1px solid var(--line); display: grid; gap: 8px; margin-top: auto; max-height: 62vh; overflow: auto; }
+.spacer { flex: 1; min-height: 14px; }
+.hint { margin: 0; font-size: 15px; color: var(--muted); }
+.hint b { color: var(--text); }
+
+/* ---------- fogli ---------- */
+.overlay { position: fixed; inset: 0; z-index: 20; background: rgba(8, 10, 24, .72); display: flex; align-items: flex-end; justify-content: center; }
+.sheet { width: 100%; max-width: 560px; max-height: 92%; overflow: auto; background: var(--panel); border: 1px solid var(--line); border-bottom: 0; border-radius: 20px 20px 0 0; padding: 20px 18px calc(22px + env(safe-area-inset-bottom)); display: grid; gap: 12px; }
+.sheet h2 { font: 26px/1.1 var(--font-display); margin: 0; }
+.sheet h3 { font-size: 15px; margin: 6px 0 0; color: var(--saffron); text-transform: uppercase; letter-spacing: .07em; }
+.sheet p, .sheet ul { margin: 0; }
+.sheet ul { padding-left: 20px; display: grid; gap: 6px; }
+.eyebrow { font-size: 13px; font-weight: 700; text-transform: uppercase; letter-spacing: .1em; color: var(--muted); }
+.log { list-style: none; padding: 0; margin: 0; }
+.log li { padding: 7px 0; border-bottom: 1px solid var(--line); font-size: 15px; }
+.log li.sep { color: var(--saffron); font-weight: 700; }
+.confetti { position: fixed; inset: 0; pointer-events: none; z-index: 30; overflow: hidden; }
+.confetti i { position: absolute; top: -40px; font: 26px/1 var(--emoji); animation: fall var(--t) linear var(--d) both; }
+@keyframes fall { to { transform: translateY(110vh) rotate(540deg); } }
+
+@media (prefers-reduced-motion: reduce) { .kc.nuova, .confetti i, .thinking, .gettone.sceglibile { animation: none !important; } .pedina { transition: none; } }
+@media (max-width: 400px) { .topbar .bk { display: none; } }
+
+/* ---------- computer e schermi larghi ---------- */
+@media (min-width: 1000px) {
+  :root { --w: 84px; }
+  #app.wide { max-width: 1260px; padding: 0 28px; }
+  #app.wide > .hubnav { width: 100%; max-width: 1040px; margin: 0 auto; }
+  .desk { display: grid; grid-template-columns: minmax(0, 1fr) minmax(360px, 420px); gap: 0 28px; align-items: start; }
+  .desk > div { min-width: 0; }
+  .desk .col-r { position: sticky; top: 62px; max-height: calc(100vh - 72px); overflow: auto; padding: 0 4px 12px; margin: 0 -4px; scrollbar-width: thin; }
+  .desk .col-r > :first-child { margin-top: 8px; }
+  .desk .actions { position: static; margin: 12px 0 0; padding: 12px 14px; border: 1px solid var(--line); border-radius: 16px; background: var(--panel); max-height: none; overflow: visible; }
+  .desk.lobby { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); width: 100%; max-width: 1040px; margin: 0 auto 28px; gap: 0 24px; }
+  .desk.lobby .col-r { position: static; max-height: none; overflow: visible; padding: 0; margin: 0; }
+  .desk.lobby .col-r > .panel:first-child { margin-top: 14px; }
+  .gettone { width: 74px; font-size: 11px; }
+}
+@media (min-width: 700px) and (min-height: 520px) {
+  .overlay { align-items: center; padding: 24px; }
+  .sheet { border-radius: 20px; border-bottom: 1px solid var(--line); max-height: 92vh; padding-bottom: 22px; }
+}
+@media (hover: hover) and (pointer: fine) {
+  .btn:not(:disabled):hover, .gopen:hover, button.tile-mer:hover, .citta:hover { filter: brightness(1.1); }
+  .kc.libera:hover { transform: translateY(-3px); }
+  .seg button:not([aria-pressed="true"]):hover { color: var(--text); }
+  .linkbtn:hover { color: var(--text); }
+}
+</style>
+</head>
+<body>
+<svg class="defs" aria-hidden="true" focusable="false">
+  <symbol id="i-trash" viewBox="0 0 24 24"><path d="M4 7h16M9.5 7V4.5h5V7M6.5 7l1 13h9l1-13M10 11v5.5M14 11v5.5" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+</svg>
+<div id="app"></div>
+<div id="layer"></div>
+<script src="../lib/profilo.js"></script>
+<script src="../lib/conti.js"></script>
+<script src="carte.js"></script>
+<script src="motore.js"></script>
+<script src="bot.js"></script>
+<script src="../lib/mqtt.min.js"></script>
+<script src="../lib/stanze.js"></script>
+<script src="../lib/suoni.js"></script>
+<script>
+(function () {
+  'use strict';
+  var K = window.DueImperi;
+  var BOT = window.DueImperiBot;
+  var S = window.Suoni || { tema: function () {}, effetto: function () {}, sequenza: function () {}, bottone: function () { return ''; } };
+  document.addEventListener('temi:cambio', function () { render(); });
+  var $app = document.getElementById('app');
+  var $layer = document.getElementById('layer');
+
+  var WIDE_MQ = window.matchMedia ? window.matchMedia('(min-width: 1000px)') : null;
+  function isWide() { return !!(WIDE_MQ && WIDE_MQ.matches); }
+  var LS = {
+    get: function (k) { try { return window.localStorage.getItem(k); } catch (e) { return null; } },
+    set: function (k, v) { try { window.localStorage.setItem(k, v); } catch (e) { /* niente memoria */ } },
+    del: function (k) { try { window.localStorage.removeItem(k); } catch (e) { /* idem */ } }
+  };
+  function loadJSON(k, d) { try { var v = JSON.parse(LS.get(k) || 'null'); return v == null ? d : v; } catch (e) { return d; } }
+  function rnd36(n) { var o = '', a = 'abcdefghijklmnopqrstuvwxyz0123456789'; for (var i = 0; i < n; i++) o += a[K.randInt(36)]; return o; }
+  var LEVEL_OK = { facile: 1, medio: 1, difficile: 1 };
+
+  var ui = {
+    route: 'lobby', gameId: null, online: 'connecting',
+    game: null, gameMissing: false, missTimer: null,
+    local: null, bot: null, sheet: null, sheetId: null, zoom: null, info: null, hideResultKey: null,
+    name: LS.get('di-name') || '',
+    localNames: (function () { var a = loadJSON('di-lnames', null); return Array.isArray(a) && a.length === 2 ? a : ['', '']; })(),
+    botLv: (function () { var v = LS.get('di-botlv'); return LEVEL_OK[v] ? v : 'medio'; })(),
+    botFast: LS.get('di-botfast') === '1',
+    botTimer: null, botKey: null,
+    error: '', copied: false, seenKey: null, seenI: 0, lastMine: false, pendingJoin: null, visti: null
+  };
+  ui.device = LS.get('di-device');
+  if (!ui.device) { ui.device = 'd' + rnd36(14); LS.set('di-device', ui.device); }
+  ui.myKey = 'd:' + ui.device;
+  S.tema('dueimperi');
+
+  function validState(s) {
+    return !!(s && s.app === 'dueimperi' && typeof s.v === 'number' && Array.isArray(s.seats) && s.seats.length >= 1 && s.seats.length <= 2 &&
+      Array.isArray(s.citta) && Array.isArray(s.monete) && Array.isArray(s.struttura) && Array.isArray(s.meraviglie) && Array.isArray(s.attesa || []));
+  }
+  var net = window.Stanze ? window.Stanze({
+    topic: 'dueimperi/v1', memoria: 'di-', valida: validState,
+    quandoArriva: function (id, prev, data) { onRoom(id, prev, data); },
+    quandoCambiaRete: function (x) { ui.online = x; render(); }
+  }) : null;
+
+  /* ---------- testo e icone ---------- */
+  function esc(t) { return String(t == null ? '' : t).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  function nameOf(s, p) { return (s.seats[p] && s.seats[p].name) || ('Giocatore ' + (p + 1)); }
+  function hn(s, p) { return esc(nameOf(s, p)); }
+  var ICO = { L: '🪵', A: '🧱', P: '🪨', V: '🔮', C: '📜' };
+  var NOME_RIS = { L: 'legno', A: 'argilla', P: 'pietra', V: 'vetro', C: 'papiro' };
+  var SCI = { globo: '🌐', ruota: '☸️', meridiana: '🕐', mortaio: '⚗️', squadra: '📐', penna: '🪶', bilancia: '⚖️' };
+  var NOME_SCI = { globo: 'globo', ruota: 'ruota', meridiana: 'meridiana', mortaio: 'mortaio', squadra: 'squadra', penna: 'penna', bilancia: 'bilancia' };
+  var CAT = { ferro: '🐎', spada: '⚔️', torre: '🏰', libro: '📖', ingranaggio: '⚙️', maschera: '🎭', luna: '🌙', goccia: '💧', anfora: '🏺', botte: '🛢️', bersaglio: '🎯', elmo: '🪖', colonna: '🗿', sole: '☀️', edificio: '📣', arpa: '🎓', lampada: '🪔' };
+  var PROG_ICO = { agricoltura: '🌾', architettura: '📏', economia: '💰', legge: '⚖️', muratura: '🧱', matematica: '➗', filosofia: '🦉', strategia: '🗡️', teologia: '🕯️', urbanistica: '🏘️' };
+  var COLORI = { marrone: 'materie prime', grigio: 'manufatti', blu: 'civili', verde: 'scientifiche', giallo: 'commerciali', rosso: 'militari', viola: 'gilde' };
+  var ROMANI = ['', 'I', 'II', 'III'];
+  function costoIcone(c) {
+    var o = '';
+    if (c.m) o += '🪙<b>' + c.m + '</b>';
+    ['L', 'A', 'P', 'V', 'C'].forEach(function (r) { for (var i = 0; i < (c[r] || 0); i++) o += ICO[r]; });
+    return o || '<b>gratis</b>';
+  }
+  // L'effetto principale in poche icone, per la fascia colorata della carta.
+  function fascia(x) {
+    if (x.prod) { var o = ''; Object.keys(x.prod).forEach(function (r) { for (var i = 0; i < x.prod[r]; i++) o += ICO[r]; }); return o; }
+    if (x.scelta) return x.scelta.map(function (r) { return ICO[r]; }).join('/');
+    if (x.tariffa) return x.tariffa.map(function (r) { return ICO[r]; }).join('') + '1';
+    if (x.scudi) return x.scudi > 2 ? '🛡️×' + x.scudi : x.scudi === 2 ? '🛡️🛡️' : '🛡️';
+    if (x.sci) return SCI[x.sci] + (x.pv ? '<small>' + x.pv + '</small>' : '');
+    if (x.col === 'blu') return '⭐' + x.pv;
+    if (x.monete) return '🪙' + x.monete;
+    if (x.extra === 'commercio') return '🪙×⬜';
+    if (x.extra === 'porto') return '🪙×🟫';
+    if (x.extra === 'armeria') return '🪙×🟥';
+    if (x.extra === 'faro') return '🪙×🟨';
+    if (x.extra === 'arena') return '🪙×🏛️';
+    if (x.col === 'viola') return { 'g-gialle': '🟨', 'g-materie': '🟫⬜', 'g-meraviglie': '🏛️', 'g-blu': '🟦', 'g-verdi': '🟩', 'g-monete': '🪙', 'g-rosse': '🟥' }[x.extra] || '⚜️';
+    return '';
+  }
+  function effetti(x) {
+    var o = [];
+    if (x.prod) Object.keys(x.prod).forEach(function (r) { o.push('Produce ' + x.prod[r] + ' ' + ICO[r] + ' ' + NOME_RIS[r] + ' a ogni costruzione.'); });
+    if (x.scelta) o.push('Produce ogni volta uno a scelta tra ' + x.scelta.map(function (r) { return ICO[r] + ' ' + NOME_RIS[r]; }).join(', ') + ' (non si vende all\'avversario).');
+    if (x.tariffa) o.push('Compri ' + x.tariffa.map(function (r) { return ICO[r] + ' ' + NOME_RIS[r]; }).join(' e ') + ' a 1 moneta.');
+    if (x.monete) o.push('Prendi subito ' + x.monete + ' 🪙.');
+    if (x.scudi) o.push(x.scudi + ' ' + (x.scudi === 1 ? 'scudo' : 'scudi') + ' 🛡️: la pedina avanza verso la capitale avversaria.');
+    if (x.sci) o.push('Simbolo scientifico ' + SCI[x.sci] + ' ' + NOME_SCI[x.sci] + ': due uguali fanno prendere un gettone progresso, sei diversi vincono.');
+    var ex = {
+      commercio: 'Prendi 3 🪙 per ogni tua carta grigia.', porto: 'Prendi 2 🪙 per ogni tua carta marrone.', armeria: 'Prendi 1 🪙 per ogni tua carta rossa.',
+      faro: 'Prendi 1 🪙 per ogni tua carta gialla (anche questa).', arena: 'Prendi 2 🪙 per ogni tua meraviglia costruita.',
+      'g-gialle': 'Prendi 1 🪙 per ogni carta gialla nella città che ne ha di più; a fine partita, 1 punto per ognuna.',
+      'g-materie': 'Prendi 1 🪙 per ogni carta marrone e grigia nella città che ne ha di più; a fine partita, 1 punto per ognuna.',
+      'g-meraviglie': 'A fine partita, 2 punti per ogni meraviglia costruita nella città che ne ha di più.',
+      'g-blu': 'Prendi 1 🪙 per ogni carta blu nella città che ne ha di più; a fine partita, 1 punto per ognuna.',
+      'g-verdi': 'Prendi 1 🪙 per ogni carta verde nella città che ne ha di più; a fine partita, 1 punto per ognuna.',
+      'g-monete': 'A fine partita, 1 punto ogni 3 monete della città più ricca.',
+      'g-rosse': 'Prendi 1 🪙 per ogni carta rossa nella città che ne ha di più; a fine partita, 1 punto per ognuna.'
+    };
+    if (x.extra) o.push(ex[x.extra]);
+    if (x.pv) o.push('Vale ' + x.pv + ' ' + (x.pv === 1 ? 'punto' : 'punti') + ' ⭐ a fine partita.');
+    if (x.da) { var src = K.CARTE.filter(function (c) { return c.catena === x.da; })[0]; o.push('Gratis se hai ' + CAT[x.da] + ' (' + esc(src ? src.nome : '') + ').'); }
+    if (x.catena) { var dst = K.CARTE.filter(function (c) { return c.da === x.catena; }).map(function (c) { return esc(c.nome); }); o.push('Dà il simbolo ' + CAT[x.catena] + ': ' + dst.join(', ') + ' gratis.'); }
+    return o;
+  }
+  function effettiMer(m) {
+    var M = K.MER[m], o = [];
+    if (M.pv) o.push(M.pv + ' punti ⭐.');
+    if (M.monete) o.push('Prendi ' + M.monete + ' 🪙.');
+    if (M.toglie) o.push('L\'avversario perde ' + M.toglie + ' 🪙.');
+    if (M.scudi) o.push(M.scudi + ' ' + (M.scudi === 1 ? 'scudo' : 'scudi') + ' 🛡️.');
+    if (M.distruggi) o.push('Togli all\'avversario una sua carta ' + M.distruggi + '.');
+    if (M.biblioteca) o.push('Pesca 3 gettoni progresso tra quelli fuori gioco e tienine uno.');
+    if (M.mausoleo) o.push('Costruisci gratis una carta scartata.');
+    if (M.scelta) o.push('Produce ogni volta uno a scelta tra ' + M.scelta.map(function (r) { return ICO[r]; }).join(' ') + '.');
+    if (M.ripeti) o.push('Giochi subito un altro turno.');
+    return o;
+  }
+  function plural(n, a, b) { return n === 1 ? a : b; }
+
+  /* ---------- prospettiva ---------- */
+  function cur() { return ui.route === 'local' ? ui.local : ui.route === 'bot' ? ui.bot : ui.game; }
+  function persp(s) {
+    if (s.mode === 'bot') return { me: 0, seated: true, bot: true };
+    if (s.mode === 'local') { var a = K.nextActor(s); return { me: a >= 0 ? a : s.turn, seated: true, local: true }; }
+    var seat = K.seatOf(s, ui.myKey);
+    return { me: seat, seated: seat >= 0 };
+  }
+  function isMe(P, p) { return !P.local && P.seated && p === P.me; }
+  function Who(s, P, p) { return isMe(P, p) ? 'Tu' : hn(s, p); }
+  function isMine(s, P) { return P.seated && P.me >= 0 && K.nextActor(s) === P.me; }
+  function canAct(s, P) { return isMine(s, P) && (P.local || P.bot || ui.online === 'up'); }
+  function isBot(s, p) { return !!(s.bots && s.bots[p]); }
+  function botTag(s, p) { return isBot(s, p) ? ' <span class="botb" title="Computer, livello ' + esc(s.bots[p]) + '">🤖</span>' : ''; }
+  function gameKey(s) { return s.mode === 'local' ? 'L' + s.createdAt : s.mode === 'bot' ? 'B' + s.createdAt : ui.gameId; }
+  function vedo(s, P) { return P.seated && P.me >= 0 ? P.me : 0; }   // da che parte si guarda il tavolo
+
+  /* ---------- cronaca ---------- */
+  function line(e, s, P) {
+    var p = e.s, W = Who(s, P, p), me = isMe(P, p), x = e.c ? K.carta(e.c) : null;
+    switch (e.t) {
+      case 'inizio': return { e: '🏛️', t: 'Si sceglie le meraviglie: comincia ' + (me ? 'tu' : hn(s, p)) };
+      case 'sceglie': return { e: '✨', t: W + ' ' + (e.ultima ? (me ? 'ricevi' : 'riceve') : (me ? 'scegli' : 'sceglie')) + ' ' + esc(K.MER[e.m].nome) };
+      case 'eta': return { e: '📜', t: 'Era ' + ROMANI[e.n] + ': ' + (isMe(P, p) ? 'cominci tu' : 'comincia ' + hn(s, p)) };
+      case 'costruisce': return { e: '🔨', t: W + ' ' + (me ? 'costruisci' : 'costruisce') + ' ' + esc(x.nome) + (e.gratis ? ' gratis (catena)' : e.n ? ' per ' + e.n + ' 🪙' : '') };
+      case 'scarta': return { e: '🗑️', t: W + ' ' + (me ? 'scarti' : 'scarta') + ' ' + esc(x.nome) + ' e ' + (me ? 'prendi' : 'prende') + ' ' + e.n + ' 🪙' };
+      case 'meraviglia': return { e: '🏛️', t: W + ' ' + (me ? 'costruisci' : 'costruisce') + ' la meraviglia ' + esc(K.MER[e.m].nome) };
+      case 'progresso': return { e: PROG_ICO[e.g] || '🟢', t: W + ' ' + (me ? 'prendi' : 'prende') + ' il gettone ' + esc(K.PROG[e.g].nome) };
+      case 'distrugge': return { e: '💥', t: W + ' ' + (me ? 'distruggi' : 'distrugge') + ' ' + esc(x.nome) };
+      case 'mausoleo': return { e: '⚱️', t: W + ' ' + (me ? 'ricostruisci' : 'ricostruisce') + ' ' + esc(x.nome) + ' dagli scarti' };
+      case 'saccheggio': return { e: '⚔️', t: (me ? 'Perdi' : hn(s, p) + ' perde') + ' ' + e.n + ' 🪙 per il saccheggio' };
+      case 'toglie': return { e: '🪙', t: (me ? 'Perdi' : hn(s, p) + ' perde') + ' ' + e.n + ' 🪙' };
+      case 'tolta': return { e: '🚫', t: 'Sette meraviglie costruite: ' + esc(K.MER[e.m].nome) + ' esce dal gioco' };
+      case 'ripete': return { e: '🔁', t: W + ' ' + (me ? 'giochi' : 'gioca') + ' ancora' };
+      case 'vince': {
+        var w = e.w, chi = w.length > 1 ? 'Pari' : isMe(P, w[0]) ? 'Hai vinto' : hn(s, w[0]) + ' vince';
+        return { e: '🏆', t: chi + (e.motivo === 'militare' ? ' con la supremazia militare' : e.motivo === 'scientifica' ? ' con la supremazia scientifica' : ' ai punti') };
+      }
+    }
+    return null;
+  }
+
+  /* ---------- pezzi del tavolo ---------- */
+  function topbarHTML(s, P) {
+    var off = P.local || P.bot;
+    return '<header class="topbar"><button class="linkbtn" data-act="lobby" aria-label="' + (off ? 'Esci' : 'Torna alle partite') + '">‹<span class="bk"> ' + (off ? 'Esci' : 'Partite') + '</span></button>' +
+      '<span class="round">Due Imperi' + (off ? '' : netDot()) + '</span>' +
+      '<span class="right">' + S.bottone() + '<button class="linkbtn" data-act="log">Storico</button><button class="linkbtn" data-act="rules">Regole</button></span></header>';
+  }
+  function bannersHTML(s, P) {
+    var h = '';
+    if (!P.local && !P.bot && (ui.online === 'down' || ui.online === 'off')) h += '<div class="banner">Connessione persa: le mosse ripartono appena torna la rete.</div>';
+    if (!P.local && !P.bot && !P.seated) h += '<div class="banner">Stai guardando la partita: non sei seduto a questo tavolo.</div>';
+    return h;
+  }
+  function statusHTML(s, P) {
+    var a = K.nextActor(s), mio = isMine(s, P), t, cls = '', sopra;
+    sopra = s.fase === 'meraviglie' ? 'Scelta delle meraviglie' : s.status === 'gameOver' ? 'Fine della partita' : 'Era ' + ROMANI[s.eta];
+    if (s.status === 'gameOver') {
+      var w = s.result.winners;
+      t = w.length > 1 ? 'Pari!' : P.local ? hn(s, w[0]) + ' vince!' : isMe(P, w[0]) ? 'Hai vinto!' : hn(s, w[0]) + ' vince!';
+      cls = w.length > 1 || P.local || isMe(P, w[0]) ? 'is-turn' : 'is-bad';
+    } else if (!mio) t = 'Tocca a ' + hn(s, a) + (isBot(s, a) ? ' <span class="thinking">🤖</span>' : '');
+    else {
+      cls = 'is-turn';
+      var di = P.local ? hn(s, a) + ', ' : '';
+      var at = s.attesa.length ? s.attesa[0] : null;
+      t = s.fase === 'meraviglie' ? di + 'scegli una meraviglia' : !at ? di + 'prendi una carta' : at.tipo === 'progresso' || at.tipo === 'biblioteca' ? di + 'scegli un gettone' :
+        at.tipo === 'distruggi' ? di + 'togli una carta all\'avversario' : at.tipo === 'mausoleo' ? di + 'scegli una carta scartata' : di + 'chi comincia l\'era ' + ROMANI[s.eta + 1] + '?';
+      t = t.charAt(0).toUpperCase() + t.slice(1);
+    }
+    return '<h1 class="status ' + cls + '" aria-live="polite"><small>' + sopra + '</small>' + t + '</h1>';
+  }
+  function cittaHTML(s, P, p) {
+    var prod = K.produzione(s, p), sc = K.scelte(s, p), sim = K.simboli(s, p), pt = K.punti(s, p), a = s.status === 'playing' ? K.nextActor(s) : -1;
+    var chips = '';
+    ['L', 'A', 'P', 'V', 'C'].forEach(function (r) { if (prod[r]) chips += '<span class="chip"><i class="em">' + ICO[r] + '</i>' + prod[r] + '</span>'; });
+    sc.forEach(function (o) { chips += '<span class="chip"><i class="em">' + o.map(function (r) { return ICO[r]; }).join('/') + '</i></span>'; });
+    var tar = [];
+    s.citta[p].forEach(function (id) { var x = K.carta(id); if (x.tariffa) tar = tar.concat(x.tariffa); });
+    if (tar.length) chips += '<span class="chip"><i class="em">' + tar.map(function (r) { return ICO[r]; }).join('') + '</i>=1🪙</span>';
+    Object.keys(sim).forEach(function (k) { chips += '<span class="chip c-verde"><i class="em">' + SCI[k] + '</i>' + (sim[k] > 1 ? '×' + sim[k] : '') + '</span>'; });
+    s.progMiei[p].forEach(function (g) { chips += '<span class="chip tok" title="' + esc(K.PROG[g].nome) + '"><i class="em">' + PROG_ICO[g] + '</i></span>'; });
+    ['blu', 'giallo', 'rosso', 'viola'].forEach(function (col) { var n = K.conta(s, p, col); if (n) chips += '<span class="chip c-' + col + '">' + n + '</span>'; });
+    var mer = s.meraviglie[p].map(function (w) { return '<span class="' + (w.carta != null ? 'ok' : '') + '">' + esc(K.MER[w.id].nome) + '</span>'; }).join('');
+    return '<button type="button" class="citta' + (a === p ? ' turn' : '') + '" data-act="citta" data-p="' + p + '" aria-label="La città di ' + esc(nameOf(s, p)) + ': apri i dettagli">' +
+      '<span class="testa"><span class="nm">' + (isMe(P, p) ? 'La tua città' : P.local ? hn(s, p) : 'Città di ' + hn(s, p)) + botTag(s, p) + '</span>' +
+      '<span class="dato">🪙 ' + s.monete[p] + '</span><span class="dato">⭐ ' + pt.totale + '</span></span>' +
+      (chips ? '<span class="chips">' + chips + '</span>' : '<span class="muted small">Ancora nessuna carta.</span>') +
+      (s.meraviglie[p].length ? '<span class="mer">' + mer + '</span>' : '') + '</button>';
+  }
+  function campoHTML(s, P) {
+    var me = vedo(s, P), dir = me === 0 ? 1 : -1, pos = s.conflitto * dir;   // + verso la capitale avversaria (a destra)
+    var celle = '';
+    for (var i = -9; i <= 9; i++) {
+      var a = Math.abs(i), cls = a === 9 ? 'cap ' + (i < 0 ? 'io' : 'lui') : a === 0 ? 'zero' : a >= 6 ? 'z3' : a >= 3 ? 'z2' : 'z1', tok = '';
+      var lato = i > 0 ? 1 - me : me;   // di chi è questa metà
+      if (a === 3 && s.saccheggi[lato][0]) tok = '<b>−2</b>';
+      if (a === 6 && s.saccheggi[lato][1]) tok = '<b>−5</b>';
+      celle += '<i class="' + cls + '">' + tok + '</i>';
+    }
+    var left = ((pos + 9) + 0.5) / 19 * 100;
+    var gett = s.progressi.map(function (g) {
+      var sc = s.attesa.length && s.attesa[0].tipo === 'progresso' && canAct(s, P);
+      return '<button type="button" class="gettone' + (sc ? ' sceglibile' : '') + '" data-act="' + (sc ? 'progresso' : 'info-prog') + '" data-g="' + g + '"><i>' + PROG_ICO[g] + '</i>' + esc(K.PROG[g].nome) + '</button>';
+    }).join('');
+    var io = P.local ? hn(s, me) : P.seated ? 'Tu' : hn(s, me), lui = hn(s, 1 - me);
+    return '<section class="campo" aria-label="Conflitto e gettoni progresso"><div class="binario" aria-label="Pedina del conflitto: ' + (pos === 0 ? 'al centro' : Math.abs(pos) + ' passi verso la capitale di ' + (pos > 0 ? nameOf(s, 1 - me) : nameOf(s, me))) + '">' + celle +
+      '<span class="pedina" style="left:' + left + '%" aria-hidden="true">⚔️</span></div><div class="binario-leg"><span>◀ capitale: ' + io + '</span><span>capitale: ' + lui + ' ▶</span></div>' +
+      (gett ? '<div class="gettoni">' + gett + '</div>' : '') + '</section>';
+  }
+  function cartaPiccola(s, P, sl, i, libero, nuova) {
+    var L = K.LAYOUT[s.eta][i], xs = K.LAYOUT[s.eta].map(function (l) { return l.x; }), xmin = Math.min.apply(null, xs);
+    var st = 'left:calc(' + (L.x - xmin) + ' * var(--w) / 2);top:calc(' + L.r + ' * var(--w) * .74)';
+    if (!sl.su) {
+      var g = K.carta(sl.c).col === 'viola';
+      return '<span class="kc dorso e' + s.eta + (g ? ' gilda' : '') + '" style="' + st + '" aria-hidden="true">' + (g ? '⚜' : ROMANI[s.eta]) + '</span>';
+    }
+    var x = K.carta(sl.c), me = vedo(s, P), k = K.costo(s, me, x, false), mio = canAct(s, P) && !s.attesa.length && s.fase === 'gioco';
+    var inner = '<span class="band">' + fascia(x) + '</span><span class="nome">' + esc(x.nome) + '</span><span class="co">' + costoIcone(x.costo) + '</span>' + (k.gratis ? '<span class="gratis" title="Gratis per catena">🔗</span>' : '');
+    if (libero) return '<button type="button" class="kc c-' + x.col + ' libera' + (nuova ? ' nuova' : '') + '" style="' + st + '" data-act="zoom" data-slot="' + i + '" aria-label="' + esc(x.nome) + (mio ? ', libera: toccala per scegliere' : ', libera') + '">' + inner + '</button>';
+    return '<span class="kc c-' + x.col + ' chiusa' + (nuova ? ' nuova' : '') + '" style="' + st + '" aria-label="' + esc(x.nome) + ', coperta da altre carte">' + inner + '</span>';
+  }
+  function strutturaHTML(s, P) {
+    if (s.fase !== 'gioco' && !(s.status === 'gameOver' && s.eta)) return '';
+    var L = K.LAYOUT[s.eta], xs = L.map(function (l) { return l.x; }), xmin = Math.min.apply(null, xs), xmax = Math.max.apply(null, xs), righe = L[L.length - 1].r + 1;
+    var key = gameKey(s) + s.createdAt + ':' + s.eta, prima = ui.visti && ui.visti.key === key ? ui.visti.su : null, su = {};
+    var carte = s.struttura.map(function (sl, i) {
+      if (sl.c == null) return '';
+      su[i] = sl.su;
+      return cartaPiccola(s, P, sl, i, K.libero(s, i), prima && sl.su && prima[i] === false);
+    }).join('');
+    ui.visti = { key: key, su: su };
+    var rest = s.struttura.filter(function (x) { return x.c != null; }).length;
+    return '<section class="eta" aria-label="Le carte dell\'era"><div class="hh"><b>Era ' + ROMANI[s.eta] + '</b><span class="muted small">' + rest + ' ' + plural(rest, 'carta', 'carte') + ' · scarti: ' + s.scarti.length + '</span></div>' +
+      '<div class="strut" style="width:calc(' + (xmax - xmin + 2) + ' * var(--w) / 2);height:calc(' + (righe - 1) + ' * var(--w) * .74 + var(--w) * 1.38)">' + carte + '</div></section>';
+  }
+  function draftHTML(s, P) {
+    if (s.fase !== 'meraviglie') return '';
+    var mio = canAct(s, P);
+    return '<section class="panel"><h2 class="h2">Le meraviglie da scegliere</h2><div class="lista-mer">' + s.draft.offerte.map(function (m) {
+      var M = K.MER[m], body = '<b>' + esc(M.nome) + '</b><span class="co">Costo: ' + costoIcone(M.costo) + '</span><span class="tx">' + effettiMer(m).join(' ') + '</span>';
+      return mio ? '<button type="button" class="tile-mer" data-act="scegli" data-m="' + m + '">' + body + '</button>' : '<div class="tile-mer">' + body + '</div>';
+    }).join('') + '</div><p class="muted small" style="margin:0">Ordine: chi comincia ne prende una, l\'altro due, l\'ultima va al primo; poi altre quattro, al contrario.</p></section>';
+  }
+  function attesaHTML(s, P) {
+    if (!s.attesa.length || !canAct(s, P)) return '';
+    var a = s.attesa[0], q = 1 - K.nextActor(s);
+    if (a.tipo === 'progresso') return '<p class="hint"><b>Coppia di simboli!</b> Tocca uno dei gettoni progresso sul tabellone.</p>';
+    if (a.tipo === 'biblioteca') return '<section class="panel"><h2 class="h2">Grande Biblioteca: scegli un gettone</h2><div class="gettoni">' + s.pescati.map(function (g) {
+      return '<button type="button" class="gettone sceglibile" data-act="progresso" data-g="' + g + '"><i>' + PROG_ICO[g] + '</i>' + esc(K.PROG[g].nome) + '</button>';
+    }).join('') + '</div><p class="muted small" style="margin:0">' + s.pescati.map(function (g) { return '<b>' + esc(K.PROG[g].nome) + '</b>: ' + esc(K.PROG[g].testo); }).join('<br>') + '</p></section>';
+    if (a.tipo === 'distruggi') return '<section class="panel"><h2 class="h2">Togli una carta ' + a.col + ' a ' + hn(s, q) + '</h2><div class="btnrow">' + s.citta[q].filter(function (id) { return K.carta(id).col === a.col; }).map(function (id) {
+      return '<button type="button" class="btn" data-act="distruggi" data-c="' + id + '">' + esc(K.carta(id).nome) + ' <span class="em">' + fascia(K.carta(id)) + '</span></button>';
+    }).join('') + '</div></section>';
+    if (a.tipo === 'mausoleo') return '<section class="panel"><h2 class="h2">Mausoleo: costruisci gratis una carta scartata</h2><div class="btnrow">' + s.scarti.map(function (id) {
+      return '<button type="button" class="btn" data-act="mausoleo" data-c="' + id + '">' + esc(K.carta(id).nome) + ' <span class="em">' + fascia(K.carta(id)) + '</span></button>';
+    }).join('') + '</div></section>';
+    if (a.tipo === 'inizio') { var p = K.nextActor(s); return '<section class="panel"><h2 class="h2">Chi comincia l\'era ' + ROMANI[s.eta + 1] + '?</h2><p class="muted small" style="margin:0">Sceglie chi ha la pedina del conflitto dalla sua parte (al centro, chi ha giocato l\'ultima carta).</p><div class="btnrow">' +
+      '<button type="button" class="btn primary" data-act="inizia" data-p="' + p + '">' + (P.local ? 'Comincia ' + hn(s, p) : 'Comincio io') + '</button><button type="button" class="btn" data-act="inizia" data-p="' + (1 - p) + '">Comincia ' + hn(s, 1 - p) + '</button></div></section>'; }
+    return '';
+  }
+  function errHTML() { return ui.error ? '<p class="err small" role="alert" style="margin:0">' + esc(ui.error) + '</p>' : ''; }
+  function actionsHTML(s, P) {
+    if (s.status === 'gameOver') return '<button type="button" class="btn primary wide" data-act="show-result">Risultato e punti</button>';
+    var a = K.nextActor(s);
+    if (!isMine(s, P)) return '<p class="hint">Tocca a <b>' + hn(s, a) + '</b>' + (isBot(s, a) ? ' 🤖<span class="thinking">…</span>' : '.') + '</p>' + errHTML();
+    if (!canAct(s, P)) return '<p class="hint">Senza connessione: aspetta che torni la rete per giocare.</p>';
+    if (s.fase === 'meraviglie') return '<p class="hint">Tocca la meraviglia che vuoi tenere: la costruirai più avanti usando una carta.</p>' + errHTML();
+    if (s.attesa.length) return attesaHTML(s, P) + errHTML();
+    return '<p class="hint">Tocca una carta con il bordo arancione: puoi costruirla, scartarla per monete o usarla per una tua meraviglia.</p>' + errHTML();
+  }
+  function boardHTML(s) {
+    var P = persp(s), me = vedo(s, P);
+    if (window.Profilo) {
+      var vinto = !!s.result && s.result.winners.length === 1 && s.result.winners[0] === P.me;
+      Profilo.osserva('dueimperi', s, P, { vinto: vinto });
+      if (vinto && !P.local && s.result.motivo !== 'civile') Profilo.evento('dueimperi', 'supremazia', s.createdAt + ':fine');
+    }
+    var comune = campoHTML(s, P) + draftHTML(s, P) + strutturaHTML(s, P);
+    var lui = cittaHTML(s, P, 1 - me), mia = cittaHTML(s, P, me);
+    if (isWide()) return topbarHTML(s, P) + bannersHTML(s, P) + '<div class="desk"><div class="col-l">' + comune + '</div>' +
+      '<div class="col-r">' + statusHTML(s, P) + lui + mia + '<div id="actions" class="actions">' + actionsHTML(s, P) + '</div></div></div>';
+    return topbarHTML(s, P) + bannersHTML(s, P) + statusHTML(s, P) + lui + comune + mia + '<div class="spacer"></div><div id="actions" class="actions">' + actionsHTML(s, P) + '</div>';
+  }
+
+  /* ---------- lobby ---------- */
+  function netChipHTML() {
+    var t = { up: 'collegato', connecting: 'mi collego…', down: 'senza connessione', off: 'non disponibile' }[ui.online] || '';
+    return '<span class="net ' + ui.online + '" role="status"><i></i>' + t + '</span>';
+  }
+  function netDot() { return '<i class="netdot ' + ui.online + '" title="' + (ui.online === 'up' ? 'Collegato' : 'Non collegato') + '"></i>'; }
+  function shareUrl(id) { return location.href.split('#')[0] + '#partita-' + id; }
+  var TEMPLI = '<svg viewBox="0 0 230 120" aria-hidden="true"><defs><linearGradient id="oro" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffe1a0"/><stop offset="1" stop-color="#e2ae2f"/></linearGradient></defs>' +
+    '<path d="M10 52L60 26l50 26z" fill="url(#oro)"/><rect x="16" y="52" width="88" height="7" fill="#f5d27a"/><g fill="#f6eedd"><rect x="22" y="60" width="8" height="38"/><rect x="40" y="60" width="8" height="38"/><rect x="58" y="60" width="8" height="38"/><rect x="76" y="60" width="8" height="38"/><rect x="94" y="60" width="8" height="38"/></g><rect x="12" y="98" width="96" height="8" fill="#f5d27a"/>' +
+    '<path d="M132 104l38-80 38 80z" fill="#d6453a" opacity=".9"/><path d="M150 104l20-42 20 42z" fill="#8b5bd6"/><circle cx="170" cy="18" r="8" fill="#f5aa3e"/>' +
+    '<g font-size="22" font-family="Apple Color Emoji,Segoe UI Emoji,Noto Color Emoji,sans-serif"><text x="118" y="60">⚔️</text><text x="200" y="70">🌐</text></g></svg>';
+  function gameItemHTML(g) {
+    var seat = K.seatOf(g, ui.myKey), st, cta = 'Apri', hot = false;
+    if (g.status === 'waiting') {
+      st = g.seats.length === 1 ? 'Aspetta un avversario' : 'Pronti a cominciare';
+      if (seat < 0) { cta = 'Siediti'; hot = true; } else if (seat === g.host) cta = 'Inizia';
+    } else if (g.status === 'playing') {
+      if (seat >= 0 && K.nextActor(g) === seat) { st = 'Tocca a te'; cta = 'Gioca'; hot = true; }
+      else st = (g.fase === 'meraviglie' ? 'Meraviglie: ' : 'Era ' + ROMANI[g.eta] + ': ') + 'tocca a ' + hn(g, K.nextActor(g));
+    } else st = g.result ? (g.result.winners.length > 1 ? 'Pari' : seat === g.result.winners[0] ? 'Hai vinto' : 'Vince ' + hn(g, g.result.winners[0])) : 'Partita finita';
+    var names = g.seats.map(function (x, i) { return hn(g, i); }).join(' contro ');
+    return '<li class="gitem' + (hot ? ' hot' : '') + '"><button type="button" class="gopen" data-act="open" data-id="' + esc(g.id) + '">' +
+      '<span class="gnames">' + names + '</span><span class="gstate">' + st + '</span><span class="gcta">' + cta + '</span></button>' +
+      '<button type="button" class="icon-btn" data-act="ask-del" data-id="' + esc(g.id) + '" aria-label="Togli dalla lista"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-trash"/></svg></button></li>';
+  }
+  function roomsListHTML() {
+    if (!net) return '<p class="muted">Il gioco online non è disponibile in questo browser.</p>';
+    var rooms = net.elenco().map(function (id) { var s = net.carica(id); if (!s) return null; var o = K.clone(s); o.id = id; return o; }).filter(Boolean);
+    if (!rooms.length) return '<p class="muted">Nessuna partita ancora: creane una e manda il link o il codice a chi vuoi sfidare.</p>';
+    rooms.sort(function (a, b) { return (b.updatedAt || 0) - (a.updatedAt || 0); });
+    return '<ul class="games">' + rooms.map(gameItemHTML).join('') + '</ul>';
+  }
+  function segHTML(act, curV, list, label) {
+    return '<div class="seg" role="group" aria-label="' + label + '">' + list.map(function (x) {
+      return '<button type="button" data-act="' + act + '" data-v="' + x[0] + '" aria-pressed="' + (String(curV) === String(x[0])) + '">' + x[1] + '</button>';
+    }).join('') + '</div>';
+  }
+  var LEVELS = [['facile', 'Facile'], ['medio', 'Medio'], ['difficile', 'Difficile']];
+  function localPanelHTML() {
+    var saved = ui.local && ui.local.status !== 'gameOver';
+    return '<section class="panel"><h2 class="h2">Sullo stesso telefono</h2>' +
+      (saved ? '' : '<div class="names">' + [0, 1].map(function (i) {
+        return '<input id="ln-' + i + '" class="field" maxlength="20" autocomplete="off" placeholder="Giocatore ' + (i + 1) + '" aria-label="Nome del giocatore ' + (i + 1) + '" value="' + esc(ui.localNames[i]) + '">';
+      }).join('') + '</div>') +
+      '<button type="button" class="btn wide" data-act="local-start">' + (saved ? 'Riprendi la partita sul telefono' : 'Gioca qui in due') + '</button>' +
+      (saved ? '<button type="button" class="linkbtn" data-act="local-reset">Ricomincia da capo</button>' : '') + '</section>';
+  }
+  function botPanelHTML() {
+    var saved = ui.bot && ui.bot.status === 'playing';
+    return '<section class="panel"><h2 class="h2">Contro il computer</h2>' +
+      '<div class="row-between"><span class="lab">Livello</span>' + segHTML('bot-lv', ui.botLv, LEVELS, 'Livello') + '</div>' +
+      '<div class="row-between"><span class="lab">Velocità del bot</span>' + segHTML('bot-fast', ui.botFast ? 1 : 0, [[0, 'Normale'], [1, 'Veloce']], 'Velocità') + '</div>' +
+      '<button type="button" class="btn primary wide" data-act="bot-start">Gioca contro il computer</button>' +
+      (saved ? '<button type="button" class="btn wide" data-act="bot-resume">Riprendi la partita</button>' : '') + '</section>';
+  }
+  function codiceHTML() {
+    return '<label class="lab" for="codice">Hai un codice?</label>' +
+      '<div style="display:flex;gap:8px"><input id="codice" class="field" style="flex:1;min-width:0" maxlength="80" autocomplete="off" autocapitalize="characters" spellcheck="false" enterkeyhint="go" placeholder="Es. ABC DEF" aria-label="Codice della partita" value="' + esc(ui.codice || '') + '">' +
+      '<button type="button" class="btn" data-act="codice">Entra</button></div>' +
+      (ui.codiceErr ? '<p class="err small" role="alert" style="margin:0">' + esc(ui.codiceErr) + '</p>' : '');
+  }
+  var ICONA_COPIA = '<svg viewBox="0 0 24 24" aria-hidden="true" style="fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/></svg>';
+  var ICONA_OK = '<svg viewBox="0 0 24 24" aria-hidden="true" style="fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
+  function codiceMostraHTML(id) {
+    return '<p style="margin:0">Codice della partita' +
+      '<span style="display:flex;align-items:center;gap:10px"><b style="font-size:28px;line-height:1.25;letter-spacing:.16em;white-space:nowrap">' + Stanze.mostraCodice(id) + '</b>' +
+      '<button type="button" class="icon-btn" style="width:40px;height:40px' + (ui.codCopiato ? ';color:var(--saffron);border-color:var(--saffron)' : '') + '" data-act="copia-codice" title="Copia il codice" aria-label="' + (ui.codCopiato ? 'Codice copiato' : 'Copia il codice') + '">' + (ui.codCopiato ? ICONA_OK : ICONA_COPIA) + '</button></span>' +
+      '<span class="muted small">Chi non ha il link lo scrive in «Hai un codice?», nella prima pagina del gioco.</span></p>';
+  }
+  function lobbyHTML() {
+    var label = ui.online === 'up' ? 'Nuova partita online' : (ui.online === 'connecting' ? 'Mi collego…' : 'Senza connessione');
+    return '<nav class="hubnav"><a class="linkbtn" href="../">‹ Tutti i giochi</a><span class="pf-nav">' + (window.Profilo ? Profilo.chip() : '') + S.bottone() + '</span></nav>' +
+      (isWide() ? '<div class="desk lobby"><div class="col-l">' : '') + '<header class="brand">' + TEMPLI + '<h1>Due <span>Imperi</span></h1>' +
+      '<p class="tag">In tre ere costruisci la tua civiltà: risorse, commercio, scienza, eserciti e grandi meraviglie. Vinci con la supremazia militare, quella scientifica o con più punti. Per due giocatori.</p></header>' +
+      '<section class="panel"><div class="row-between"><label class="lab" for="nm">Il tuo nome</label>' + netChipHTML() + '</div>' +
+      '<input id="nm" class="field" maxlength="20" autocomplete="nickname" placeholder="Come ti chiamano?" value="' + esc(ui.name) + '">' +
+      '<button type="button" class="btn primary wide" data-act="new"' + (ui.online === 'up' ? '' : ' disabled') + '>' + label + '</button>' + codiceHTML() +
+      (ui.online === 'down' || ui.online === 'off' ? '<p class="muted small" style="margin:0">Non riesco a raggiungere i server di gioco. Controlla la connessione: riprovo da solo.</p>' : '') +
+      '</section>' + localPanelHTML() + botPanelHTML() +
+      (isWide() ? '</div><div class="col-r">' : '') + '<section class="panel"><h2 class="h2">Le tue partite</h2>' + roomsListHTML() + '</section>' +
+      '<section class="panel howto"><h2 class="h2">Per giocare online</h2><ol>' +
+      '<li>Scrivi il tuo nome e tocca <b>Nuova partita online</b>.</li>' +
+      '<li>Manda il link della partita a chi vuoi sfidare, per esempio su WhatsApp, oppure dagli il codice.</li>' +
+      '<li>Quando è seduto, tocca <b>Inizia</b>: prima si scelgono le meraviglie, poi si gioca dal proprio telefono.</li></ol></section>' +
+      '<p class="note">Le mosse passano da due server pubblici gratuiti (HiveMQ ed EMQX), senza account: viaggiano solo i nomi e le mosse. Ogni partita resta salvata anche sui vostri telefoni.</p>' +
+      '<p class="foot"><button type="button" class="linkbtn accent" data-act="rules">Regole</button></p>' + (isWide() ? '</div></div>' : '');
+  }
+  function shellHTML(msg, back) {
+    return '<header class="topbar"><button class="linkbtn" data-act="lobby">‹ Partite</button><span></span><span></span></header>' +
+      '<section class="panel"><p style="margin:0">' + msg + '</p>' + (back ? '<button type="button" class="btn wide" data-act="lobby">Torna alle partite</button>' : '') + '</section>';
+  }
+  function waitingHTML(s) {
+    var seat = K.seatOf(s, ui.myKey), host = seat === s.host;
+    var top = '<header class="topbar"><button class="linkbtn" data-act="lobby">‹ Partite</button><span class="round">Sala d\'attesa' + netDot() + '</span><span class="right">' + S.bottone() + '<button class="linkbtn" data-act="rules">Regole</button></span></header>';
+    var list = '<ul class="seated">' + s.seats.map(function (x, i) {
+      var tag = isBot(s, i) ? 'bot ' + esc(s.bots[i]) : (i === s.host ? 'ha creato la partita' : '') + (i === seat ? (i === s.host ? ' · tu' : 'tu') : '');
+      return '<li><span>' + hn(s, i) + botTag(s, i) + '</span><span class="tag">' + tag + '</span>' +
+        (host && isBot(s, i) ? '<button type="button" class="icon-btn" data-act="bot-del" data-seat="' + i + '" aria-label="Togli ' + hn(s, i) + '"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-trash"/></svg></button>' : '') + '</li>';
+    }).join('') + '</ul>';
+    var url = shareUrl(ui.gameId), canShare = typeof navigator.share === 'function';
+    var share = codiceMostraHTML(ui.gameId) + '<input id="share-url" class="field share" readonly value="' + esc(url) + '" aria-label="Link della partita">' +
+      '<div class="btnrow">' + (canShare ? '<button type="button" class="btn primary" data-act="share">Condividi…</button>' : '') +
+      '<button type="button" class="btn' + (canShare ? '' : ' primary') + '" data-act="copy">' + (ui.copied ? 'Copiato!' : 'Copia link') + '</button></div>';
+    var body, full = s.seats.length >= 2;
+    if (seat < 0) {
+      body = full ? '<p style="margin:0">Il tavolo è pieno: si gioca in due.</p>' :
+        '<label class="lab" for="nm">Il tuo nome</label><input id="nm" class="field" maxlength="20" autocomplete="nickname" placeholder="Come ti chiamano?" value="' + esc(ui.name) + '">' +
+        '<button type="button" class="btn primary wide" data-act="join"' + (ui.online === 'up' ? '' : ' disabled') + '>' + (ui.online === 'up' ? 'Siediti al tavolo' : 'Mi collego…') + '</button>';
+    } else if (host) {
+      body = (full ? '' : '<p style="margin:0">Manda il link o il codice a chi vuoi sfidare, oppure gioca contro un bot.</p>' + share +
+        '<div class="row-between"><span class="lab">Bot</span>' + segHTML('bot-lv', ui.botLv, LEVELS, 'Livello del bot') + '</div>' +
+        '<button type="button" class="btn wide" data-act="bot-add"' + (ui.online === 'up' ? '' : ' disabled') + '>+ Aggiungi un bot</button>') +
+        '<button type="button" class="btn primary wide" data-act="start"' + (full && ui.online === 'up' ? '' : ' disabled') + '>' + (full ? 'Inizia la partita' : 'Aspetta un avversario') + '</button>';
+    } else body = '<p style="margin:0">Sei seduto. Aspetta che ' + hn(s, s.host) + ' inizi la partita.</p>';
+    return top + '<section class="panel">' + TEMPLI + '<h2 class="h2">' + s.seats.length + ' di 2 al tavolo</h2>' + list + body + errHTML() + '</section>';
+  }
+  function onlineGameHTML() {
+    if (!ui.game) {
+      if (!net || ui.online === 'off') return shellHTML('Il gioco online non riesce a partire in questo browser: prova ad aprire il link con Chrome o Safari.', true);
+      return ui.gameMissing ? shellHTML('Non trovo ancora questa partita. Si carica appena l\'altro giocatore apre la pagina; controlla anche il codice o il link.', true) : shellHTML('Cerco la partita…');
+    }
+    if (ui.game.status === 'waiting') return waitingHTML(ui.game);
+    return boardHTML(ui.game);
+  }
+
+  /* ---------- fogli ---------- */
+  function sheetWrap(title, body) {
+    return '<div class="overlay" data-act="close" data-self="1"><div class="sheet" role="dialog" aria-modal="true" aria-labelledby="sh-t">' +
+      '<h2 id="sh-t">' + title + '</h2>' + body + '<button type="button" class="btn wide" data-act="close">Chiudi</button></div></div>';
+  }
+  function bigCard(x) {
+    return '<div class="big-card c-' + x.col + '" aria-hidden="true"><span class="band">' + fascia(x) + '</span><span class="nome">' + esc(x.nome) + '</span><span class="co">' + costoIcone(x.costo) + '</span></div>';
+  }
+  function zoomHTML(s) {
+    var P = persp(s), i = ui.zoom, sl = s.struttura[i];
+    if (sl == null || sl.c == null || !K.libero(s, i)) return null;
+    var x = K.carta(sl.c), me = vedo(s, P), mio = canAct(s, P) && !s.attesa.length && s.fase === 'gioco';
+    var body = '<p class="eyebrow">Carta ' + COLORI[x.col] + ' · era ' + ROMANI[x.eta] + '</p>' + bigCard(x) + '<ul class="effetti">' + effetti(x).map(function (t) { return '<li>' + t + '</li>'; }).join('') + '</ul>';
+    if (mio) {
+      var k = K.costo(s, me, x, false);
+      body += '<button type="button" class="btn primary big wide" data-act="costruisci" data-slot="' + i + '"' + (k.puo ? '' : ' disabled') + '>🔨 Costruisci<span class="costo">' +
+        (k.gratis ? 'gratis 🔗' : k.monete ? k.monete + ' 🪙' + (k.commercio ? ' (' + k.commercio + ' per comprare)' : '') : 'gratis') + '</span></button>';
+      if (!k.puo) body += '<p class="err small" style="margin:0">Ti servono ' + k.monete + ' monete, ne hai ' + s.monete[me] + '.</p>';
+      body += '<button type="button" class="btn wide" data-act="scarta" data-slot="' + i + '">🗑️ Scarta<span class="costo">+' + K.valoreScarto(s, me) + ' 🪙</span></button>';
+      var libere = K.meraviglieLibere(s, me);
+      if (libere.length) {
+        body += '<h3>Oppure usala per una meraviglia</h3><div class="lista-mer">' + libere.map(function (m) {
+          var km = K.costo(s, me, K.MER[m], true);
+          return '<button type="button" class="tile-mer" data-act="meraviglia" data-slot="' + i + '" data-m="' + m + '"' + (km.puo ? '' : ' disabled') + '><b>' + esc(K.MER[m].nome) + '</b><span class="co">' +
+            (km.monete ? km.monete + ' 🪙' + (km.puo ? '' : ' (non bastano)') : 'gratis') + ' · costo ' + costoIcone(K.MER[m].costo) + '</span><span class="tx">' + effettiMer(m).join(' ') + '</span></button>';
+        }).join('') + '</div>';
+      }
+    }
+    return '<div class="overlay" data-act="close" data-self="1"><div class="sheet" role="dialog" aria-modal="true" aria-labelledby="sh-t"><h2 id="sh-t">' + esc(x.nome) + '</h2>' + body + errHTML() +
+      '<button type="button" class="btn wide" data-act="close">Chiudi</button></div></div>';
+  }
+  function cittaSheetHTML(s, p) {
+    var P = persp(s), pt = K.punti(s, p), gruppi = {};
+    s.citta[p].forEach(function (id) { var x = K.carta(id); (gruppi[x.col] = gruppi[x.col] || []).push(x); });
+    var carte = ['marrone', 'grigio', 'giallo', 'blu', 'verde', 'rosso', 'viola'].filter(function (c) { return gruppi[c]; }).map(function (c) {
+      return '<h3>' + COLORI[c].charAt(0).toUpperCase() + COLORI[c].slice(1) + '</h3><div class="btnrow">' + gruppi[c].map(function (x) { return '<span class="chip c-' + c + '"><span class="em">' + fascia(x) + '</span> ' + esc(x.nome) + '</span>'; }).join('') + '</div>';
+    }).join('');
+    var mer = s.meraviglie[p].map(function (w) { return '<div class="tile-mer"' + (w.carta != null ? '' : ' style="opacity:.7"') + '><b>' + (w.carta != null ? '✅ ' : '') + esc(K.MER[w.id].nome) + '</b><span class="co">Costo: ' + costoIcone(K.MER[w.id].costo) + '</span><span class="tx">' + effettiMer(w.id).join(' ') + '</span></div>'; }).join('');
+    var tok = s.progMiei[p].map(function (g) { return '<li>' + PROG_ICO[g] + ' <b>' + esc(K.PROG[g].nome) + '</b>: ' + esc(K.PROG[g].testo) + '</li>'; }).join('');
+    var righe = [['Carte blu', pt.blu], ['Carte verdi', pt.verdi], ['Carte gialle', pt.gialli], ['Gilde', pt.gilde], ['Meraviglie', pt.meraviglie], ['Gettoni', pt.progressi], ['Monete (1 ogni 3)', pt.monete], ['Esercito', pt.militari]];
+    return sheetWrap((isMe(P, p) ? 'La tua città' : 'La città di ' + hn(s, p)),
+      '<p class="muted">🪙 ' + s.monete[p] + ' monete · ⭐ ' + pt.totale + ' punti se finisse adesso</p>' +
+      '<table class="score"><tbody>' + righe.map(function (r) { return '<tr><td>' + r[0] + '</td><td>' + r[1] + '</td></tr>'; }).join('') + '<tr class="tot"><td>Totale</td><td>' + pt.totale + '</td></tr></tbody></table>' +
+      '<h3>Meraviglie</h3><div class="lista-mer">' + (mer || '<p class="muted">Nessuna.</p>') + '</div>' +
+      (tok ? '<h3>Gettoni progresso</h3><ul>' + tok + '</ul>' : '') + (carte || '<p class="muted">Ancora nessuna carta.</p>') +
+      (s.scarti.length ? '<h3>Scarti (di tutti)</h3><div class="btnrow">' + s.scarti.map(function (id) { var x = K.carta(id); return '<span class="chip c-' + x.col + '">' + esc(x.nome) + '</span>'; }).join('') + '</div>' : ''));
+  }
+  function resultKey(s) { return s ? s.v + '/' + s.status : null; }
+  function confettiHTML() {
+    var e = ['🏛️', '⭐', '🪙', '🎉', '✨'], h = '';
+    for (var i = 0; i < 26; i++) h += '<i style="left:' + K.randInt(100) + '%;--d:' + (K.randInt(120) / 100) + 's;--t:' + (2.4 + K.randInt(150) / 100) + 's">' + e[i % e.length] + '</i>';
+    return '<div class="confetti" aria-hidden="true">' + h + '</div>';
+  }
+  function resultHTML(s, P) {
+    var r = s.result, w = r.winners, me = vedo(s, P), q = 1 - me, a = r.punti[me], b = r.punti[q];
+    var vinto = w.length === 1 && (P.local || isMe(P, w[0]));
+    var tit = w.length > 1 ? 'Pari!' : P.local ? hn(s, w[0]) + ' vince!' : isMe(P, w[0]) ? 'Hai vinto!' : hn(s, w[0]) + ' vince!';
+    var perche = r.motivo === 'militare' ? 'Supremazia militare: la pedina è arrivata alla capitale.' : r.motivo === 'scientifica' ? 'Supremazia scientifica: sei simboli scientifici diversi.' :
+      w.length > 1 ? 'Stessi punti e stessi punti blu: vittoria condivisa.' : (a.totale === b.totale ? 'Stessi punti: vince chi ha più punti dalle carte blu.' : 'Vittoria ai punti alla fine dell\'era III.');
+    var righe = [['Carte blu', 'blu'], ['Carte verdi', 'verdi'], ['Carte gialle', 'gialli'], ['Gilde', 'gilde'], ['Meraviglie', 'meraviglie'], ['Gettoni', 'progressi'], ['Monete', 'monete'], ['Esercito', 'militari']];
+    var tab = '<table class="score"><thead><tr><th></th><th>' + (P.local ? hn(s, me) : 'Tu') + '</th><th>' + hn(s, q) + '</th></tr></thead><tbody>' +
+      righe.map(function (x) { return '<tr><td>' + x[0] + '</td><td>' + a[x[1]] + '</td><td>' + b[x[1]] + '</td></tr>'; }).join('') +
+      '<tr class="tot"><td>Totale</td><td>' + a.totale + '</td><td>' + b.totale + '</td></tr></tbody></table>';
+    var btns = (P.local || P.bot || P.seated ? '<button type="button" class="btn primary wide" data-act="rematch">Rivincita</button>' : '') +
+      (P.local ? '<button type="button" class="btn wide" data-act="local-reset">Nuovi giocatori</button>' : '') +
+      (P.bot ? '<button type="button" class="btn wide" data-act="lobby">Cambia livello</button>' : '') +
+      '<button type="button" class="btn wide" data-act="hide-result">Guarda il tavolo</button>' + errHTML();
+    return (vinto ? confettiHTML() : '') + '<div class="overlay" data-act="hide-result" data-self="1"><div class="sheet" role="dialog" aria-modal="true" aria-labelledby="res-t">' +
+      '<p class="eyebrow">Fine della partita</p><h2 id="res-t">' + tit + '</h2><p class="muted">' + perche + '</p>' + tab + btns + '</div></div>';
+  }
+  function logHTML(s) {
+    var P = persp(s);
+    var items = (s.log || []).slice().reverse().map(function (e) {
+      var l = line(e, s, P);
+      return l ? '<li' + (e.t === 'eta' || e.t === 'inizio' || e.t === 'vince' ? ' class="sep"' : '') + '>' + l.e + ' ' + l.t + '</li>' : '';
+    }).join('');
+    return sheetWrap('Storico', items ? '<ul class="log">' + items + '</ul>' : '<p class="muted">Ancora nessuna mossa.</p>');
+  }
+  function rulesHTML() {
+    return sheetWrap('Come si gioca',
+      '<p>Due giocatori, tre ere. Si comincia con 7 monete a testa e 4 meraviglie ciascuno, scelte a turno.</p>' +
+      '<h3>Il turno</h3><ul><li>Le carte dell\'era stanno a strati, alcune coperte. Prendi una carta <b>libera</b> (con il bordo arancione: nessuna carta sopra) e fai una cosa:</li>' +
+      '<li>🔨 <b>Costruiscila</b> pagando il costo: monete e risorse. Le risorse le producono le tue carte marroni e grigie; quelle che mancano le compri a 2 monete, più 1 per ogni risorsa uguale che l\'avversario produce con le sue carte marroni e grigie. Con il simbolo di catena giusto 🔗 è gratis.</li>' +
+      '<li>🗑️ <b>Scartala</b> e prendi 2 monete, più 1 per ogni tua carta gialla.</li>' +
+      '<li>🏛️ <b>Usala</b> per costruire una tua meraviglia, pagandone il costo. In tutto se ne costruiscono solo 7: l\'ottava esce dal gioco.</li></ul>' +
+      '<h3>Le carte</h3><ul><li>Marroni e grigie: risorse. Blu: punti. Verdi: simboli scientifici. Gialle: monete e commercio. Rosse: scudi. Viola (gilde, solo nell\'era III): punti in base alle città.</li></ul>' +
+      '<h3>Come si vince</h3><ul><li>⚔️ <b>Supremazia militare</b>: gli scudi spingono la pedina verso la capitale avversaria; se ci arriva, vinci subito. Lungo la strada l\'avversario perde 2 e poi 5 monete.</li>' +
+      '<li>🔬 <b>Supremazia scientifica</b>: con 6 simboli scientifici diversi vinci subito. Due simboli uguali ti fanno prendere un gettone progresso.</li>' +
+      '<li>⭐ <b>Ai punti</b>: se nessuno vince prima, alla fine dell\'era III si contano carte, meraviglie, gettoni, monete (1 punto ogni 3) ed esercito. A pari punti vince chi ha più punti blu.</li></ul>' +
+      '<h3>Tra un\'era e l\'altra</h3><p>Chi ha la pedina del conflitto dalla sua parte sceglie chi comincia l\'era dopo (se è al centro, sceglie chi ha preso l\'ultima carta).</p>' +
+      '<h3>I gettoni progresso</h3><ul>' + K.PROGRESSI.map(function (g) { return '<li>' + PROG_ICO[g.id] + ' <b>' + esc(g.nome) + '</b>: ' + esc(g.testo) + '</li>'; }).join('') + '</ul>' +
+      '<h3>Le meraviglie</h3><ul>' + K.MERAVIGLIE.map(function (m) { return '<li><b>' + esc(m.nome) + '</b> (' + costoIcone(m.costo) + '): ' + effettiMer(m.id).join(' ') + '</li>'; }).join('') + '</ul>' +
+      '<p class="muted small">Risorse: 🪵 legno, 🧱 argilla, 🪨 pietra, 🔮 vetro, 📜 papiro. Simboli scientifici: ' + Object.keys(SCI).map(function (k) { return SCI[k] + ' ' + NOME_SCI[k]; }).join(', ') + '.</p>');
+  }
+  function infoProgHTML() {
+    var g = K.PROG[ui.info];
+    return g ? sheetWrap(PROG_ICO[g.id] + ' ' + esc(g.nome), '<p>' + esc(g.testo) + '</p><p class="muted small">Si prende quando si fa una coppia di simboli scientifici uguali.</p>') : '';
+  }
+  function delHTML() {
+    var g = net ? net.carica(ui.sheetId) : null;
+    var label = g ? g.seats.map(function (x, i) { return hn(g, i); }).join(' contro ') : 'Questa partita';
+    return '<div class="overlay" data-act="close" data-self="1"><div class="sheet" role="dialog" aria-modal="true" aria-labelledby="del-t">' +
+      '<h2 id="del-t">Togliere la partita dalla lista?</h2><p>' + label + ': sparisce solo da questo telefono. Se riapri il link, la ritrovi.</p>' +
+      '<div class="btnrow"><button type="button" class="btn" data-act="close">Tienila</button><button type="button" class="btn primary" data-act="del">Togli</button></div></div></div>';
+  }
+  function layerHTML() {
+    var s = ui.route === 'lobby' ? null : cur();
+    if (ui.sheet === 'rules') return rulesHTML();
+    if (ui.sheet === 'del') return delHTML();
+    if (ui.sheet === 'info-prog') return infoProgHTML();
+    if (ui.sheet === 'log' && s) return logHTML(s);
+    if (ui.sheet === 'citta' && s && s.status !== 'waiting') return cittaSheetHTML(s, ui.info);
+    if (ui.sheet === 'zoom' && s && s.status !== 'waiting') { var z = zoomHTML(s); if (z) return z; ui.sheet = null; }
+    if (s && s.status === 'gameOver' && s.result && ui.hideResultKey !== resultKey(s)) return resultHTML(s, persp(s));
+    return '';
+  }
+
+  /* ---------- suoni ---------- */
+  function playSounds(s) {
+    var key = gameKey(s) + '/' + s.createdAt;
+    var lastI = s.log.length ? (s.log[s.log.length - 1].i || 0) : 0;
+    var P = persp(s), mine = isMine(s, P) && !P.local;
+    if (ui.seenKey !== key) { ui.seenKey = key; ui.seenI = lastI; ui.lastMine = mine; return; }
+    var names = [];
+    if (lastI > ui.seenI) {
+      s.log.forEach(function (e) {
+        if ((e.i || 0) <= ui.seenI) return;
+        var fx = { inizio: 'mescola', sceglie: 'carta', eta: 'mescola', costruisce: 'compra', scarta: 'moneta', meraviglia: 'evoca', progresso: 'punti', distrugge: 'ruba', mausoleo: 'evoca', saccheggio: 'fuoco', toglie: 'ruba', vince: 'vittoria' }[e.t];
+        if (fx) names.push(fx);
+      });
+      ui.seenI = lastI;
+    }
+    if (mine && !ui.lastMine) names.push('turno');
+    ui.lastMine = mine;
+    if (names.length > 6) names = names.slice(-6);
+    if (names.length) S.sequenza(names, 0.14);
+  }
+
+  /* ---------- render ---------- */
+  function captureFocus() {
+    var a = document.activeElement;
+    if (!a || !a.id || a === document.body) return null;
+    return { id: a.id, start: a.selectionStart, end: a.selectionEnd, input: a.tagName === 'INPUT' };
+  }
+  function restoreFocus(f) {
+    if (!f) return;
+    var el = document.getElementById(f.id);
+    if (!el || el.disabled || el === document.activeElement) return;
+    try { el.focus({ preventScroll: true }); } catch (e) { el.focus(); }
+    if (f.input && f.start != null) { try { el.setSelectionRange(f.start, f.end); } catch (e) { /* ok */ } }
+  }
+  function updateTitle() {
+    var mine = net && net.elenco().some(function (id) {
+      var s = net.carica(id);
+      if (!s || s.status !== 'playing') return false;
+      var seat = K.seatOf(s, ui.myKey);
+      return seat >= 0 && K.nextActor(s) === seat;
+    });
+    document.title = mine ? '● Tocca a te · Due Imperi' : 'Due Imperi';
+  }
+  function render() {
+    var f = captureFocus(), html, s = ui.route === 'lobby' ? null : cur();
+    if (ui.route === 'lobby') html = lobbyHTML();
+    else if (ui.route === 'local') html = ui.local ? boardHTML(ui.local) : lobbyHTML();
+    else if (ui.route === 'bot') html = boardHTML(ui.bot);
+    else html = onlineGameHTML();
+    $app.innerHTML = html;
+    $app.classList.toggle('wide', html.indexOf('<div class="desk') >= 0);
+    var lh = layerHTML();
+    if (lh !== ui.layerHTML) {
+      var old = $layer.querySelector('.sheet'), top = old ? old.scrollTop : 0, same = ui.layerSheet === ui.sheet && ui.sheet !== 'zoom';
+      $layer.innerHTML = lh; ui.layerHTML = lh;
+      var nw = $layer.querySelector('.sheet');
+      if (nw && same && top) nw.scrollTop = top;
+    }
+    ui.layerSheet = ui.sheet;
+    restoreFocus(f);
+    updateTitle();
+    if (s && s.status !== 'waiting' && s.log) playSounds(s);
+    autoBots();
+  }
+
+  /* ---------- rotte ---------- */
+  function route() {
+    var h = (location.hash || '').replace(/^#/, '');
+    clearTimeout(ui.botTimer); ui.botKey = null;
+    if (h === 'computer' && ui.bot) { ui.route = 'bot'; ui.gameId = null; }
+    else if (h === 'locale' && ui.local) { ui.route = 'local'; ui.gameId = null; }
+    else if (/^partita-[a-z0-9]{6,20}$/.test(h)) { ui.route = 'game'; openGame(h.slice(8)); }
+    else { ui.route = 'lobby'; ui.gameId = null; }
+    ui.sheet = null; ui.error = ''; ui.visti = null;
+    render();
+    window.scrollTo(0, 0);
+  }
+  function go(hash) {
+    if (('#' + (location.hash || '').replace(/^#/, '')) === hash || (hash === '' && !location.hash)) { route(); return; }
+    location.hash = hash;
+  }
+  window.addEventListener('hashchange', route);
+
+  /* ---------- online ---------- */
+  function openGame(id) {
+    ui.gameId = id;
+    ui.game = net ? net.carica(id) : null;
+    ui.gameMissing = false; ui.hideResultKey = null;
+    if (ui.missTimer) clearTimeout(ui.missTimer);
+    if (!ui.game) ui.missTimer = setTimeout(function () { if (ui.gameId === id && !ui.game) { ui.gameMissing = true; if (ui.route === 'game') render(); } }, 9000);
+    if (net) net.guarda(id);
+  }
+  function onRoom(id, prev, data) {
+    var seat = K.seatOf(data, ui.myKey);
+    var mineNow = seat >= 0 && K.nextActor(data) === seat;
+    var minePrev = !!prev && seat >= 0 && K.nextActor(prev) === seat;
+    if (mineNow && !minePrev && prev) { try { if (navigator.vibrate) navigator.vibrate(60); } catch (e) { /* ok */ } }
+    if (ui.route === 'game' && ui.gameId === id) {
+      var old = ui.game;
+      ui.game = data; ui.gameMissing = false;
+      if (old && (old.v !== data.v || old.nonce !== data.nonce)) ui.error = '';
+      render();
+    } else if (ui.route === 'lobby') render();
+    else updateTitle();
+    checkJoin(id, data);
+  }
+  function checkJoin(id, s) {
+    var j = ui.pendingJoin;
+    if (!j || j.id !== id) return;
+    if (s.status !== 'waiting' || K.seatOf(s, ui.myKey) >= 0 || s.seats.length >= 2) { ui.pendingJoin = null; return; }
+    setTimeout(function () {
+      var c = net.carica(id);
+      if (ui.pendingJoin !== j || !c || c.status !== 'waiting' || K.seatOf(c, ui.myKey) >= 0) return;
+      var r = K.join(c, ui.myKey, j.name);
+      if (!r.ok) { ui.pendingJoin = null; return; }
+      r.state.nonce = net.nonce();
+      if (!net.pubblica(id, r.state)) return;
+      net.salva(id, r.state); net.aggiungi(id);
+      if (ui.route === 'game' && ui.gameId === id) { ui.game = r.state; render(); }
+    }, 250 + Math.floor(Math.random() * 650));
+  }
+  function writeGame(make, opts) {
+    opts = opts || {};
+    var id = ui.gameId;
+    var curS = id && net ? (net.carica(id) || ui.game) : null;
+    if (!curS) return false;
+    if (opts.expectV != null && curS.v !== opts.expectV) {
+      if (!opts.quiet) ui.error = 'Il tavolo era cambiato: ecco la situazione aggiornata.';
+      ui.game = curS; render(); return false;
+    }
+    var r = make(K.clone(curS));
+    if (!r.ok) { if (!opts.quiet) { ui.error = r.error; S.effetto('errore'); } ui.game = curS; render(); return false; }
+    var next = r.state;
+    next.nonce = net.nonce();
+    if (!net.pubblica(id, next)) { if (!opts.quiet) ui.error = 'Sei offline: la mossa non è partita. Riprova appena torna la connessione.'; render(); return false; }
+    net.salva(id, next); net.aggiungi(id);
+    ui.game = next; ui.error = '';
+    render();
+    return true;
+  }
+  function createGame() {
+    if (!net || ui.online !== 'up') return;
+    var name = (ui.name || '').trim() || 'Giocatore 1';
+    LS.set('di-name', name);
+    var id = Stanze.codice();
+    var s = K.newGame({ key: ui.myKey, name: name });
+    s.nonce = net.nonce();
+    net.aggiungi(id); net.salva(id, s); net.guarda(id); net.pubblica(id, s);
+    go('#partita-' + id);
+  }
+
+  /* ---------- telefono e computer ---------- */
+  function loadSaved(k, mode) { try { var s = JSON.parse(LS.get(k) || 'null'); return s && s.mode === mode && validState(s) ? s : null; } catch (e) { return null; } }
+  function saveLocal() { if (ui.local) LS.set('di-local', JSON.stringify(ui.local)); else LS.del('di-local'); }
+  function saveBot() { if (ui.bot) LS.set('di-bot', JSON.stringify(ui.bot)); else LS.del('di-bot'); }
+  var BOT_NAMES = ['Cleopatra', 'Ciro', 'Pericle', 'Nefertiti', 'Ramses', 'Zenobia'];
+  function botWait(s) {
+    var w = (s.fase === 'meraviglie' ? 1100 : s.attesa.length ? 900 : 1300) + K.randInt(500);
+    return ui.botFast ? Math.round(w * 0.35) : w;
+  }
+  function autoBots() {
+    var s = ui.route === 'bot' ? ui.bot : ui.route === 'game' ? ui.game : null;
+    var a = s && s.status === 'playing' && BOT ? K.nextActor(s) : -1;
+    if (a < 0 || !isBot(s, a)) { clearTimeout(ui.botTimer); ui.botKey = null; return; }
+    var key = ui.route + ':' + s.createdAt + ':' + s.v + ':' + s.nonce;
+    if (ui.botKey === key) return;
+    clearTimeout(ui.botTimer); ui.botKey = key;
+    var wait = botWait(s);
+    if (ui.route === 'game') {
+      var me = K.seatOf(s, ui.myKey);
+      if (me < 0 || ui.online !== 'up') { ui.botKey = null; return; }
+      if (me !== s.host) wait = 7000;
+    }
+    ui.botTimer = setTimeout(function () {
+      ui.botKey = null;
+      var c = ui.route === 'bot' ? ui.bot : ui.route === 'game' ? (net.carica(ui.gameId) || ui.game) : null;
+      if (!c || ui.route + ':' + c.createdAt + ':' + c.v + ':' + c.nonce !== key) { render(); return; }
+      var mv = BOT.mossa(c, a, c.bots[a]);
+      if (!mv) return;
+      if (ui.route === 'bot') {
+        var r = K.act(c, a, mv);
+        if (r.ok) { ui.bot = r.state; saveBot(); }
+        render();
+      } else writeGame(function (x) { return K.act(x, a, mv); }, { expectV: c.v, quiet: true });
+    }, wait);
+  }
+
+  /* ---------- azioni ---------- */
+  function play(move) {
+    var s = cur(); if (!s) return false;
+    var P = persp(s), seat = P.local ? K.nextActor(s) : P.me;
+    if (P.bot || P.local) {
+      var r = K.act(s, seat, move);
+      if (!r.ok) { ui.error = r.error; S.effetto('errore'); render(); return false; }
+      if (P.bot) { ui.bot = r.state; saveBot(); } else { ui.local = r.state; saveLocal(); }
+      ui.error = '';
+      render();
+      return true;
+    }
+    if (seat < 0) return false;
+    return writeGame(function (c) { return K.act(c, seat, move); }, { expectV: s.v });
+  }
+  function readNames() {
+    ui.localNames = ui.localNames.map(function (nm, i) { var el = document.getElementById('ln-' + i); return el ? el.value : nm; });
+    LS.set('di-lnames', JSON.stringify(ui.localNames));
+  }
+  function chiudi() { ui.sheet = null; ui.error = ''; render(); }
+  var actions = {
+    lobby: function () { go(''); },
+    open: function (el) { go('#partita-' + el.dataset.id); },
+    'new': createGame,
+    'ask-del': function (el) { ui.sheet = 'del'; ui.sheetId = el.dataset.id; render(); },
+    del: function () { var id = ui.sheetId; ui.sheet = null; if (net && id) net.togli(id); render(); },
+    close: chiudi,
+    rules: function () { ui.sheet = 'rules'; render(); },
+    log: function () { ui.sheet = 'log'; render(); },
+    citta: function (el) { ui.sheet = 'citta'; ui.info = +el.dataset.p; render(); },
+    'info-prog': function (el) { ui.sheet = 'info-prog'; ui.info = el.dataset.g; render(); },
+    zoom: function (el) { ui.sheet = 'zoom'; ui.zoom = +el.dataset.slot; ui.error = ''; S.effetto('click'); render(); },
+    'hide-result': function () { ui.hideResultKey = resultKey(cur()); ui.error = ''; render(); },
+    'show-result': function () { ui.hideResultKey = null; render(); },
+    scegli: function (el) { play({ type: 'scegli', m: el.dataset.m }); },
+    costruisci: function (el) { if (play({ type: 'costruisci', slot: +el.dataset.slot })) { ui.sheet = null; render(); } },
+    scarta: function (el) { if (play({ type: 'scarta', slot: +el.dataset.slot })) { ui.sheet = null; render(); } },
+    meraviglia: function (el) { if (play({ type: 'meraviglia', slot: +el.dataset.slot, m: el.dataset.m })) { ui.sheet = null; render(); } },
+    progresso: function (el) { play({ type: 'progresso', g: el.dataset.g }); },
+    distruggi: function (el) { play({ type: 'distruggi', c: +el.dataset.c }); },
+    mausoleo: function (el) { play({ type: 'mausoleo', c: +el.dataset.c }); },
+    inizia: function (el) { play({ type: 'inizia', chi: +el.dataset.p }); },
+    share: function () {
+      var s = ui.game, text = (s ? nameOf(s, s.host) : 'Un amico') + ' ti sfida a Due Imperi: apri il link e siediti al tavolo.';
+      if (navigator.share) navigator.share({ title: 'Due Imperi', text: text + ' Codice: ' + Stanze.mostraCodice(ui.gameId) + '.', url: shareUrl(ui.gameId) }).catch(function () { /* annullato */ });
+      else actions.copy();
+    },
+    codice: function () {
+      var id = Stanze.leggiCodice(ui.codice);
+      if (!id) {
+        ui.codiceErr = (ui.codice || '').trim() ? 'Il codice è di 6 lettere e cifre: controlla di averlo scritto giusto.' : 'Scrivi il codice che vedi sul telefono di chi ha creato la partita.';
+        render(); return;
+      }
+      ui.codice = ''; ui.codiceErr = '';
+      go('#partita-' + id);
+    },
+    'copia-codice': function () {
+      var testo = Stanze.mostraCodice(ui.gameId);
+      var fatto = function () { ui.codCopiato = true; render(); setTimeout(function () { ui.codCopiato = false; render(); }, 2000); };
+      var riserva = function () {
+        try {
+          var t = document.createElement('textarea');
+          t.value = testo; t.setAttribute('readonly', ''); t.style.position = 'fixed'; t.style.opacity = '0';
+          document.body.appendChild(t); t.select();
+          var ok = document.execCommand('copy');
+          document.body.removeChild(t);
+          if (ok) fatto();
+        } catch (e) { /* niente appunti: il codice resta da leggere */ }
+      };
+      try { navigator.clipboard.writeText(testo).then(fatto, riserva); } catch (e) { riserva(); }
+    },
+    copy: function () {
+      var done = function () { ui.copied = true; render(); setTimeout(function () { ui.copied = false; render(); }, 2200); };
+      var fallback = function () { var el = document.getElementById('share-url'); if (el) { el.focus(); el.select(); } };
+      try { navigator.clipboard.writeText(shareUrl(ui.gameId)).then(done, fallback); } catch (e) { fallback(); }
+    },
+    join: function () {
+      var name = (ui.name || '').trim() || 'Giocatore';
+      LS.set('di-name', name);
+      var key = ui.myKey;
+      if (writeGame(function (c) { return K.join(c, key, name); })) ui.pendingJoin = { id: ui.gameId, name: name };
+    },
+    start: function () { var s = ui.game; if (s && writeGame(function (c) { return K.startGame(c); }, { expectV: s.v })) S.effetto('mescola'); },
+    'bot-add': function () { var s = ui.game; if (s) writeGame(function (c) { return K.addBot(c, ui.botLv, BOT_NAMES[K.randInt(BOT_NAMES.length)]); }, { expectV: s.v }); },
+    'bot-del': function (el) { var s = ui.game, i = +el.dataset.seat; if (s) writeGame(function (c) { return K.removeBot(c, i); }, { expectV: s.v }); },
+    rematch: function () {
+      if (ui.route === 'bot') { var rb = K.rematch(ui.bot); if (rb.ok) { ui.bot = rb.state; ui.hideResultKey = null; saveBot(); S.effetto('mescola'); render(); } return; }
+      if (ui.route === 'local') { var rl = K.rematch(ui.local); if (rl.ok) { ui.local = rl.state; ui.hideResultKey = null; saveLocal(); S.effetto('mescola'); render(); } return; }
+      var s = ui.game; if (s && writeGame(function (c) { return K.rematch(c); }, { expectV: s.v })) S.effetto('mescola');
+    },
+    'bot-lv': function (el) { ui.botLv = el.dataset.v; LS.set('di-botlv', ui.botLv); render(); },
+    'bot-fast': function (el) { ui.botFast = el.dataset.v === '1'; LS.set('di-botfast', ui.botFast ? '1' : '0'); render(); },
+    'bot-start': function () {
+      var me = (ui.name || '').trim() || 'Tu';
+      ui.bot = K.startBots([me, BOT_NAMES[K.randInt(BOT_NAMES.length)]], ui.botLv);
+      ui.hideResultKey = null; saveBot(); S.effetto('mescola');
+      go('#computer');
+    },
+    'bot-resume': function () { go('#computer'); },
+    'local-start': function () {
+      if (ui.local && ui.local.status !== 'gameOver') { go('#locale'); return; }
+      readNames();
+      var names = ui.localNames.map(function (nm, i) { return (nm || '').trim() || 'Giocatore ' + (i + 1); });
+      ui.local = K.startLocal(names); ui.hideResultKey = null; saveLocal(); S.effetto('mescola');
+      go('#locale');
+    },
+    'local-reset': function () { ui.local = null; saveLocal(); ui.hideResultKey = null; go(''); }
+  };
+
+  document.addEventListener('click', function (ev) {
+    var el = ev.target.closest('[data-act]');
+    if (!el || el.disabled) return;
+    if (el.dataset.self && ev.target !== el) return;
+    var fn = actions[el.dataset.act];
+    if (fn) { ev.preventDefault(); fn(el, ev); }
+  });
+  document.addEventListener('input', function (ev) {
+    var t = ev.target;
+    if (t.id === 'nm') { ui.name = t.value; LS.set('di-name', t.value); }
+    else if (t.id === 'codice') { ui.codice = t.value; ui.codiceErr = ''; }
+    else if (/^ln-\d$/.test(t.id)) { ui.localNames[+t.id.slice(3)] = t.value; LS.set('di-lnames', JSON.stringify(ui.localNames)); }
+  });
+  document.addEventListener('keydown', function (ev) {
+    var id = ev.target && ev.target.id;
+    if (ev.key === 'Enter' && id === 'codice') { ev.preventDefault(); actions.codice(); return; }
+    if (ev.key === 'Escape' && ui.sheet) chiudi();
+  });
+
+  /* ---------- avvio ---------- */
+  ui.bot = loadSaved('di-bot', 'bot');
+  ui.local = loadSaved('di-local', 'local');
+  if (WIDE_MQ) {
+    var onWide = function () { render(); };
+    if (WIDE_MQ.addEventListener) WIDE_MQ.addEventListener('change', onWide); else if (WIDE_MQ.addListener) WIDE_MQ.addListener(onWide);
+  }
+  route();
+  if (net) net.avvia(); else { ui.online = 'off'; render(); }
+})();
+</script>
+</body>
+</html>

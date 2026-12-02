@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 360" width="600" height="360" role="img" aria-label="Due Imperi: un tempio dorato e una piramide al tramonto, con un ventaglio di carte colorate e due eserciti di scudi">
+  <defs>
+    <linearGradient id="cielo" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1d2353"/><stop offset=".6" stop-color="#8a3f5e"/><stop offset="1" stop-color="#f5aa3e"/></linearGradient>
+    <linearGradient id="oro" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffe3a6"/><stop offset="1" stop-color="#d79c22"/></linearGradient>
+    <linearGradient id="sabbia" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e8b862"/><stop offset="1" stop-color="#a8743a"/></linearGradient>
+    <filter id="ombra" x="-20%" y="-20%" width="140%" height="140%"><feDropShadow dx="0" dy="6" stdDeviation="6" flood-color="#000" flood-opacity=".4"/></filter>
+  </defs>
+  <rect width="600" height="360" fill="url(#cielo)"/>
+  <circle cx="300" cy="210" r="64" fill="#ffd27a" opacity=".55"/>
+  <g fill="#fff" opacity=".6"><circle cx="60" cy="40" r="1.5"/><circle cx="140" cy="70" r="1.2"/><circle cx="470" cy="36" r="1.4"/><circle cx="545" cy="80" r="1.1"/><circle cx="380" cy="24" r="1.2"/></g>
+  <rect y="250" width="600" height="110" fill="url(#sabbia)"/>
+  <path d="M0 250q150-14 300 0t300 0v14H0z" fill="#c98f45" opacity=".6"/>
+  <!-- tempio -->
+  <g filter="url(#ombra)">
+    <path d="M40 132l90-46 90 46z" fill="url(#oro)"/>
+    <rect x="48" y="132" width="164" height="12" fill="#f5d27a"/>
+    <g fill="#f6eedd"><rect x="58" y="146" width="16" height="92"/><rect x="92" y="146" width="16" height="92"/><rect x="126" y="146" width="16" height="92"/><rect x="160" y="146" width="16" height="92"/><rect x="190" y="146" width="16" height="92"/></g>
+    <rect x="40" y="238" width="180" height="14" fill="#f5d27a"/>
+  </g>
+  <!-- piramide -->
+  <g filter="url(#ombra)">
+    <path d="M400 252l90-150 90 150z" fill="#d9a24a"/>
+    <path d="M490 102l90 150h-60z" fill="#a8743a"/>
+    <path d="M430 202h120M445 177h90M460 152h60M475 127h30" stroke="#b9853e" stroke-width="3"/>
+  </g>
+  <!-- ventaglio di carte -->
+  <g filter="url(#ombra)">
+    <g transform="translate(252 304) rotate(-20)"><rect x="-44" y="-130" width="88" height="122" rx="8" fill="#f6eedd"/><rect x="-44" y="-130" width="88" height="56" rx="8" fill="#2f9e62"/><rect x="-44" y="-82" width="88" height="8" fill="#2f9e62"/><circle cx="0" cy="-102" r="16" fill="none" stroke="#fff" stroke-width="4"/><path d="M-16 -102h32M0 -118v32" stroke="#fff" stroke-width="3"/></g>
+    <g transform="translate(348 304) rotate(20)"><rect x="-44" y="-130" width="88" height="122" rx="8" fill="#f6eedd"/><rect x="-44" y="-130" width="88" height="56" rx="8" fill="#d6453a"/><rect x="-44" y="-82" width="88" height="8" fill="#d6453a"/><path d="M-12 -118h24v14q0 14-12 20q-12-6-12-20z" fill="#fff"/></g>
+    <g transform="translate(300 296)"><rect x="-44" y="-134" width="88" height="122" rx="8" fill="#f6eedd"/><rect x="-44" y="-134" width="88" height="56" rx="8" fill="#3d7fe0"/><rect x="-44" y="-86" width="88" height="8" fill="#3d7fe0"/><path d="M0 -124l5 11h12l-10 8 4 12-11-7-11 7 4-12-10-8h12z" fill="#ffd86b"/>
+      <rect x="-30" y="-66" width="60" height="7" rx="3" fill="#c9bfa8"/><rect x="-22" y="-52" width="44" height="7" rx="3" fill="#c9bfa8"/></g>
+  </g>
+  <!-- la pedina del conflitto -->
+  <circle cx="300" cy="318" r="15" fill="#c02d22" stroke="#131833" stroke-width="4"/>
+  <rect x="150" y="312" width="300" height="12" rx="6" fill="#131833" opacity=".35"/>
+  <circle cx="300" cy="318" r="15" fill="#d6453a" stroke="#131833" stroke-width="4"/>
+</svg>
