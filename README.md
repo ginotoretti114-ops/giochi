@@ -38,6 +38,12 @@ https://ginotoretti114-ops.github.io/giochi/
 - **Visioni** (`visioni/`): da 3 a 6 giocatori, carte illustrate: il Narratore racconta una carta con una frase, gli
   altri danno la loro carta più somigliante e tutti cercano quella giusta. 84 carte disegnate per il sito.
   Online (il Narratore può anche dire la frase a voce) o contro il computer (da 2 a 5 bot).
+- **Cupole** (`cupole/`): per due, astratto: muovi i tuoi due lavoratori e costruisci torri sull'isola 5×5; vince chi
+  sale per primo sul terzo piano, le cupole chiudono le torri. Con o senza i poteri dei dieci dei. Online, sullo stesso
+  telefono o contro il computer.
+- **Due Imperi** (`due-imperi/`): per due, tre ere di carte a strati per costruire una civiltà antica: risorse e
+  commercio, scienza, eserciti, 12 meraviglie e 10 gettoni progresso; vittoria militare, scientifica o ai punti.
+  Online, sullo stesso telefono o contro il computer.
 
 Tutte le pagine hanno musica di sottofondo ed effetti sonori, con un pulsante per scegliere tra musica ed
 effetti, solo effetti o niente (la scelta vale per tutti i giochi).
@@ -79,13 +85,13 @@ Non c'è niente da compilare: quello che finisce sul ramo `main` va online da so
 2. Aggiungi una voce all'array `GIOCHI` in `index.html`.
 3. Tutti i giochi stanno sullo stesso sito, quindi condividono la memoria del browser:
    - usa un prefisso tuo per `localStorage` (Gran Bazar usa `gb-…`, Sottozero `sz-…`, Piccante `pc-…`,
-     Diavolerie `dv-…`, Sette Stelle `ss-…`, Polvere e Piombo `pp-…`, Stalla Matta `sm-…`, Valanga `va-…`, Visioni `vi-…`; la scelta dell'audio è `sala-audio`, comune a tutti);
+     Diavolerie `dv-…`, Sette Stelle `ss-…`, Polvere e Piombo `pp-…`, Stalla Matta `sm-…`, Valanga `va-…`, Visioni `vi-…`, Cupole `cu-…`, Due Imperi `di-…`; la scelta dell'audio è `sala-audio`, comune a tutti);
    - per l'online usa argomenti MQTT tuoi (Gran Bazar usa `granbazar/v1/<partita>/state`, Sottozero `sottozero/v1/…`,
      Piccante `piccante/v1/…`, Diavolerie `diavolerie/v1/…`, Sette Stelle `settestelle/v1/…`, Polvere e Piombo `polvereepiombo/v1/…`,
-     Stalla Matta `stallamatta/v1/…`, Valanga `valanga/v1/…`, Visioni `visioni/v1/…`).
+     Stalla Matta `stallamatta/v1/…`, Valanga `valanga/v1/…`, Visioni `visioni/v1/…`, Cupole `cupole/v1/…`, Due Imperi `dueimperi/v1/…`).
 4. Per un gioco online a turni conviene partire da `lib/stanze.js`, come fa Sottozero.
 5. Per i suoni includi `../lib/suoni.js`, scegli la musica con `Suoni.tema('nome')` (temi: `sala`, `bazar`,
-   `sottozero`, `piccante`, `diavolerie`, `settestelle`, `polvere`, `stalla`, `valanga`, `visioni`; per aggiungerne uno basta una voce in `THEMES`), metti il pulsante con
+   `sottozero`, `piccante`, `diavolerie`, `settestelle`, `polvere`, `stalla`, `valanga`, `visioni`, `cupole`, `dueimperi`; per aggiungerne uno basta una voce in `THEMES`), metti il pulsante con
    `Suoni.bottone()` e suona gli effetti con `Suoni.effetto('carta')` o `Suoni.sequenza([...])`
    (effetti: `click`, `carta`, `mescola`, `dadi`, `anima`, `moneta`, `compra`, `evoca`, `ruba`, `scarta`, `turno`,
    `vittoria`, `errore`, `punti`, `fuoco`). I browser fanno partire l'audio solo dopo il primo tocco sulla pagina.
@@ -168,7 +174,7 @@ con la classe `t-pannello`.
 Ogni gioco ha anche dei «mondi», temi solo suoi che cambiano ambientazione e nomi ma non le regole: Gran Bazar
 «Porto dei pirati» e «Mercatino di Natale», Sottozero «Vulcano» e «Acquario», Piccante «Laboratorio pazzo» e «Draghi»,
 Sette Stelle «Spazio» e «Luna park», Polvere e Piombo «Samurai», «Pirati» e «Gangster», Stalla Matta «Fondale» e
-«Peluche», Valanga «Caramelle» (Visioni per ora non ne ha, e quindi non ha la tavolozza). Stanno in `<gioco>/mondi.js` (nel `<head>` dopo `lib/temi.js`), che li dichiara con
+«Peluche», Valanga «Caramelle» (Visioni, Cupole e Due Imperi per ora non ne hanno, e quindi non hanno la tavolozza). Stanno in `<gioco>/mondi.js` (nel `<head>` dopo `lib/temi.js`), che li dichiara con
 `Temi.mondi({ chiave: '<prefisso>mondo', lista })` e dà i nomi del mondo: il gioco li cambia nel testo già pronto
 (`parole()` attorno a `innerHTML`, in un solo passaggio e con parole dello stesso genere e della stessa iniziale, così
 le frasi restano giuste) e usa i disegni o le emoji del mondo. Un mondo veste l'interfaccia col suo tema base
@@ -252,6 +258,32 @@ confrontano la frase con le parole delle loro carte (anche plurali, verbi e paro
 indizi immaginando le mani degli altri e sceglie quello che fa trovare la carta a qualcuno ma non a tutti. Vedono solo
 quello che vede un giocatore (`Visioni.vista`). Online li muove il telefono di chi ha creato la partita.
 
+## Cupole
+
+Segue le regole del famoso gioco astratto delle torri bianche sull'isola greca, con nome e grafica nostri (tavoliere
+disegnato in CSS, visto dall'alto). Due giocatori, due lavoratori a testa su un tavoliere 5×5 (caselle da 0 a 24):
+al proprio turno si muove un lavoratore su una casella vicina (si sale al massimo di un piano, si scende quanto si vuole,
+niente lavoratori né cupole), poi lo stesso costruisce su una casella vicina libera un piano in più o, sopra il terzo,
+la cupola. Vince chi sale su un terzo piano; perde chi non può muovere e costruire. I poteri facoltativi sono i dieci
+dei «semplici» (Apollo, Artemide, Atena, Atlante, Demetra, Efesto, Ermes, Minotauro, Pan, Prometeo): uno sfidante a caso
+ne offre due, l'altro sceglie, lo sfidante decide chi comincia. Il turno va a passi (`Cupole.azioni` dà le mosse del
+passo, già filtrate così che il turno si possa finire). I bot (`CupoleBot` in `cupole/bot.js`) provano tutti i turni
+completi: il medio guarda un turno avanti, il difficile anche tutte le risposte dell'avversario.
+
+## Due Imperi
+
+Segue le regole del famoso gioco per due di civiltà antiche e meraviglie, con nomi italiani e grafica nostri (carte
+colorate con icone, senza illustrazioni). Le 73 carte (23 per l'era I, 23 per la II, 20 per la III e 7 gilde), le 12
+meraviglie e i 10 gettoni progresso stanno in `due-imperi/carte.js`; le regole in `due-imperi/motore.js`: scelta delle
+meraviglie (1-2-1 e poi al contrario), tre disposizioni a strati (`LAYOUT`: una carta della fila sotto copre quelle sopra
+se è spostata di mezza carta), costi con commercio (2 monete + la produzione marrone e grigia dell'avversario, 1 con le
+riserve), catene gratis, scelte di gialle e meraviglie, sconti di Muratura e Architettura, Economia; scudi e saccheggi,
+coppie scientifiche e gettoni, supremazie, sette meraviglie al massimo, chi comincia l'era dopo, punti con spareggio sulle
+carte blu. Le scelte che arrivano a metà turno (gettone, Grande Biblioteca, carta da distruggere, Mausoleo, chi comincia)
+stanno in `attesa`. I bot (`DueImperiBot` in `due-imperi/bot.js`) vedono solo `DueImperi.vista` (le carte coperte no, solo
+se sono gilde): il medio dà un valore a ogni mossa (anche quello che toglie e apre all'avversario), il difficile prova le
+mosse migliori giocando più volte fino in fondo, con le carte coperte indovinate a caso.
+
 ## Collaudo
 
 ```
@@ -272,6 +304,10 @@ node valanga/test/bot.test.js                  # i bot dei tre livelli uno contr
 node visioni/test/motore.test.js               # fasi, punteggio (anche in tre), fine del mazzo + 200 partite da 3 a 6 giocatori
 node visioni/test/bot.test.js                  # parole delle frasi, bot che non sbirciano, livelli in ordine di forza
 node visioni/test/carte.test.js                # 84 disegni ben formati, id non doppi, parole nascoste
+node cupole/test/motore.test.js                # muovere, costruire, vittorie, i dieci dei, stanze + 300 partite a caso
+node cupole/test/bot.test.js                   # vittorie e blocchi, livelli in ordine di forza (con e senza poteri)
+node due-imperi/test/motore.test.js            # carte, disposizioni, costi, esercito, scienza, meraviglie, ere, punti + 400 partite
+node due-imperi/test/bot.test.js               # bot che non sbirciano, supremazie, livelli in ordine di forza
 node lib/test/profilo.test.js                  # esperienza, medaglie, sfide del giorno e unione tra dispositivi
 node lib/test/stanze.test.js                   # codici delle partite online: come nascono, si leggono e si mostrano
 PARTITE=3000 node gran-bazar/test/motore.test.js

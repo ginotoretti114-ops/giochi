@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 360" width="600" height="360" role="img" aria-label="Cupole: torri bianche con cupole blu su un'isola verde al tramonto, con due lavoratori in cima">
+  <defs>
+    <linearGradient id="cielo" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#232a66"/><stop offset=".55" stop-color="#7a4f8f"/><stop offset="1" stop-color="#f5aa3e"/></linearGradient>
+    <linearGradient id="mare" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2b6a9c"/><stop offset="1" stop-color="#143a5e"/></linearGradient>
+    <radialGradient id="cupola" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#8cc0ff"/><stop offset=".5" stop-color="#2f6fd0"/><stop offset="1" stop-color="#173f8a"/></radialGradient>
+    <radialGradient id="sole" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#fff2c8"/><stop offset=".6" stop-color="#ffd27a"/><stop offset="1" stop-color="#f5aa3e" stop-opacity="0"/></radialGradient>
+  </defs>
+  <rect width="600" height="360" fill="url(#cielo)"/>
+  <circle cx="470" cy="214" r="70" fill="url(#sole)"/>
+  <circle cx="470" cy="214" r="30" fill="#fff0c4"/>
+  <g fill="#ffffff" opacity=".7"><circle cx="90" cy="60" r="1.6"/><circle cx="160" cy="34" r="1.2"/><circle cx="250" cy="70" r="1.4"/><circle cx="330" cy="28" r="1.1"/><circle cx="530" cy="50" r="1.5"/><circle cx="40" cy="120" r="1.1"/></g>
+  <rect y="236" width="600" height="124" fill="url(#mare)"/>
+  <path d="M0 252h600M30 272h120M260 266h140M420 284h150M60 304h200M330 312h180M110 336h160M400 342h160" stroke="#8cc0ff" stroke-opacity=".35" stroke-width="3" stroke-linecap="round"/>
+  <path d="M40 300q40-70 130-80h270q90 6 130 80z" fill="#8fbf6a"/>
+  <path d="M40 300q40-70 130-80h270q90 6 130 80z" fill="none" stroke="#6f9f50" stroke-width="4"/>
+  <ellipse cx="300" cy="300" rx="262" ry="10" fill="#0d2a47" opacity=".35"/>
+  <!-- torre a due piani con cupola -->
+  <g>
+    <rect x="96" y="176" width="86" height="60" rx="4" fill="#f4efe4"/><rect x="96" y="176" width="86" height="8" fill="#d9d1c0"/>
+    <rect x="104" y="128" width="70" height="48" rx="4" fill="#fbf8f1"/><rect x="104" y="128" width="70" height="7" fill="#ddd5c4"/>
+    <path d="M110 128a29 29 0 0 1 58 0z" fill="url(#cupola)"/>
+    <rect x="130" y="196" width="18" height="28" rx="9" fill="#2f6fd0" opacity=".8"/>
+  </g>
+  <!-- torre a tre piani: il lavoratore zafferano in cima -->
+  <g>
+    <rect x="216" y="168" width="100" height="68" rx="4" fill="#f4efe4"/><rect x="216" y="168" width="100" height="9" fill="#d9d1c0"/>
+    <rect x="226" y="112" width="80" height="56" rx="4" fill="#fbf8f1"/><rect x="226" y="112" width="80" height="8" fill="#ddd5c4"/>
+    <rect x="236" y="66" width="60" height="46" rx="4" fill="#ffffff"/><rect x="236" y="66" width="60" height="7" fill="#e1e9f3"/>
+    <rect x="252" y="184" width="16" height="30" rx="8" fill="#2f6fd0" opacity=".8"/><rect x="276" y="128" width="14" height="24" rx="7" fill="#2f6fd0" opacity=".8"/>
+    <circle cx="266" cy="46" r="17" fill="#f5aa3e" stroke="#131833" stroke-width="4"/><circle cx="260" cy="40" r="5" fill="#ffd59a"/>
+  </g>
+  <!-- torre a un piano con il lavoratore corallo -->
+  <g>
+    <rect x="350" y="196" width="80" height="40" rx="4" fill="#f4efe4"/><rect x="350" y="196" width="80" height="7" fill="#d9d1c0"/>
+    <rect x="374" y="160" width="32" height="32" rx="7" fill="#ef5a6f" stroke="#131833" stroke-width="4"/><rect x="380" y="166" width="9" height="7" rx="3" fill="#ffb0ba"/>
+  </g>
+  <!-- cupola a terra -->
+  <path d="M452 236a30 30 0 0 1 60 0z" fill="url(#cupola)"/>
+  <rect x="446" y="234" width="72" height="6" rx="3" fill="#d9d1c0"/>
+</svg>
