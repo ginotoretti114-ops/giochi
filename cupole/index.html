@@ -1,0 +1,1085 @@
+<!DOCTYPE html>
+<html lang="it" data-stili="no">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cupole</title>
+<meta name="description" content="Gioco astratto per due: muovi i tuoi lavoratori e costruisci torri bianche sull'isola. Vince chi sale per primo sul terzo piano; le cupole chiudono le torri. Con i poteri degli dei, online, sullo stesso telefono o contro il computer.">
+<meta name="theme-color" content="#131833">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect x='4' y='12' width='16' height='10' rx='1' fill='%23f6eedd'/%3E%3Cpath d='M6 12a6 6 0 0 1 12 0z' fill='%232f6fd0'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Rozha+One&display=swap">
+<script src="../lib/ambiente.js"></script>
+<script src="../lib/temi.js"></script>
+<link rel="stylesheet" href="../lib/temi.css">
+<style>
+:root {
+  /* Cupole: la notte indaco della sala giochi; il tavoliere è un'isola verde in un mare blu, con torri bianche e cupole blu. */
+  --table: #131833;
+  --panel: #1b2246;
+  --raise: #283161;
+  --line: #3b4784;
+  --text: #f6eedd;
+  --muted: #b3b5d4;
+  --saffron: #f5aa3e;
+  --on-saffron: #2a1903;
+  --bad: #ff9f8a;
+  --good: #7ad7a2;
+  --p0: #f5aa3e;   /* lavoratori del primo giocatore: zafferano, tondi */
+  --p1: #ef5a6f;   /* lavoratori del secondo giocatore: corallo, quadrati */
+  --sea: #1d4f7a;
+  --ground: #8fbf6a;
+  --font-display: "Rozha One", Georgia, "Times New Roman", serif;
+  --font-body: "Atkinson Hyperlegible", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --emoji: "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", sans-serif;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+html, body { height: 100%; }
+body { margin: 0; background: var(--table); color: var(--text); font: 16px/1.4 var(--font-body); -webkit-text-size-adjust: 100%; }
+.defs { position: absolute; width: 0; height: 0; overflow: hidden; }
+#app { max-width: 560px; margin: 0 auto; padding: 0 16px; min-height: 100%; display: flex; flex-direction: column; }
+button { font: inherit; color: inherit; }
+h1, h2, h3 { text-wrap: balance; }
+.muted { color: var(--muted); }
+.small { font-size: 13px; }
+.err { color: var(--bad); }
+
+/* ---------- lobby ---------- */
+.hubnav { padding-top: 6px; display: flex; justify-content: space-between; align-items: center; }
+.hubnav a { text-decoration: none; display: inline-block; }
+/* La barra in alto resta ferma mentre si scorre: lo sfondo copre tutta la larghezza della finestra. */
+.hubnav, .topbar { position: sticky; top: 0; z-index: 5; padding-bottom: 6px; background: var(--table);
+  box-shadow: 0 0 0 100vmax var(--table); clip-path: inset(0 -100vmax); }
+.brand { text-align: center; padding: 14px 0 8px; }
+.brand h1 { font: 52px/1 var(--font-display); margin: 4px 0 0; }
+.brand h1 span { color: var(--saffron); }
+.brand .tag { color: var(--muted); margin: 8px auto 0; max-width: 42ch; }
+.brand svg { width: 210px; height: auto; display: block; margin: 0 auto; }
+.panel { background: var(--panel); border: 1px solid var(--line); border-radius: 16px; padding: 16px; margin: 14px 0 0; display: grid; gap: 10px; }
+.h2 { font: 22px/1.15 var(--font-display); margin: 0; }
+.lab { font-size: 14px; color: var(--muted); }
+.field { width: 100%; padding: 12px 14px; border-radius: 12px; border: 1.5px solid var(--line); background: var(--table); color: var(--text); font: 17px/1.2 var(--font-body); }
+.field:focus-visible { outline: 3px solid var(--saffron); outline-offset: 1px; }
+.field.share { font-size: 14px; color: var(--muted); }
+.row-between { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
+.net { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; color: var(--muted); }
+.net i, .netdot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: var(--muted); }
+.net.up i, .netdot.up { background: var(--good); box-shadow: 0 0 0 3px rgba(122, 215, 162, .18); }
+.net.down i, .netdot.down, .net.off i, .netdot.off { background: var(--bad); }
+.netdot { margin-left: 8px; vertical-align: 3px; }
+.games { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.gitem { display: flex; align-items: stretch; gap: 6px; }
+.gopen { flex: 1; display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 2px 10px; text-align: left; padding: 11px 12px; border-radius: 12px; border: 1.5px solid var(--line); background: var(--raise); cursor: pointer; }
+.gnames { font-weight: 700; }
+.gstate { grid-column: 1; font-size: 14px; color: var(--muted); }
+.gcta { grid-column: 2; grid-row: 1 / span 2; font-weight: 700; font-size: 14px; padding: 7px 11px; border-radius: 10px; background: var(--panel); border: 1px solid var(--line); }
+.gitem.hot .gopen { border-color: var(--saffron); }
+.gitem.hot .gstate { color: var(--saffron); }
+.gitem.hot .gcta { background: var(--saffron); color: var(--on-saffron); border-color: var(--saffron); }
+.icon-btn { width: 44px; flex: none; display: grid; place-items: center; border-radius: 12px; border: 1.5px solid var(--line); background: transparent; color: var(--muted); cursor: pointer; }
+.icon-btn svg { width: 20px; height: 20px; }
+.howto ol { margin: 0; padding-left: 22px; display: grid; gap: 8px; }
+.howto li::marker { color: var(--saffron); font-weight: 700; }
+.note { text-align: center; font-size: 13px; color: var(--muted); max-width: 44ch; margin: 18px auto 0; line-height: 1.45; }
+.foot { text-align: center; margin: 14px 0 28px; }
+.seated { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+.seated li { display: flex; align-items: center; gap: 10px; padding: 7px 8px 7px 12px; border-radius: 12px; background: var(--raise); min-height: 44px; }
+.seated .n { width: 24px; height: 24px; border-radius: 50%; display: grid; place-items: center; background: var(--table); font-weight: 700; font-size: 13px; flex: none; }
+.seated .tag { margin-left: auto; font-size: 13px; color: var(--muted); }
+.seated .icon-btn { width: 36px; height: 36px; }
+.names { display: grid; gap: 8px; }
+
+/* ---------- pulsanti ---------- */
+.btn { appearance: none; border: 1.5px solid var(--line); background: var(--raise); color: var(--text); border-radius: 12px; padding: 12px 14px; font: 700 15px/1.15 var(--font-body); cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 46px; touch-action: manipulation; }
+.btn.primary { background: var(--saffron); border-color: var(--saffron); color: var(--on-saffron); }
+.btn.big { min-height: 56px; font-size: 18px; }
+.btn.wide { width: 100%; }
+.btn.sm { min-height: 38px; padding: 7px 12px; font-size: 14px; }
+.btn[aria-pressed="true"] { background: #ffd86b; border-color: #ffd86b; color: #3a2500; }
+.btn:disabled { opacity: .42; cursor: default; }
+.btn:focus-visible, .linkbtn:focus-visible, .gopen:focus-visible, .icon-btn:focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
+.linkbtn { background: none; border: 0; padding: 8px 4px; color: var(--muted); font-weight: 700; font-size: 14px; cursor: pointer; text-decoration: none; }
+.linkbtn.accent { color: var(--saffron); }
+.btnrow { display: flex; gap: 8px; flex-wrap: wrap; }
+.btnrow .btn { flex: 1; }
+.seg { display: inline-flex; border: 1.5px solid var(--line); border-radius: 12px; overflow: hidden; }
+.seg button { background: transparent; border: 0; padding: 8px 11px; font-weight: 700; font-size: 15px; color: var(--muted); cursor: pointer; min-width: 40px; }
+.seg button[aria-pressed="true"] { background: var(--saffron); color: var(--on-saffron); }
+.seg button:focus-visible { outline: 3px solid #fff; outline-offset: -3px; }
+.botb { font: 14px/1 var(--emoji); }
+.thinking { display: inline-block; animation: think 1s ease-in-out infinite; }
+@keyframes think { 50% { opacity: .35; } }
+
+/* ---------- tavolo ---------- */
+.topbar { display: flex; align-items: center; justify-content: space-between; gap: 4px; padding: 6px 0 2px; }
+.topbar .round { font: 17px/1 var(--font-display); white-space: nowrap; }
+.topbar .right { display: flex; align-items: center; gap: 0; }
+.banner { margin: 8px 0 0; padding: 10px 12px; border-radius: 12px; background: var(--raise); border: 1px solid var(--line); font-size: 14px; }
+.status { font: 26px/1.1 var(--font-display); text-align: center; margin: 10px 0 2px; }
+.status.is-turn { color: var(--saffron); }
+.status.is-bad { color: #ff8a7a; }
+.players { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 8px; }
+.pl { background: var(--panel); border: 1.5px solid var(--line); border-radius: 14px; padding: 8px 10px; display: flex; align-items: center; gap: 9px; min-width: 0; text-align: left; }
+button.pl { cursor: pointer; }
+.pl.turn { border-color: var(--saffron); box-shadow: 0 0 0 1px var(--saffron); }
+.pl .who { display: grid; min-width: 0; flex: 1; }
+.pl .nm { font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pl .god { font-size: 13px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.pl .god i { font: normal 14px/1 var(--emoji); }
+.pawn { flex: none; width: 22px; height: 22px; display: inline-block; box-shadow: inset 0 -3px 0 rgba(0, 0, 0, .25), 0 0 0 2px rgba(19, 24, 51, .8); }
+.pawn.p0 { background: var(--p0); border-radius: 50%; }
+.pawn.p1 { background: var(--p1); border-radius: 6px; }
+
+/* il tavoliere: un'isola 5×5 in mezzo al mare */
+.board-wrap { margin: 12px auto 0; width: 100%; max-width: 460px; }
+.isola { position: relative; display: grid; grid-template-columns: repeat(5, 1fr); gap: 3px; padding: 9px; border-radius: 18px;
+  background: radial-gradient(circle at 30% 20%, #2b6a9c, var(--sea) 70%); box-shadow: inset 0 0 0 2px rgba(255, 255, 255, .08), 0 10px 24px rgba(0, 0, 0, .35); aspect-ratio: 1; }
+.cella { position: relative; border: 0; padding: 0; border-radius: 6px; background: var(--ground);
+  box-shadow: inset 0 -3px 0 rgba(0, 0, 0, .14), inset 0 2px 0 rgba(255, 255, 255, .18); cursor: default; aspect-ratio: 1; overflow: visible; touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+.cella.tap { cursor: pointer; }
+.cella > span { position: absolute; display: block; pointer-events: none; }
+.cella .b1 { inset: 7%; border-radius: 4px; background: #f4efe4; box-shadow: 0 2px 0 #c9c0ae, 0 3px 6px rgba(0, 0, 0, .25); }
+.cella .b2 { inset: 17%; border-radius: 4px; background: #fbf8f1; box-shadow: 0 2px 0 #cfc6b5, 0 3px 6px rgba(0, 0, 0, .25); }
+.cella .b3 { inset: 27%; border-radius: 4px; background: #ffffff; box-shadow: 0 2px 0 #d3cbbb, 0 3px 6px rgba(0, 0, 0, .25), inset 0 0 0 2px #e4eef9; }
+.cella .dome { inset: 24%; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #7fb2ff, #2f6fd0 55%, #1b4a99); box-shadow: 0 3px 6px rgba(0, 0, 0, .35); }
+.cella .lv { right: 4px; bottom: 2px; font: 700 10px/1 var(--font-body); color: rgba(30, 40, 30, .55); }
+.cella.new .b1, .cella.new .b2, .cella.new .b3, .cella.new .dome { animation: pop .35s ease-out both; }
+@keyframes pop { from { transform: scale(.6); opacity: 0; } to { transform: none; opacity: 1; } }
+.cella .lav { inset: 26%; z-index: 2; box-shadow: inset 0 -4px 0 rgba(0, 0, 0, .22), 0 0 0 2.5px rgba(19, 24, 51, .85), 0 5px 9px rgba(0, 0, 0, .4); }
+.cella .lav.p0 { background: radial-gradient(circle at 35% 30%, #ffd59a, var(--p0) 60%); border-radius: 50%; }
+.cella .lav.p1 { background: radial-gradient(circle at 35% 30%, #ffb0ba, var(--p1) 60%); border-radius: 22%; }
+.cella .lav.sel { box-shadow: inset 0 -4px 0 rgba(0, 0, 0, .22), 0 0 0 3px #fff, 0 0 0 6px rgba(255, 255, 255, .35), 0 5px 9px rgba(0, 0, 0, .4); }
+.cella .lav.puo { animation: puo 1.2s ease-in-out infinite; }
+@keyframes puo { 50% { box-shadow: inset 0 -4px 0 rgba(0, 0, 0, .22), 0 0 0 3px rgba(255, 255, 255, .9), 0 5px 9px rgba(0, 0, 0, .4); } }
+.cella .meta { inset: 36%; z-index: 3; border-radius: 50%; }
+.cella .meta.mv { background: rgba(122, 215, 162, .92); box-shadow: 0 0 0 3px rgba(19, 24, 51, .55); }
+.cella .meta.mv.su { background: rgba(255, 216, 107, .95); }
+.cella .meta.cs { inset: 30%; border-radius: 6px; border: 3px dashed #ffd86b; background: rgba(255, 216, 107, .18); }
+.cella .meta.cs.cup { border-radius: 50%; border-color: #8cc0ff; background: rgba(110, 170, 255, .25); }
+.cella .meta.pz { background: rgba(255, 255, 255, .55); inset: 40%; }
+.cella .orma { inset: 40%; border-radius: 50%; border: 2px dotted rgba(255, 255, 255, .7); }
+.cella:focus-visible { outline: 3px solid #fff; outline-offset: 1px; z-index: 4; }
+.legenda { display: flex; flex-wrap: wrap; gap: 6px 14px; justify-content: center; margin-top: 8px; font-size: 12px; color: var(--muted); }
+.legenda i { display: inline-block; width: 12px; height: 12px; border-radius: 50%; vertical-align: -1px; margin-right: 4px; }
+
+/* gli dei */
+.dei { display: grid; gap: 8px; margin-top: 12px; }
+.dio { display: grid; grid-template-columns: auto 1fr; gap: 2px 10px; align-items: center; background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 10px 12px; text-align: left; }
+button.dio { cursor: pointer; width: 100%; }
+.dio .ico { grid-row: 1 / span 3; font: 30px/1 var(--emoji); width: 46px; height: 46px; display: grid; place-items: center; border-radius: 12px; background: var(--raise); }
+.dio b { font: 19px/1.1 var(--font-display); }
+.dio .ti { font-size: 12px; color: var(--muted); text-transform: uppercase; letter-spacing: .06em; }
+.dio .tx { font-size: 14px; }
+.dio .chi { font-size: 12px; font-weight: 700; color: var(--saffron); }
+.dio[aria-pressed="true"] { border-color: var(--saffron); box-shadow: 0 0 0 2px var(--saffron); }
+.griglia-dei { display: grid; grid-template-columns: 1fr; gap: 8px; }
+.actions { position: sticky; bottom: 0; z-index: 2; margin: 14px -16px 0; padding: 10px 16px calc(12px + env(safe-area-inset-bottom)); background: rgba(19, 24, 51, .96); border-top: 1px solid var(--line); display: grid; gap: 8px; margin-top: auto; }
+.spacer { flex: 1; min-height: 14px; }
+.hint { margin: 0; font-size: 15px; color: var(--muted); }
+.hint b { color: var(--text); }
+
+/* ---------- fogli ---------- */
+.overlay { position: fixed; inset: 0; z-index: 20; background: rgba(8, 10, 24, .72); display: flex; align-items: flex-end; justify-content: center; }
+.sheet { width: 100%; max-width: 560px; max-height: 92%; overflow: auto; background: var(--panel); border: 1px solid var(--line); border-bottom: 0; border-radius: 20px 20px 0 0; padding: 20px 18px calc(22px + env(safe-area-inset-bottom)); display: grid; gap: 12px; }
+.sheet h2 { font: 28px/1.1 var(--font-display); margin: 0; }
+.sheet h3 { font-size: 15px; margin: 6px 0 0; color: var(--saffron); text-transform: uppercase; letter-spacing: .07em; }
+.sheet p, .sheet ul { margin: 0; }
+.sheet ul { padding-left: 20px; display: grid; gap: 6px; }
+.eyebrow { font-size: 13px; font-weight: 700; text-transform: uppercase; letter-spacing: .1em; color: var(--muted); }
+.log { list-style: none; padding: 0; margin: 0; }
+.log li { padding: 7px 0; border-bottom: 1px solid var(--line); font-size: 15px; }
+.log li.sep { color: var(--saffron); font-weight: 700; }
+.confetti { position: fixed; inset: 0; pointer-events: none; z-index: 30; overflow: hidden; }
+.confetti i { position: absolute; top: -40px; font: 26px/1 var(--emoji); animation: fall var(--t) linear var(--d) both; }
+@keyframes fall { to { transform: translateY(110vh) rotate(540deg); } }
+
+@media (prefers-reduced-motion: reduce) { .cella.new *, .confetti i, .thinking, .cella .lav.puo { animation: none !important; } }
+@media (max-width: 400px) { .topbar .bk { display: none; } .isola { padding: 7px; gap: 2px; } }
+
+/* ---------- computer e schermi larghi ---------- */
+@media (min-width: 1000px) {
+  #app.wide { max-width: 1260px; padding: 0 28px; }
+  #app.wide > .hubnav { width: 100%; max-width: 1040px; margin: 0 auto; }
+  .desk { display: grid; grid-template-columns: minmax(0, 1fr) minmax(380px, 440px); gap: 0 28px; align-items: start; }
+  .desk > div { min-width: 0; }
+  .desk .col-r { position: sticky; top: 62px; max-height: calc(100vh - 72px); overflow: auto;   /* sotto la barra ferma in alto */ padding: 0 4px 12px; margin: 0 -4px; scrollbar-width: thin; }
+  .desk .col-r > :first-child { margin-top: 8px; }
+  .desk .actions { position: static; margin: 12px 0 0; padding: 12px 14px; border: 1px solid var(--line); border-radius: 16px; background: var(--panel); }
+  .desk.lobby { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); width: 100%; max-width: 1040px; margin: 0 auto 28px; gap: 0 24px; }
+  .desk.lobby .col-r { position: static; max-height: none; overflow: visible; padding: 0; margin: 0; }
+  .desk.lobby .col-r > .panel:first-child { margin-top: 14px; }
+  .desk .board-wrap { max-width: min(660px, calc(100vh - 150px)); }
+  .desk .griglia-dei { grid-template-columns: 1fr 1fr; }
+}
+@media (min-width: 700px) and (min-height: 520px) {
+  .overlay { align-items: center; padding: 24px; }
+  .sheet { border-radius: 20px; border-bottom: 1px solid var(--line); max-height: 92vh; padding-bottom: 22px; }
+}
+@media (hover: hover) and (pointer: fine) {
+  .btn:not(:disabled):hover, .gopen:hover, button.dio:hover { filter: brightness(1.12); }
+  .cella.tap:hover { filter: brightness(1.08); }
+  .seg button:not([aria-pressed="true"]):hover { color: var(--text); }
+  .linkbtn:hover { color: var(--text); }
+}
+</style>
+</head>
+<body>
+<svg class="defs" aria-hidden="true" focusable="false">
+  <symbol id="i-trash" viewBox="0 0 24 24"><path d="M4 7h16M9.5 7V4.5h5V7M6.5 7l1 13h9l1-13M10 11v5.5M14 11v5.5" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+</svg>
+<div id="app"></div>
+<div id="layer"></div>
+<script src="../lib/profilo.js"></script>
+<script src="../lib/conti.js"></script>
+<script src="motore.js"></script>
+<script src="bot.js"></script>
+<script src="../lib/mqtt.min.js"></script>
+<script src="../lib/stanze.js"></script>
+<script src="../lib/suoni.js"></script>
+<script>
+(function () {
+  'use strict';
+  var K = window.Cupole;
+  var BOT = window.CupoleBot;
+  var S = window.Suoni || { tema: function () {}, effetto: function () {}, sequenza: function () {}, bottone: function () { return ''; } };
+  // Cupole non ha mondi né stili: niente tavolozza, ma se il tema cambia (in un'altra scheda) si ridisegna lo stesso.
+  document.addEventListener('temi:cambio', function () { render(); });
+  var $app = document.getElementById('app');
+  var $layer = document.getElementById('layer');
+
+  var WIDE_MQ = window.matchMedia ? window.matchMedia('(min-width: 1000px)') : null;
+  function isWide() { return !!(WIDE_MQ && WIDE_MQ.matches); }
+  var LS = {
+    get: function (k) { try { return window.localStorage.getItem(k); } catch (e) { return null; } },
+    set: function (k, v) { try { window.localStorage.setItem(k, v); } catch (e) { /* niente memoria */ } },
+    del: function (k) { try { window.localStorage.removeItem(k); } catch (e) { /* idem */ } }
+  };
+  function loadJSON(k, d) { try { var v = JSON.parse(LS.get(k) || 'null'); return v == null ? d : v; } catch (e) { return d; } }
+  function rnd36(n) { var o = '', a = 'abcdefghijklmnopqrstuvwxyz0123456789'; for (var i = 0; i < n; i++) o += a[K.randInt(36)]; return o; }
+  var LEVEL_OK = { facile: 1, medio: 1, difficile: 1 };
+
+  var ui = {
+    route: 'lobby', gameId: null, online: 'connecting',
+    game: null, gameMissing: false, missTimer: null,
+    local: null, bot: null, sheet: null, sheetId: null, dioFoglio: null, hideResultKey: null,
+    name: LS.get('cu-name') || '',
+    localNames: (function () { var a = loadJSON('cu-lnames', null); return Array.isArray(a) && a.length === 2 ? a : ['', '']; })(),
+    poteri: LS.get('cu-poteri') !== '0',
+    botLv: (function () { var v = LS.get('cu-botlv'); return LEVEL_OK[v] ? v : 'medio'; })(),
+    botFast: LS.get('cu-botfast') === '1',
+    botTimer: null, botKey: null,
+    sel: null, pre: false, cupola: false, offri: [], selKey: null,
+    error: '', copied: false, seenKey: null, seenI: 0, lastMine: false, pendingJoin: null,
+    azKey: null, az: null, prevBoard: null
+  };
+  ui.device = LS.get('cu-device');
+  if (!ui.device) { ui.device = 'd' + rnd36(14); LS.set('cu-device', ui.device); }
+  ui.myKey = 'd:' + ui.device;
+  S.tema('cupole');
+
+  function validState(s) {
+    return !!(s && s.app === 'cupole' && typeof s.v === 'number' && Array.isArray(s.seats) && s.seats.length >= 1 && s.seats.length <= 2 &&
+      Array.isArray(s.h) && s.h.length === 25 && Array.isArray(s.cupola) && s.cupola.length === 25 && Array.isArray(s.w) && s.w.length === 2);
+  }
+  var net = window.Stanze ? window.Stanze({
+    topic: 'cupole/v1', memoria: 'cu-', valida: validState,
+    quandoArriva: function (id, prev, data) { onRoom(id, prev, data); },
+    quandoCambiaRete: function (x) { ui.online = x; render(); }
+  }) : null;
+
+  /* ---------- testo ---------- */
+  function esc(t) { return String(t == null ? '' : t).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  function nameOf(s, p) { return (s.seats[p] && s.seats[p].name) || ('Giocatore ' + (p + 1)); }
+  function hn(s, p) { return esc(nameOf(s, p)); }
+  function dioHTML(id) { var d = K.DIO[id]; return d ? '<i>' + d.ico + '</i> ' + esc(d.nome) : ''; }
+  var PIANI = ['a terra', 'un primo piano', 'un secondo piano', 'un terzo piano'];
+
+  /* ---------- prospettiva ---------- */
+  function cur() { return ui.route === 'local' ? ui.local : ui.route === 'bot' ? ui.bot : ui.game; }
+  function persp(s) {
+    if (s.mode === 'bot') return { me: 0, seated: true, bot: true };
+    if (s.mode === 'local') { var a = K.nextActor(s); return { me: a >= 0 ? a : s.turn, seated: true, local: true }; }
+    var seat = K.seatOf(s, ui.myKey);
+    return { me: seat, seated: seat >= 0 };
+  }
+  function isMe(P, p) { return !P.local && P.seated && p === P.me; }
+  function Who(s, P, p) { return isMe(P, p) ? 'Tu' : hn(s, p); }
+  function isMine(s, P) { return P.seated && P.me >= 0 && K.nextActor(s) === P.me; }
+  function canAct(s, P) { return isMine(s, P) && (P.local || P.bot || ui.online === 'up'); }
+  function isBot(s, p) { return !!(s.bots && s.bots[p]); }
+  function botTag(s, p) { return isBot(s, p) ? ' <span class="botb" title="Computer, livello ' + esc(s.bots[p]) + '">🤖</span>' : ''; }
+  function gameKey(s) { return s.mode === 'local' ? 'L' + s.createdAt : s.mode === 'bot' ? 'B' + s.createdAt : ui.gameId; }
+  // il passo di gioco: le scelte a metà (lavoratore toccato, cupola, prima di muovere) valgono solo lì
+  function ctxKey(s) { return gameKey(s) + ':' + s.createdAt + ':' + s.v + ':' + s.status + ':' + s.fase + ':' + (s.t ? s.t.passo + s.turnNo : ''); }
+  function azioni(s) {
+    var k = gameKey(s) + ':' + s.createdAt + ':' + s.v + ':' + s.nonce;
+    if (ui.azKey !== k) { ui.azKey = k; ui.az = K.azioni(s); }
+    return ui.az;
+  }
+
+  /* ---------- cronaca ---------- */
+  function line(e, s, P) {
+    var p = e.s, W = Who(s, P, p), me = isMe(P, p);
+    switch (e.t) {
+      case 'inizio': return { e: '🏝️', t: e.poteri ? 'Si gioca con i poteri: ' + (isMe(P, p) ? 'scegli tu' : hn(s, p) + ' sceglie') + ' i due dei' : 'Si comincia: ' + (isMe(P, p) ? 'metti tu' : hn(s, p) + ' mette') + ' i lavoratori per primo' };
+      case 'offre': return { e: '✨', t: W + ' ' + (me ? 'offri' : 'offre') + ' ' + esc(K.DIO[e.dei[0]].nome) + ' e ' + esc(K.DIO[e.dei[1]].nome) };
+      case 'prende': return { e: '🤝', t: W + ' ' + (me ? 'prendi' : 'prende') + ' ' + esc(K.DIO[e.dio].nome) + '; all\'altro resta ' + esc(K.DIO[e.altro].nome) };
+      case 'primo': return { e: '🎲', t: e.p === p ? W + ' ' + (me ? 'cominci' : 'comincia') : W + ' ' + (me ? 'fai' : 'fa') + ' cominciare ' + (isMe(P, e.p) ? 'te' : hn(s, e.p)) };
+      case 'piazza': return { e: '📍', t: W + ' ' + (me ? 'metti' : 'mette') + ' un lavoratore' };
+      case 'muove': {
+        var v = e.du > 0 ? (me ? 'sali' : 'sale') : e.du < 0 ? (me ? 'scendi' : 'scende') : (me ? 'ti sposti' : 'si sposta');
+        var f = e.f ? (e.f.a === e.da ? ' e ' + (me ? 'scambi' : 'scambia') + ' il posto con ' + (isMe(P, e.f.p) ? 'te' : hn(s, e.f.p)) : ' e ' + (me ? 'spingi' : 'spinge') + ' ' + (isMe(P, e.f.p) ? 'te' : hn(s, e.f.p))) : '';
+        return { e: e.du > 0 ? '⬆️' : e.du < 0 ? '⬇️' : '👣', t: W + ' ' + v + f };
+      }
+      case 'fermo': return { e: '🪽', t: W + ' ' + (me ? 'resti' : 'resta') + ' fermo' };
+      case 'costruisce': return { e: e.cup ? '🔵' : '🧱', t: W + ' ' + (me ? 'costruisci' : 'costruisce') + ' ' + (e.cup ? 'una cupola' : PIANI[e.liv]) };
+      case 'blocca': return { e: '🛡️', t: W + ' ' + (me ? 'chiudi' : 'chiude') + ' la torre proprio sotto il naso dell\'avversario' };
+      case 'vince': {
+        var w = isMe(P, p) ? 'Hai vinto' : hn(s, p) + ' vince';
+        return { e: '🏆', t: e.motivo === 'sale' ? w + ': sale sul terzo piano' : e.motivo === 'pan' ? w + ' scendendo di due piani (Pan)' : w + ': l\'avversario non può più muovere' };
+      }
+    }
+    return null;
+  }
+
+  /* ---------- tavolo ---------- */
+  function topbarHTML(s, P) {
+    var off = P.local || P.bot;
+    return '<header class="topbar"><button class="linkbtn" data-act="lobby" aria-label="' + (off ? 'Esci' : 'Torna alle partite') + '">‹<span class="bk"> ' + (off ? 'Esci' : 'Partite') + '</span></button>' +
+      '<span class="round">Cupole' + (off ? '' : netDot()) + '</span>' +
+      '<span class="right">' + S.bottone() + '<button class="linkbtn" data-act="log">Storico</button><button class="linkbtn" data-act="rules">Regole</button></span></header>';
+  }
+  function bannersHTML(s, P) {
+    var h = '';
+    if (!P.local && !P.bot && (ui.online === 'down' || ui.online === 'off')) h += '<div class="banner">Connessione persa: le mosse ripartono appena torna la rete.</div>';
+    if (!P.local && !P.bot && !P.seated) h += '<div class="banner">Stai guardando la partita: non sei seduto a questo tavolo.</div>';
+    return h;
+  }
+  function statusHTML(s, P) {
+    var t, cls = '', a = K.nextActor(s), mio = isMine(s, P);
+    var di = P.local ? hn(s, a) + ': ' : '';
+    if (s.status === 'gameOver') {
+      var w = s.result.winner;
+      t = P.local ? hn(s, w) + ' vince!' : isMe(P, w) ? 'Hai vinto!' : hn(s, w) + ' vince!';
+      cls = P.local || isMe(P, w) ? 'is-turn' : 'is-bad';
+    } else if (!mio) t = (s.fase === 'offri' ? hn(s, a) + ' sceglie due dei' : s.fase === 'prendi' ? hn(s, a) + ' sceglie il suo dio' : s.fase === 'primo' ? hn(s, a) + ' decide chi comincia' :
+      s.fase === 'piazza' ? hn(s, a) + ' mette i lavoratori' : 'Tocca a ' + hn(s, a)) + (isBot(s, a) ? ' <span class="thinking">🤖</span>' : '');
+    else {
+      cls = 'is-turn';
+      if (s.fase === 'offri') t = di + 'offri due dei';
+      else if (s.fase === 'prendi') t = di + 'scegli il tuo dio';
+      else if (s.fase === 'primo') t = di + 'chi comincia?';
+      else if (s.fase === 'piazza') t = di + 'metti un lavoratore (' + (s.w[a][0] < 0 ? 1 : 2) + ' di 2)';
+      else {
+        var ps = s.t.passo;
+        t = di + (ps === 'muovi' ? (ui.pre ? 'costruisci prima di muovere' : 'muovi un lavoratore') : ps === 'muovi2' ? 'puoi muovere ancora' : ps === 'ermes' ? 'puoi spostare anche l\'altro' :
+          ps === 'costruisci' ? 'costruisci' : 'puoi costruire ancora');
+        if (P.local) t = t.charAt(0).toUpperCase() + t.slice(1);
+      }
+      if (!P.local) t = t.charAt(0).toUpperCase() + t.slice(1);
+    }
+    return '<h1 class="status ' + cls + '" aria-live="polite">' + t + '</h1>';
+  }
+  function playersHTML(s, P) {
+    var a = s.status === 'playing' ? K.nextActor(s) : -1;
+    return '<div class="players">' + [0, 1].map(function (p) {
+      var d = K.dioDi(s, p), tag = d ? '<span class="god">' + dioHTML(d) + '</span>' : (s.poteri && s.status === 'playing' ? '<span class="god">dio da scegliere</span>' : '<span class="god">senza poteri</span>');
+      var inner = '<span class="pawn p' + p + '" aria-hidden="true"></span><span class="who"><span class="nm">' + Who(s, P, p) + botTag(s, p) + '</span>' + tag + '</span>';
+      return d ? '<button type="button" class="pl' + (a === p ? ' turn' : '') + '" data-act="dio" data-dio="' + d + '" aria-label="' + esc(nameOf(s, p)) + ': ' + esc(K.DIO[d].nome) + ', leggi il potere">' + inner + '</button>' :
+        '<div class="pl' + (a === p ? ' turn' : '') + '">' + inner + '</div>';
+    }).join('') + '</div>';
+  }
+  // Che cosa si può toccare sul tavoliere adesso.
+  function evidenze(s, P) {
+    var ev = { mv: {}, cs: {}, lav: {}, pz: {}, sel: null };
+    if (!canAct(s, P)) return ev;
+    if (s.fase === 'piazza') { for (var c = 0; c < 25; c++) if (!K.chi(s, c)) ev.pz[c] = true; return ev; }
+    if (s.fase !== 'turno') return ev;
+    var az = azioni(s), t = s.t, p = s.turn;
+    var costr = t.passo === 'costruisci' || t.passo === 'costruisci2' || (ui.pre && t.passo === 'muovi');
+    if (costr) {
+      var bs = az.filter(function (a) { return a.type === 'costruisci'; });
+      var chiLav = {};
+      bs.forEach(function (a) { chiLav[a.lav] = 1; });
+      if (ui.pre && t.passo === 'muovi') {
+        Object.keys(chiLav).forEach(function (k) { ev.lav[s.w[p][+k]] = true; });
+        ev.sel = ui.sel != null && chiLav[ui.sel] ? ui.sel : (Object.keys(chiLav).length === 1 ? +Object.keys(chiLav)[0] : null);
+        if (ev.sel == null) return ev;
+        bs = bs.filter(function (a) { return a.lav === ev.sel; });
+      }
+      bs.forEach(function (a) { if (!!a.cupola === (ui.cupola && s.h[a.to] < 3)) ev.cs[a.to] = ui.cupola || s.h[a.to] === 3 ? 'cup' : 'b'; });
+      return ev;
+    }
+    var mv = az.filter(function (a) { return a.type === 'muovi'; }), lavs = {};
+    mv.forEach(function (a) { lavs[a.lav] = 1; });
+    var ks = Object.keys(lavs).map(Number);
+    ks.forEach(function (k) { ev.lav[s.w[p][k]] = true; });
+    ev.sel = ui.sel != null && lavs[ui.sel] ? ui.sel : (ks.length === 1 ? ks[0] : null);
+    mv.forEach(function (a) { if (ev.sel == null || a.lav === ev.sel) ev.mv[a.to] = s.h[a.to] > s.h[s.w[p][a.lav]] ? 'su' : 'mv'; });
+    return ev;
+  }
+  function ultimaMossa(s) {
+    for (var i = s.log.length - 1; i >= 0; i--) if (s.log[i].t === 'muove') return s.log[i];
+    return null;
+  }
+  function boardHTML0(s, P) {
+    var ev = evidenze(s, P), last = ultimaMossa(s), prev = ui.prevBoard && ui.prevBoard.key === gameKey(s) + s.createdAt ? ui.prevBoard : null;
+    var celle = '';
+    for (var c = 0; c < 25; c++) {
+      var h = s.h[c], x = K.chi(s, c), tap = ev.mv[c] || ev.cs[c] || ev.pz[c] || ev.lav[c], nuovo = prev && (prev.h[c] !== h || prev.cup[c] !== s.cupola[c]);
+      var inner = (h >= 1 ? '<span class="b1"></span>' : '') + (h >= 2 ? '<span class="b2"></span>' : '') + (h >= 3 ? '<span class="b3"></span>' : '') + (s.cupola[c] ? '<span class="dome"></span>' : '');
+      if (h && !s.cupola[c]) inner += '<span class="lv">' + h + '</span>';
+      if (last && last.da === c && !x && !ev.mv[c] && !ev.cs[c]) inner += '<span class="orma"></span>';
+      if (x) inner += '<span class="lav p' + x.p + (ev.lav[c] && ev.sel != null && x.k === ev.sel && x.p === s.turn ? ' sel' : ev.lav[c] && ev.sel == null ? ' puo' : '') + '" data-w="' + x.p + '-' + x.k + '"></span>';
+      if (ev.mv[c]) inner += '<span class="meta mv' + (ev.mv[c] === 'su' ? ' su' : '') + '"></span>';
+      else if (ev.cs[c]) inner += '<span class="meta cs' + (ev.cs[c] === 'cup' ? ' cup' : '') + '"></span>';
+      else if (ev.pz[c]) inner += '<span class="meta pz"></span>';
+      var desc = 'Riga ' + (Math.floor(c / 5) + 1) + ', colonna ' + (c % 5 + 1) + ': ' + (s.cupola[c] ? 'cupola' + (h ? ' su ' + h + ' piani' : ' a terra') : h ? h + ' ' + (h === 1 ? 'piano' : 'piani') : 'terreno') +
+        (x ? ', lavoratore di ' + nameOf(s, x.p) : '') + (ev.mv[c] ? ', puoi andarci' : ev.cs[c] ? ', puoi costruire qui' : ev.pz[c] ? ', puoi mettere qui un lavoratore' : '');
+      celle += '<button type="button" class="cella' + (tap ? ' tap' : '') + (nuovo ? ' new' : '') + '" data-act="cella" data-c="' + c + '" aria-label="' + esc(desc) + '"' + (tap ? '' : ' tabindex="-1"') + '>' + inner + '</button>';
+    }
+    return '<div class="board-wrap"><div class="isola" role="group" aria-label="Il tavoliere">' + celle + '</div>' +
+      '<div class="legenda" aria-hidden="true"><span><i style="background:#7ad7a2"></i>puoi andare</span><span><i style="background:#ffd86b"></i>sali</span><span><i style="border:2px dashed #ffd86b;border-radius:3px"></i>costruisci</span></div></div>';
+  }
+  function deiHTML(s, P) {
+    if (!s.poteri) return '';
+    if (s.fase === 'offri' || s.fase === 'prendi') return '';
+    var ps = P.local || !P.seated ? [0, 1] : [P.me, 1 - P.me];
+    return '<div class="dei">' + ps.filter(function (p) { return K.dioDi(s, p); }).map(function (p) {
+      var d = K.DIO[K.dioDi(s, p)];
+      return '<div class="dio"><span class="ico" aria-hidden="true">' + d.ico + '</span><span><span class="chi">' + (isMe(P, p) ? 'Il tuo dio' : 'Il dio di ' + hn(s, p)) + '</span> <b>' + esc(d.nome) + '</b></span>' +
+        '<span class="ti">' + esc(d.quando) + '</span><span class="tx">' + esc(d.testo) + '</span></div>';
+    }).join('') + '</div>';
+  }
+  function errHTML() { return ui.error ? '<p class="err small" role="alert" style="margin:0">' + esc(ui.error) + '</p>' : ''; }
+  function carteDeiHTML(ids, act, sel) {
+    return '<div class="griglia-dei">' + ids.map(function (id) {
+      var d = K.DIO[id];
+      return '<button type="button" class="dio" data-act="' + act + '" data-dio="' + id + '"' + (sel ? ' aria-pressed="' + (sel.indexOf(id) >= 0) + '"' : '') + '>' +
+        '<span class="ico" aria-hidden="true">' + d.ico + '</span><b>' + esc(d.nome) + '</b><span class="ti">' + esc(d.titolo) + ' · ' + esc(d.quando) + '</span><span class="tx">' + esc(d.testo) + '</span></button>';
+    }).join('') + '</div>';
+  }
+  function setupHTML(s, P) {
+    if (!canAct(s, P) || (s.fase !== 'offri' && s.fase !== 'prendi' && s.fase !== 'primo')) return '';
+    var a = K.nextActor(s);
+    if (s.fase === 'offri') return '<section class="panel"><h2 class="h2">Scegli due dei da offrire</h2><p class="muted small" style="margin:0">' +
+      (P.local ? hn(s, 1 - a) : P.bot ? 'Il computer' : hn(s, 1 - a)) + ' ne prenderà uno, a te resterà l\'altro; poi decidi tu chi comincia.</p>' + carteDeiHTML(K.DEI.map(function (d) { return d.id; }), 'offri-sel', ui.offri) + '</section>';
+    if (s.fase === 'prendi') return '<section class="panel"><h2 class="h2">Scegli il tuo dio</h2><p class="muted small" style="margin:0">' + hn(s, s.sfidante) + ' ti offre questi due: l\'altro resta a ' + hn(s, s.sfidante) + '.</p>' + carteDeiHTML(s.offerti, 'prendi') + '</section>';
+    return '';
+  }
+  function actionsHTML(s, P) {
+    if (s.status === 'gameOver') return '<button type="button" class="btn primary wide" data-act="show-result">Risultato</button>';
+    var a = K.nextActor(s), mio = isMine(s, P);
+    if (!mio) return '<p class="hint">' + (s.fase === 'turno' ? 'Tocca a <b>' + hn(s, a) + '</b>' + (isBot(s, a) ? ' 🤖<span class="thinking">…</span>' : '.') : 'Aspetta <b>' + hn(s, a) + '</b>.') + '</p>' + errHTML();
+    if (!canAct(s, P)) return '<p class="hint">Senza connessione: aspetta che torni la rete per giocare.</p>';
+    if (s.fase === 'offri') return '<button type="button" class="btn primary big wide" data-act="offri"' + (ui.offri.length === 2 ? '' : ' disabled') + '>' +
+      (ui.offri.length === 2 ? 'Offri ' + esc(K.DIO[ui.offri[0]].nome) + ' e ' + esc(K.DIO[ui.offri[1]].nome) : 'Scegli due dei (' + ui.offri.length + ' di 2)') + '</button>' + errHTML();
+    if (s.fase === 'prendi') return '<p class="hint">Tocca il dio che vuoi.</p>' + errHTML();
+    if (s.fase === 'primo') return '<p class="hint">Chi comincia mette per primo i lavoratori e fa la prima mossa.</p><div class="btnrow">' +
+      [a, 1 - a].map(function (p) { return '<button type="button" class="btn' + (p === a ? ' primary' : '') + '" data-act="primo" data-p="' + p + '">' + (p === a && !P.local ? 'Comincio io' : 'Comincia ' + hn(s, p)) + '</button>'; }).join('') + '</div>' + errHTML();
+    if (s.fase === 'piazza') return '<p class="hint">Tocca una casella libera per mettere ' + (s.w[a][0] < 0 ? 'il primo' : 'il secondo') + ' lavoratore.</p>' + errHTML();
+    var t = s.t, d = K.dioDi(s, s.turn), az = azioni(s), h = '';
+    var salta = az.some(function (x) { return x.type === 'salta'; });
+    if (t.passo === 'muovi') {
+      if (ui.pre) h = '<p class="hint">' + (evidenze(s, P).sel == null ? 'Tocca il lavoratore che costruisce e poi si muove.' : 'Tocca dove costruire: poi lo stesso lavoratore si muove, senza salire.') + '</p><button type="button" class="btn wide" data-act="pre">Annulla: muovo e basta</button>';
+      else {
+        h = '<p class="hint">' + (evidenze(s, P).sel == null ? 'Tocca il lavoratore da muovere, poi una casella verde (gialla se sali).' : 'Tocca una casella verde per muoverti, gialla per salire. Tocca l\'altro lavoratore per cambiare.') + '</p>';
+        if (d === 'prometeo' && !t.prima && az.some(function (x) { return x.type === 'costruisci'; })) h += '<button type="button" class="btn wide" data-act="pre">🔥 Costruisci prima di muovere (poi non sali)</button>';
+        if (d === 'ermes' && salta) h += '<button type="button" class="btn wide" data-act="salta">🪽 Non muovo: costruisco e basta</button>';
+      }
+    } else if (t.passo === 'muovi2') h = '<p class="hint">Artemide: puoi muovere ancora lo stesso lavoratore (non dove era all\'inizio).</p><button type="button" class="btn wide" data-act="salta">Non muovo ancora: costruisco</button>';
+    else if (t.passo === 'ermes') h = '<p class="hint">Ermes: puoi spostare in piano anche l\'altro lavoratore, poi costruisce uno dei due.</p><button type="button" class="btn wide" data-act="salta">Basta così: costruisco</button>';
+    else {
+      h = '<p class="hint">' + (t.passo === 'costruisci2' ? (d === 'efesto' ? 'Efesto: puoi aggiungere un altro blocco sopra quello appena costruito.' : 'Demetra: puoi costruire ancora, ma non sulla stessa casella.') :
+        'Tocca una casella tratteggiata: un piano in più, o la cupola sopra il terzo.') + '</p>';
+      if (d === 'atlante' && az.some(function (x) { return x.cupola; })) h += '<button type="button" class="btn wide" data-act="cupola" aria-pressed="' + ui.cupola + '">🌍 Costruisci una cupola</button>';
+      if (t.passo === 'costruisci2') h += '<button type="button" class="btn wide" data-act="salta">Non costruisco ancora: fine del turno</button>';
+    }
+    return h + errHTML();
+  }
+  function boardHTML(s) {
+    var P = persp(s);
+    // esperienza, medaglie e sfide del giorno a fine partita (lib/profilo.js)
+    if (window.Profilo) {
+      Profilo.osserva('cupole', s, P, { vinto: !!s.result && s.result.winner === P.me });
+      // una cupola che toglie la vittoria all'avversario: impresa per le medaglie e le sfide del giorno
+      if (!P.local && P.seated && P.me >= 0) (s.log || []).forEach(function (e) { if (e.t === 'blocca' && e.s === P.me) Profilo.evento('cupole', 'blocco', s.createdAt + ':' + e.i); });
+    }
+    var tav = playersHTML(s, P) + setupHTML(s, P) + boardHTML0(s, P);
+    if (isWide()) return topbarHTML(s, P) + bannersHTML(s, P) + '<div class="desk"><div class="col-l">' + tav + '</div>' +
+      '<div class="col-r">' + statusHTML(s, P) + deiHTML(s, P) + '<div id="actions" class="actions">' + actionsHTML(s, P) + '</div></div></div>';
+    return topbarHTML(s, P) + bannersHTML(s, P) + statusHTML(s, P) + tav + deiHTML(s, P) + '<div class="spacer"></div><div id="actions" class="actions">' + actionsHTML(s, P) + '</div>';
+  }
+
+  /* ---------- lobby ---------- */
+  function netChipHTML() {
+    var t = { up: 'collegato', connecting: 'mi collego…', down: 'senza connessione', off: 'non disponibile' }[ui.online] || '';
+    return '<span class="net ' + ui.online + '" role="status"><i></i>' + t + '</span>';
+  }
+  function netDot() { return '<i class="netdot ' + ui.online + '" title="' + (ui.online === 'up' ? 'Collegato' : 'Non collegato') + '"></i>'; }
+  function shareUrl(id) { return location.href.split('#')[0] + '#partita-' + id; }
+  var ISOLA_SVG = '<svg viewBox="0 0 210 120" aria-hidden="true"><ellipse cx="105" cy="104" rx="100" ry="14" fill="#1d4f7a"/><path d="M20 104q10-30 40-34h90q30 4 40 34z" fill="#8fbf6a"/>' +
+    '<rect x="38" y="62" width="30" height="40" rx="2" fill="#f4efe4"/><rect x="38" y="62" width="30" height="5" fill="#d9d1c0"/><path d="M41 62a12 12 0 0 1 24 0z" fill="#2f6fd0"/>' +
+    '<rect x="74" y="44" width="34" height="58" rx="2" fill="#fbf8f1"/><rect x="74" y="66" width="34" height="3" fill="#ddd5c4"/><rect x="74" y="86" width="34" height="3" fill="#ddd5c4"/>' +
+    '<rect x="114" y="70" width="28" height="32" rx="2" fill="#f4efe4"/><rect x="146" y="56" width="30" height="46" rx="2" fill="#fbf8f1"/><path d="M149 56a12 12 0 0 1 24 0z" fill="#2f6fd0"/>' +
+    '<circle cx="91" cy="36" r="7" fill="#f5aa3e" stroke="#131833" stroke-width="2"/><rect x="122" y="56" width="12" height="12" rx="3" fill="#ef5a6f" stroke="#131833" stroke-width="2"/></svg>';
+  function gameItemHTML(g) {
+    var seat = K.seatOf(g, ui.myKey), st, cta = 'Apri', hot = false;
+    if (g.status === 'waiting') {
+      st = g.seats.length === 1 ? 'Aspetta un avversario' : 'Pronti a cominciare';
+      if (seat < 0) { cta = 'Siediti'; hot = true; } else if (seat === g.host) cta = 'Inizia';
+    } else if (g.status === 'playing') {
+      if (seat >= 0 && K.nextActor(g) === seat) { st = 'Tocca a te'; cta = 'Gioca'; hot = true; }
+      else st = 'Tocca a ' + hn(g, K.nextActor(g));
+    } else st = g.result ? (seat === g.result.winner ? 'Hai vinto' : 'Vince ' + hn(g, g.result.winner)) : 'Partita finita';
+    var names = g.seats.map(function (x, i) { return hn(g, i); }).join(' contro ');
+    return '<li class="gitem' + (hot ? ' hot' : '') + '"><button type="button" class="gopen" data-act="open" data-id="' + esc(g.id) + '">' +
+      '<span class="gnames">' + names + '</span><span class="gstate">' + st + '</span><span class="gcta">' + cta + '</span></button>' +
+      '<button type="button" class="icon-btn" data-act="ask-del" data-id="' + esc(g.id) + '" aria-label="Togli dalla lista"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-trash"/></svg></button></li>';
+  }
+  function roomsListHTML() {
+    if (!net) return '<p class="muted">Il gioco online non è disponibile in questo browser.</p>';
+    var rooms = net.elenco().map(function (id) { var s = net.carica(id); if (!s) return null; var o = K.clone(s); o.id = id; return o; }).filter(Boolean);
+    if (!rooms.length) return '<p class="muted">Nessuna partita ancora: creane una e manda il link o il codice a chi vuoi sfidare.</p>';
+    rooms.sort(function (a, b) { return (b.updatedAt || 0) - (a.updatedAt || 0); });
+    return '<ul class="games">' + rooms.map(gameItemHTML).join('') + '</ul>';
+  }
+  function segHTML(act, curV, list, label) {
+    return '<div class="seg" role="group" aria-label="' + label + '">' + list.map(function (x) {
+      return '<button type="button" data-act="' + act + '" data-v="' + x[0] + '" aria-pressed="' + (String(curV) === String(x[0])) + '">' + x[1] + '</button>';
+    }).join('') + '</div>';
+  }
+  var LEVELS = [['facile', 'Facile'], ['medio', 'Medio'], ['difficile', 'Difficile']];
+  function poteriHTML() { return '<div class="row-between"><span class="lab">Poteri degli dei</span>' + segHTML('poteri', ui.poteri ? 1 : 0, [[0, 'No'], [1, 'Sì']], 'Poteri degli dei') + '</div>'; }
+  function localPanelHTML() {
+    var saved = ui.local && ui.local.status !== 'gameOver';
+    return '<section class="panel"><h2 class="h2">Sullo stesso telefono</h2>' +
+      (saved ? '' : '<div class="names">' + [0, 1].map(function (i) {
+        return '<input id="ln-' + i + '" class="field" maxlength="20" autocomplete="off" placeholder="Giocatore ' + (i + 1) + '" aria-label="Nome del giocatore ' + (i + 1) + '" value="' + esc(ui.localNames[i]) + '">';
+      }).join('') + '</div>' + poteriHTML()) +
+      '<button type="button" class="btn wide" data-act="local-start">' + (saved ? 'Riprendi la partita sul telefono' : 'Gioca qui in due') + '</button>' +
+      (saved ? '<button type="button" class="linkbtn" data-act="local-reset">Ricomincia da capo</button>' : '') + '</section>';
+  }
+  function botPanelHTML() {
+    var saved = ui.bot && ui.bot.status === 'playing';
+    return '<section class="panel"><h2 class="h2">Contro il computer</h2>' +
+      '<div class="row-between"><span class="lab">Livello</span>' + segHTML('bot-lv', ui.botLv, LEVELS, 'Livello') + '</div>' + poteriHTML() +
+      '<div class="row-between"><span class="lab">Velocità del bot</span>' + segHTML('bot-fast', ui.botFast ? 1 : 0, [[0, 'Normale'], [1, 'Veloce']], 'Velocità') + '</div>' +
+      '<button type="button" class="btn primary wide" data-act="bot-start">Gioca contro il computer</button>' +
+      (saved ? '<button type="button" class="btn wide" data-act="bot-resume">Riprendi la partita</button>' : '') + '</section>';
+  }
+  function codiceHTML() {
+    return '<label class="lab" for="codice">Hai un codice?</label>' +
+      '<div style="display:flex;gap:8px"><input id="codice" class="field" style="flex:1;min-width:0" maxlength="80" autocomplete="off" autocapitalize="characters" spellcheck="false" enterkeyhint="go" placeholder="Es. ABC DEF" aria-label="Codice della partita" value="' + esc(ui.codice || '') + '">' +
+      '<button type="button" class="btn" data-act="codice">Entra</button></div>' +
+      (ui.codiceErr ? '<p class="err small" role="alert" style="margin:0">' + esc(ui.codiceErr) + '</p>' : '');
+  }
+  var ICONA_COPIA = '<svg viewBox="0 0 24 24" aria-hidden="true" style="fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/></svg>';
+  var ICONA_OK = '<svg viewBox="0 0 24 24" aria-hidden="true" style="fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
+  function codiceMostraHTML(id) {
+    return '<p style="margin:0">Codice della partita' +
+      '<span style="display:flex;align-items:center;gap:10px"><b style="font-size:28px;line-height:1.25;letter-spacing:.16em;white-space:nowrap">' + Stanze.mostraCodice(id) + '</b>' +
+      '<button type="button" class="icon-btn" style="width:40px;height:40px' + (ui.codCopiato ? ';color:var(--saffron);border-color:var(--saffron)' : '') + '" data-act="copia-codice" title="Copia il codice" aria-label="' + (ui.codCopiato ? 'Codice copiato' : 'Copia il codice') + '">' + (ui.codCopiato ? ICONA_OK : ICONA_COPIA) + '</button></span>' +
+      '<span class="muted small">Chi non ha il link lo scrive in «Hai un codice?», nella prima pagina del gioco.</span></p>';
+  }
+  function lobbyHTML() {
+    var label = ui.online === 'up' ? 'Nuova partita online' : (ui.online === 'connecting' ? 'Mi collego…' : 'Senza connessione');
+    return '<nav class="hubnav"><a class="linkbtn" href="../">‹ Tutti i giochi</a><span class="pf-nav">' + (window.Profilo ? Profilo.chip() : '') + S.bottone() + '</span></nav>' +
+      (isWide() ? '<div class="desk lobby"><div class="col-l">' : '') + '<header class="brand">' + ISOLA_SVG + '<h1>Cup<span>ole</span></h1>' +
+      '<p class="tag">Muovi i tuoi due lavoratori e costruisci sull\'isola: vince chi sale per primo sul terzo piano. Le cupole chiudono le torri. Per due giocatori, con o senza i poteri degli dei.</p></header>' +
+      '<section class="panel"><div class="row-between"><label class="lab" for="nm">Il tuo nome</label>' + netChipHTML() + '</div>' +
+      '<input id="nm" class="field" maxlength="20" autocomplete="nickname" placeholder="Come ti chiamano?" value="' + esc(ui.name) + '">' +
+      '<button type="button" class="btn primary wide" data-act="new"' + (ui.online === 'up' ? '' : ' disabled') + '>' + label + '</button>' +
+      codiceHTML() +
+      (ui.online === 'down' || ui.online === 'off' ? '<p class="muted small" style="margin:0">Non riesco a raggiungere i server di gioco. Controlla la connessione: riprovo da solo.</p>' : '') +
+      '</section>' + localPanelHTML() + botPanelHTML() +
+      (isWide() ? '</div><div class="col-r">' : '') + '<section class="panel"><h2 class="h2">Le tue partite</h2>' + roomsListHTML() + '</section>' +
+      '<section class="panel howto"><h2 class="h2">Per giocare online</h2><ol>' +
+      '<li>Scrivi il tuo nome e tocca <b>Nuova partita online</b>.</li>' +
+      '<li>Manda il link della partita a chi vuoi sfidare, per esempio su WhatsApp, oppure dagli il codice.</li>' +
+      '<li>Scegli se giocare con i poteri degli dei e tocca <b>Inizia</b>. Ognuno gioca dal suo telefono.</li></ol></section>' +
+      '<p class="note">Le mosse passano da due server pubblici gratuiti (HiveMQ ed EMQX), senza account: viaggiano solo i nomi e le mosse. Ogni partita resta salvata anche sui vostri telefoni.</p>' +
+      '<p class="foot"><button type="button" class="linkbtn accent" data-act="rules">Regole</button></p>' + (isWide() ? '</div></div>' : '');
+  }
+  function shellHTML(msg, back) {
+    return '<header class="topbar"><button class="linkbtn" data-act="lobby">‹ Partite</button><span></span><span></span></header>' +
+      '<section class="panel"><p style="margin:0">' + msg + '</p>' + (back ? '<button type="button" class="btn wide" data-act="lobby">Torna alle partite</button>' : '') + '</section>';
+  }
+  function waitingHTML(s) {
+    var seat = K.seatOf(s, ui.myKey), host = seat === s.host;
+    var top = '<header class="topbar"><button class="linkbtn" data-act="lobby">‹ Partite</button><span class="round">Sala d\'attesa' + netDot() + '</span><span class="right">' + S.bottone() + '<button class="linkbtn" data-act="rules">Regole</button></span></header>';
+    var list = '<ul class="seated">' + s.seats.map(function (x, i) {
+      var tag = isBot(s, i) ? 'bot ' + esc(s.bots[i]) : (i === s.host ? 'ha creato la partita' : '') + (i === seat ? (i === s.host ? ' · tu' : 'tu') : '');
+      return '<li><span class="pawn p' + i + '" aria-hidden="true"></span><span>' + hn(s, i) + botTag(s, i) + '</span><span class="tag">' + tag + '</span>' +
+        (host && isBot(s, i) ? '<button type="button" class="icon-btn" data-act="bot-del" data-seat="' + i + '" aria-label="Togli ' + hn(s, i) + '"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-trash"/></svg></button>' : '') + '</li>';
+    }).join('') + '</ul>';
+    var url = shareUrl(ui.gameId), canShare = typeof navigator.share === 'function';
+    var share = codiceMostraHTML(ui.gameId) + '<input id="share-url" class="field share" readonly value="' + esc(url) + '" aria-label="Link della partita">' +
+      '<div class="btnrow">' + (canShare ? '<button type="button" class="btn primary" data-act="share">Condividi…</button>' : '') +
+      '<button type="button" class="btn' + (canShare ? '' : ' primary') + '" data-act="copy">' + (ui.copied ? 'Copiato!' : 'Copia link') + '</button></div>';
+    var body, full = s.seats.length >= 2;
+    var pot = '<div class="row-between"><span class="lab">Poteri degli dei</span>' + (host ? segHTML('poteri-online', s.poteri ? 1 : 0, [[0, 'No'], [1, 'Sì']], 'Poteri degli dei') : '<b>' + (s.poteri ? 'sì' : 'no') + '</b>') + '</div>';
+    if (seat < 0) {
+      body = full ? '<p style="margin:0">Il tavolo è pieno: si gioca in due.</p>' :
+        '<label class="lab" for="nm">Il tuo nome</label><input id="nm" class="field" maxlength="20" autocomplete="nickname" placeholder="Come ti chiamano?" value="' + esc(ui.name) + '">' +
+        '<button type="button" class="btn primary wide" data-act="join"' + (ui.online === 'up' ? '' : ' disabled') + '>' + (ui.online === 'up' ? 'Siediti al tavolo' : 'Mi collego…') + '</button>';
+    } else if (host) {
+      body = (full ? '' : '<p style="margin:0">Manda il link o il codice a chi vuoi sfidare, oppure gioca contro un bot.</p>' + share +
+        '<div class="row-between"><span class="lab">Bot</span>' + segHTML('bot-lv', ui.botLv, LEVELS, 'Livello del bot') + '</div>' +
+        '<button type="button" class="btn wide" data-act="bot-add"' + (ui.online === 'up' ? '' : ' disabled') + '>+ Aggiungi un bot</button>') + pot +
+        '<button type="button" class="btn primary wide" data-act="start"' + (full && ui.online === 'up' ? '' : ' disabled') + '>' + (full ? 'Inizia la partita' : 'Aspetta un avversario') + '</button>';
+    } else {
+      body = '<p style="margin:0">Sei seduto. Aspetta che ' + hn(s, s.host) + ' inizi la partita.</p>' + pot;
+    }
+    return top + '<section class="panel">' + ISOLA_SVG + '<h2 class="h2">' + s.seats.length + ' di 2 al tavolo</h2>' + list + body + errHTML() + '</section>';
+  }
+  function onlineGameHTML() {
+    if (!ui.game) {
+      if (!net || ui.online === 'off') return shellHTML('Il gioco online non riesce a partire in questo browser: prova ad aprire il link con Chrome o Safari.', true);
+      return ui.gameMissing ? shellHTML('Non trovo ancora questa partita. Si carica appena l\'altro giocatore apre la pagina; controlla anche il codice o il link.', true) : shellHTML('Cerco la partita…');
+    }
+    if (ui.game.status === 'waiting') return waitingHTML(ui.game);
+    return boardHTML(ui.game);
+  }
+
+  /* ---------- fogli ---------- */
+  function sheetWrap(title, body) {
+    return '<div class="overlay" data-act="close" data-self="1"><div class="sheet" role="dialog" aria-modal="true" aria-labelledby="sh-t">' +
+      '<h2 id="sh-t">' + title + '</h2>' + body + '<button type="button" class="btn wide" data-act="close">Chiudi</button></div></div>';
+  }
+  function resultKey(s) { return s ? s.v + '/' + s.status : null; }
+  function confettiHTML() {
+    var e = ['🔵', '🏛️', '✨', '🎉', '⭐'], h = '';
+    for (var i = 0; i < 26; i++) h += '<i style="left:' + K.randInt(100) + '%;--d:' + (K.randInt(120) / 100) + 's;--t:' + (2.4 + K.randInt(150) / 100) + 's">' + e[i % e.length] + '</i>';
+    return '<div class="confetti" aria-hidden="true">' + h + '</div>';
+  }
+  function resultHTML(s, P) {
+    var w = s.result.winner, vinto = P.local || isMe(P, w);
+    var tit = P.local ? hn(s, w) + ' vince!' : isMe(P, w) ? 'Hai vinto!' : hn(s, w) + ' vince!';
+    var perche = s.result.motivo === 'sale' ? 'È salito per primo sul terzo piano.' : s.result.motivo === 'pan' ? 'È sceso di due piani in una mossa: il potere di Pan.' : 'L\'avversario non poteva più muovere e costruire.';
+    if (isMe(P, w)) perche = s.result.motivo === 'sale' ? 'Sei salito per primo sul terzo piano.' : s.result.motivo === 'pan' ? 'Sei sceso di due piani in una mossa: il potere di Pan.' : 'L\'avversario non poteva più muovere e costruire.';
+    var btns = (P.local || P.bot || P.seated ? '<button type="button" class="btn primary wide" data-act="rematch">Rivincita</button>' : '') +
+      (P.local ? '<button type="button" class="btn wide" data-act="local-reset">Nuovi giocatori</button>' : '') +
+      (P.bot ? '<button type="button" class="btn wide" data-act="lobby">Cambia livello</button>' : '') +
+      '<button type="button" class="btn wide" data-act="hide-result">Guarda il tavoliere</button>' + errHTML();
+    return (vinto ? confettiHTML() : '') + '<div class="overlay" data-act="hide-result" data-self="1"><div class="sheet" role="dialog" aria-modal="true" aria-labelledby="res-t">' +
+      '<p class="eyebrow">Fine della partita</p><h2 id="res-t">' + tit + '</h2><p class="muted">' + perche + ' Turni giocati: ' + s.turnNo + '.</p>' + btns + '</div></div>';
+  }
+  function logHTML(s) {
+    var P = persp(s);
+    var items = (s.log || []).slice().reverse().map(function (e) {
+      var l = line(e, s, P);
+      return l ? '<li' + (e.t === 'inizio' || e.t === 'vince' ? ' class="sep"' : '') + '>' + l.e + ' ' + l.t + '</li>' : '';
+    }).join('');
+    return sheetWrap('Storico', items ? '<ul class="log">' + items + '</ul>' : '<p class="muted">Ancora nessuna mossa.</p>');
+  }
+  function rulesHTML() {
+    return sheetWrap('Come si gioca',
+      '<p>Si gioca in due, con due lavoratori a testa, su un\'isola di 5×5 caselle. Chi comincia mette i suoi lavoratori dove vuole, poi l\'altro.</p>' +
+      '<h3>Il turno</h3><ul>' +
+      '<li><b>Muovi</b> uno dei tuoi lavoratori su una delle otto caselle intorno. Si sale al massimo di un piano, si scende quanto si vuole. Non si va dove c\'è un altro lavoratore o una cupola.</li>' +
+      '<li><b>Costruisci</b> con lo stesso lavoratore su una casella vicina libera: un piano in più (primo, secondo, terzo) oppure, sopra il terzo, la cupola. Su una cupola non si sale più.</li></ul>' +
+      '<h3>Chi vince</h3><ul><li>Vince chi <b>sale</b> con un suo lavoratore su un <b>terzo piano</b>. Spostarsi da un terzo piano a un altro non basta.</li>' +
+      '<li>Chi al suo turno non può muovere e poi costruire, perde.</li></ul>' +
+      '<h3>I poteri degli dei</h3><p>Se li scegliete, uno dei due (a caso) offre due dei, l\'altro ne prende uno e chi li ha offerti tiene l\'altro e decide chi comincia. Ogni dio cambia una regola, solo per chi lo ha:</p>' +
+      '<ul>' + K.DEI.map(function (d) { return '<li>' + d.ico + ' <b>' + esc(d.nome) + '</b>: ' + esc(d.testo) + '</li>'; }).join('') + '</ul>' +
+      '<p class="muted small">Un lavoratore spinto o scambiato da un potere non «si muove»: se finisce su un terzo piano non vince.</p>');
+  }
+  function dioSheetHTML() {
+    var d = K.DIO[ui.dioFoglio];
+    if (!d) return '';
+    return sheetWrap(d.ico + ' ' + esc(d.nome), '<p class="eyebrow">' + esc(d.titolo) + ' · ' + esc(d.quando) + '</p><p>' + esc(d.testo) + '</p>');
+  }
+  function delHTML() {
+    var g = net ? net.carica(ui.sheetId) : null;
+    var label = g ? g.seats.map(function (x, i) { return hn(g, i); }).join(' contro ') : 'Questa partita';
+    return '<div class="overlay" data-act="close" data-self="1"><div class="sheet" role="dialog" aria-modal="true" aria-labelledby="del-t">' +
+      '<h2 id="del-t">Togliere la partita dalla lista?</h2><p>' + label + ': sparisce solo da questo telefono. Se riapri il link, la ritrovi.</p>' +
+      '<div class="btnrow"><button type="button" class="btn" data-act="close">Tienila</button><button type="button" class="btn primary" data-act="del">Togli</button></div></div></div>';
+  }
+  function layerHTML() {
+    var s = ui.route === 'lobby' ? null : cur();
+    if (ui.sheet === 'rules') return rulesHTML();
+    if (ui.sheet === 'del') return delHTML();
+    if (ui.sheet === 'dio') return dioSheetHTML();
+    if (ui.sheet === 'log' && s) return logHTML(s);
+    if (s && s.status === 'gameOver' && s.result && ui.hideResultKey !== resultKey(s)) return resultHTML(s, persp(s));
+    return '';
+  }
+
+  /* ---------- suoni ---------- */
+  function playSounds(s) {
+    var key = gameKey(s) + '/' + s.createdAt;
+    var lastI = s.log.length ? (s.log[s.log.length - 1].i || 0) : 0;
+    var P = persp(s), mine = isMine(s, P) && !P.local;
+    if (ui.seenKey !== key) { ui.seenKey = key; ui.seenI = lastI; ui.lastMine = mine; return; }
+    var names = [];
+    if (lastI > ui.seenI) {
+      s.log.forEach(function (e) {
+        if ((e.i || 0) <= ui.seenI) return;
+        var fx = e.t === 'costruisce' ? (e.cup ? 'moneta' : 'compra') : { inizio: 'mescola', offre: 'carta', prende: 'carta', piazza: 'click', muove: 'click', blocca: 'fuoco', vince: 'vittoria' }[e.t];
+        if (fx) names.push(fx);
+      });
+      ui.seenI = lastI;
+    }
+    if (mine && !ui.lastMine) names.push('turno');
+    ui.lastMine = mine;
+    if (names.length > 6) names = names.slice(-6);
+    if (names.length) S.sequenza(names, 0.14);
+  }
+
+  /* ---------- render ---------- */
+  function captureFocus() {
+    var a = document.activeElement;
+    if (!a || a === document.body) return null;
+    if (a.id) return { id: a.id, start: a.selectionStart, end: a.selectionEnd, input: a.tagName === 'INPUT' };
+    if (a.dataset && a.dataset.c != null && a.classList.contains('cella')) return { cella: a.dataset.c };
+    return null;
+  }
+  function restoreFocus(f) {
+    if (!f) return;
+    var el = f.cella != null ? $app.querySelector('.cella[data-c="' + f.cella + '"]') : document.getElementById(f.id);
+    if (!el || el.disabled || el === document.activeElement) return;
+    try { el.focus({ preventScroll: true }); } catch (e) { el.focus(); }
+    if (f.input && f.start != null) { try { el.setSelectionRange(f.start, f.end); } catch (e) { /* ok */ } }
+  }
+  function updateTitle() {
+    var mine = net && net.elenco().some(function (id) {
+      var s = net.carica(id);
+      if (!s || s.status !== 'playing') return false;
+      var seat = K.seatOf(s, ui.myKey);
+      return seat >= 0 && K.nextActor(s) === seat;
+    });
+    document.title = mine ? '● Tocca a te · Cupole' : 'Cupole';
+  }
+  // I lavoratori scivolano dalla vecchia casella alla nuova (le celle si ridisegnano, i lavoratori no).
+  function posizioniLavoratori() {
+    var o = {};
+    Array.prototype.forEach.call($app.querySelectorAll('.lav[data-w]'), function (el) { o[el.dataset.w] = el.getBoundingClientRect(); });
+    return o;
+  }
+  function animaLavoratori(prima) {
+    if (!prima || window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    Array.prototype.forEach.call($app.querySelectorAll('.lav[data-w]'), function (el) {
+      var a = prima[el.dataset.w];
+      if (!a || !el.animate) return;
+      var b = el.getBoundingClientRect(), dx = a.left - b.left, dy = a.top - b.top;
+      if (Math.abs(dx) < 2 && Math.abs(dy) < 2) return;
+      el.animate([{ transform: 'translate(' + dx + 'px,' + dy + 'px)' }, { transform: 'none' }], { duration: 280, easing: 'cubic-bezier(.2,.7,.3,1)' });
+    });
+  }
+  function render() {
+    var f = captureFocus(), prima = posizioniLavoratori();
+    var html, s = ui.route === 'lobby' ? null : cur();
+    var k = s ? ctxKey(s) : null;
+    if (ui.selKey !== k) { ui.selKey = k; ui.sel = null; ui.pre = false; ui.cupola = false; if (!s || s.fase !== 'offri') ui.offri = []; }
+    if (ui.route === 'lobby') html = lobbyHTML();
+    else if (ui.route === 'local') html = ui.local ? boardHTML(ui.local) : lobbyHTML();
+    else if (ui.route === 'bot') html = boardHTML(ui.bot);
+    else html = onlineGameHTML();
+    $app.innerHTML = html;
+    $app.classList.toggle('wide', html.indexOf('<div class="desk') >= 0);
+    animaLavoratori(prima);
+    if (s && s.h) ui.prevBoard = { key: gameKey(s) + s.createdAt, h: s.h.slice(), cup: s.cupola.slice() };
+    var lh = layerHTML();
+    if (lh !== ui.layerHTML) {
+      var old = $layer.querySelector('.sheet'), top = old ? old.scrollTop : 0, same = ui.layerSheet === ui.sheet;
+      $layer.innerHTML = lh; ui.layerHTML = lh;
+      var nw = $layer.querySelector('.sheet');
+      if (nw && same && top) nw.scrollTop = top;
+    }
+    ui.layerSheet = ui.sheet;
+    restoreFocus(f);
+    updateTitle();
+    if (s && s.status !== 'waiting' && s.log) playSounds(s);
+    autoBots();
+  }
+
+  /* ---------- rotte ---------- */
+  function route() {
+    var h = (location.hash || '').replace(/^#/, '');
+    clearTimeout(ui.botTimer); ui.botKey = null;
+    if (h === 'computer' && ui.bot) { ui.route = 'bot'; ui.gameId = null; }
+    else if (h === 'locale' && ui.local) { ui.route = 'local'; ui.gameId = null; }
+    else if (/^partita-[a-z0-9]{6,20}$/.test(h)) { ui.route = 'game'; openGame(h.slice(8)); }
+    else { ui.route = 'lobby'; ui.gameId = null; }
+    ui.sheet = null; ui.error = ''; ui.prevBoard = null;
+    render();
+    window.scrollTo(0, 0);
+  }
+  function go(hash) {
+    if (('#' + (location.hash || '').replace(/^#/, '')) === hash || (hash === '' && !location.hash)) { route(); return; }
+    location.hash = hash;
+  }
+  window.addEventListener('hashchange', route);
+
+  /* ---------- online ---------- */
+  function openGame(id) {
+    ui.gameId = id;
+    ui.game = net ? net.carica(id) : null;
+    ui.gameMissing = false; ui.hideResultKey = null;
+    if (ui.missTimer) clearTimeout(ui.missTimer);
+    if (!ui.game) ui.missTimer = setTimeout(function () { if (ui.gameId === id && !ui.game) { ui.gameMissing = true; if (ui.route === 'game') render(); } }, 9000);
+    if (net) net.guarda(id);
+  }
+  function onRoom(id, prev, data) {
+    var seat = K.seatOf(data, ui.myKey);
+    var mineNow = seat >= 0 && K.nextActor(data) === seat;
+    var minePrev = !!prev && seat >= 0 && K.nextActor(prev) === seat;
+    if (mineNow && !minePrev && prev) { try { if (navigator.vibrate) navigator.vibrate(60); } catch (e) { /* ok */ } }
+    if (ui.route === 'game' && ui.gameId === id) {
+      var old = ui.game;
+      ui.game = data; ui.gameMissing = false;
+      if (old && (old.v !== data.v || old.nonce !== data.nonce)) ui.error = '';
+      render();
+    } else if (ui.route === 'lobby') render();
+    else updateTitle();
+    checkJoin(id, data);
+  }
+  function checkJoin(id, s) {
+    var j = ui.pendingJoin;
+    if (!j || j.id !== id) return;
+    if (s.status !== 'waiting' || K.seatOf(s, ui.myKey) >= 0 || s.seats.length >= 2) { ui.pendingJoin = null; return; }
+    setTimeout(function () {
+      var c = net.carica(id);
+      if (ui.pendingJoin !== j || !c || c.status !== 'waiting' || K.seatOf(c, ui.myKey) >= 0) return;
+      var r = K.join(c, ui.myKey, j.name);
+      if (!r.ok) { ui.pendingJoin = null; return; }
+      r.state.nonce = net.nonce();
+      if (!net.pubblica(id, r.state)) return;
+      net.salva(id, r.state); net.aggiungi(id);
+      if (ui.route === 'game' && ui.gameId === id) { ui.game = r.state; render(); }
+    }, 250 + Math.floor(Math.random() * 650));
+  }
+  function writeGame(make, opts) {
+    opts = opts || {};
+    var id = ui.gameId;
+    var curS = id && net ? (net.carica(id) || ui.game) : null;
+    if (!curS) return false;
+    if (opts.expectV != null && curS.v !== opts.expectV) {
+      if (!opts.quiet) ui.error = 'Il tavolo era cambiato: ecco la situazione aggiornata.';
+      ui.game = curS; render(); return false;
+    }
+    var r = make(K.clone(curS));
+    if (!r.ok) { if (!opts.quiet) { ui.error = r.error; S.effetto('errore'); } ui.game = curS; render(); return false; }
+    var next = r.state;
+    next.nonce = net.nonce();
+    if (!net.pubblica(id, next)) { if (!opts.quiet) ui.error = 'Sei offline: la mossa non è partita. Riprova appena torna la connessione.'; render(); return false; }
+    net.salva(id, next); net.aggiungi(id);
+    ui.game = next; ui.error = '';
+    render();
+    return true;
+  }
+  function createGame() {
+    if (!net || ui.online !== 'up') return;
+    var name = (ui.name || '').trim() || 'Giocatore 1';
+    LS.set('cu-name', name);
+    var id = Stanze.codice();
+    var s = K.newGame({ key: ui.myKey, name: name, poteri: ui.poteri });
+    s.nonce = net.nonce();
+    net.aggiungi(id); net.salva(id, s); net.guarda(id); net.pubblica(id, s);
+    go('#partita-' + id);
+  }
+
+  /* ---------- telefono e computer ---------- */
+  function loadSaved(k, mode) { try { var s = JSON.parse(LS.get(k) || 'null'); return s && s.mode === mode && validState(s) ? s : null; } catch (e) { return null; } }
+  function saveLocal() { if (ui.local) LS.set('cu-local', JSON.stringify(ui.local)); else LS.del('cu-local'); }
+  function saveBot() { if (ui.bot) LS.set('cu-bot', JSON.stringify(ui.bot)); else LS.del('cu-bot'); }
+  var BOT_NAMES = ['Dedalo', 'Icaro', 'Teseo', 'Arianna', 'Calliope'];
+  function botWait(s) {
+    var w = (s.fase === 'turno' ? (s.t && s.t.passo === 'muovi' ? 1100 : 650) : 900) + K.randInt(400);
+    return ui.botFast ? Math.round(w * 0.35) : w;
+  }
+  function autoBots() {
+    var s = ui.route === 'bot' ? ui.bot : ui.route === 'game' ? ui.game : null;
+    var a = s && s.status === 'playing' && BOT ? K.nextActor(s) : -1;
+    if (a < 0 || !isBot(s, a)) { clearTimeout(ui.botTimer); ui.botKey = null; return; }
+    var key = ui.route + ':' + s.createdAt + ':' + s.v + ':' + s.nonce;
+    if (ui.botKey === key) return;
+    clearTimeout(ui.botTimer); ui.botKey = key;
+    var wait = botWait(s);
+    if (ui.route === 'game') {
+      var me = K.seatOf(s, ui.myKey);
+      if (me < 0 || ui.online !== 'up') { ui.botKey = null; return; }
+      if (me !== s.host) wait = 7000;
+    }
+    ui.botTimer = setTimeout(function () {
+      ui.botKey = null;
+      var c = ui.route === 'bot' ? ui.bot : ui.route === 'game' ? (net.carica(ui.gameId) || ui.game) : null;
+      if (!c || ui.route + ':' + c.createdAt + ':' + c.v + ':' + c.nonce !== key) { render(); return; }
+      var mv = BOT.mossa(c, a, c.bots[a]);
+      if (!mv) return;
+      if (ui.route === 'bot') {
+        var r = K.act(c, a, mv);
+        if (r.ok) { ui.bot = r.state; saveBot(); }
+        render();
+      } else writeGame(function (x) { return K.act(x, a, mv); }, { expectV: c.v, quiet: true });
+    }, wait);
+  }
+
+  /* ---------- azioni ---------- */
+  function play(move) {
+    var s = cur(); if (!s) return false;
+    var P = persp(s), seat = P.local ? K.nextActor(s) : P.me;
+    if (P.bot || P.local) {
+      var r = K.act(s, seat, move);
+      if (!r.ok) { ui.error = r.error; S.effetto('errore'); render(); return false; }
+      if (P.bot) { ui.bot = r.state; saveBot(); } else { ui.local = r.state; saveLocal(); }
+      ui.error = '';
+      render();
+      return true;
+    }
+    if (seat < 0) return false;
+    return writeGame(function (c) { return K.act(c, seat, move); }, { expectV: s.v });
+  }
+  function clickCella(c) {
+    var s = cur(); if (!s) return;
+    var P = persp(s);
+    if (!canAct(s, P)) return;
+    if (s.fase === 'piazza') { play({ type: 'piazza', to: c }); return; }
+    if (s.fase !== 'turno') return;
+    var ev = evidenze(s, P), p = s.turn, x = K.chi(s, c), az = azioni(s);
+    ui.error = '';
+    if (ev.lav[c] && x && x.p === p) { ui.sel = x.k; S.effetto('click'); render(); return; }
+    if (ev.cs[c]) {
+      var cup = ui.cupola && s.h[c] < 3;
+      var bs = az.filter(function (a) { return a.type === 'costruisci' && a.to === c && !!a.cupola === cup && (ev.sel == null || a.lav === ev.sel || !(ui.pre && s.t.passo === 'muovi')); });
+      if (bs.length) { play(bs[0]); return; }
+    }
+    if (ev.mv[c]) {
+      var ms = az.filter(function (a) { return a.type === 'muovi' && a.to === c && (ev.sel == null || a.lav === ev.sel); });
+      if (ms.length === 1) { play(ms[0]); return; }
+      if (ms.length > 1) { ui.error = 'Ci possono andare tutti e due: prima tocca il lavoratore da muovere.'; render(); return; }
+    }
+  }
+  function readNames() {
+    ui.localNames = ui.localNames.map(function (nm, i) { var el = document.getElementById('ln-' + i); return el ? el.value : nm; });
+    LS.set('cu-lnames', JSON.stringify(ui.localNames));
+  }
+  var actions = {
+    lobby: function () { go(''); },
+    open: function (el) { go('#partita-' + el.dataset.id); },
+    'new': createGame,
+    'ask-del': function (el) { ui.sheet = 'del'; ui.sheetId = el.dataset.id; render(); },
+    del: function () { var id = ui.sheetId; ui.sheet = null; if (net && id) net.togli(id); render(); },
+    close: function () { ui.sheet = null; ui.error = ''; render(); },
+    rules: function () { ui.sheet = 'rules'; render(); },
+    log: function () { ui.sheet = 'log'; render(); },
+    dio: function (el) { ui.sheet = 'dio'; ui.dioFoglio = el.dataset.dio; render(); },
+    'hide-result': function () { ui.hideResultKey = resultKey(cur()); ui.error = ''; render(); },
+    'show-result': function () { ui.hideResultKey = null; render(); },
+    share: function () {
+      var s = ui.game, text = (s ? nameOf(s, s.host) : 'Un amico') + ' ti sfida a Cupole: apri il link e siediti al tavolo.';
+      if (navigator.share) navigator.share({ title: 'Cupole', text: text + ' Codice: ' + Stanze.mostraCodice(ui.gameId) + '.', url: shareUrl(ui.gameId) }).catch(function () { /* annullato */ });
+      else actions.copy();
+    },
+    codice: function () {
+      var id = Stanze.leggiCodice(ui.codice);
+      if (!id) {
+        ui.codiceErr = (ui.codice || '').trim() ? 'Il codice è di 6 lettere e cifre: controlla di averlo scritto giusto.' : 'Scrivi il codice che vedi sul telefono di chi ha creato la partita.';
+        render(); return;
+      }
+      ui.codice = ''; ui.codiceErr = '';
+      go('#partita-' + id);
+    },
+    'copia-codice': function () {
+      var testo = Stanze.mostraCodice(ui.gameId);
+      var fatto = function () { ui.codCopiato = true; render(); setTimeout(function () { ui.codCopiato = false; render(); }, 2000); };
+      var riserva = function () {   // browser senza appunti moderni: si copia da un campo nascosto
+        try {
+          var t = document.createElement('textarea');
+          t.value = testo; t.setAttribute('readonly', ''); t.style.position = 'fixed'; t.style.opacity = '0';
+          document.body.appendChild(t); t.select();
+          var ok = document.execCommand('copy');
+          document.body.removeChild(t);
+          if (ok) fatto();
+        } catch (e) { /* niente appunti: il codice resta da leggere */ }
+      };
+      try { navigator.clipboard.writeText(testo).then(fatto, riserva); } catch (e) { riserva(); }
+    },
+    copy: function () {
+      var done = function () { ui.copied = true; render(); setTimeout(function () { ui.copied = false; render(); }, 2200); };
+      var fallback = function () { var el = document.getElementById('share-url'); if (el) { el.focus(); el.select(); } };
+      try { navigator.clipboard.writeText(shareUrl(ui.gameId)).then(done, fallback); } catch (e) { fallback(); }
+    },
+    join: function () {
+      var name = (ui.name || '').trim() || 'Giocatore';
+      LS.set('cu-name', name);
+      var key = ui.myKey;
+      if (writeGame(function (c) { return K.join(c, key, name); })) ui.pendingJoin = { id: ui.gameId, name: name };
+    },
+    start: function () { var s = ui.game; if (s && writeGame(function (c) { return K.startGame(c); }, { expectV: s.v })) S.effetto('mescola'); },
+    'bot-add': function () { var s = ui.game; if (s) writeGame(function (c) { return K.addBot(c, ui.botLv, BOT_NAMES[K.randInt(BOT_NAMES.length)]); }, { expectV: s.v }); },
+    'bot-del': function (el) { var s = ui.game, i = +el.dataset.seat; if (s) writeGame(function (c) { return K.removeBot(c, i); }, { expectV: s.v }); },
+    'poteri-online': function (el) { var s = ui.game, on = el.dataset.v === '1'; if (s) writeGame(function (c) { return K.setPoteri(c, on); }, { expectV: s.v }); },
+    poteri: function (el) { readNames(); ui.poteri = el.dataset.v === '1'; LS.set('cu-poteri', ui.poteri ? '1' : '0'); render(); },
+    cella: function (el) { clickCella(+el.dataset.c); },
+    salta: function () { play({ type: 'salta' }); },
+    pre: function () { ui.pre = !ui.pre; ui.sel = null; ui.error = ''; render(); },
+    cupola: function () { ui.cupola = !ui.cupola; render(); },
+    'offri-sel': function (el) {
+      var id = el.dataset.dio, i = ui.offri.indexOf(id);
+      if (i >= 0) ui.offri.splice(i, 1); else { if (ui.offri.length >= 2) ui.offri.shift(); ui.offri.push(id); }
+      S.effetto('click'); render();
+    },
+    offri: function () { if (ui.offri.length === 2 && play({ type: 'offri', dei: ui.offri.slice() })) ui.offri = []; },
+    prendi: function (el) { play({ type: 'prendi', dio: el.dataset.dio }); },
+    primo: function (el) { play({ type: 'primo', p: +el.dataset.p }); },
+    rematch: function () {
+      if (ui.route === 'bot') { var rb = K.rematch(ui.bot); if (rb.ok) { ui.bot = rb.state; ui.hideResultKey = null; saveBot(); S.effetto('mescola'); render(); } return; }
+      if (ui.route === 'local') { var rl = K.rematch(ui.local); if (rl.ok) { ui.local = rl.state; ui.hideResultKey = null; saveLocal(); S.effetto('mescola'); render(); } return; }
+      var s = ui.game; if (s && writeGame(function (c) { return K.rematch(c); }, { expectV: s.v })) S.effetto('mescola');
+    },
+    'bot-lv': function (el) { ui.botLv = el.dataset.v; LS.set('cu-botlv', ui.botLv); render(); },
+    'bot-fast': function (el) { ui.botFast = el.dataset.v === '1'; LS.set('cu-botfast', ui.botFast ? '1' : '0'); render(); },
+    'bot-start': function () {
+      var me = (ui.name || '').trim() || 'Tu';
+      ui.bot = K.startBots([me, BOT_NAMES[K.randInt(BOT_NAMES.length)]], ui.botLv, ui.poteri);
+      ui.hideResultKey = null; saveBot(); S.effetto('mescola');
+      go('#computer');
+    },
+    'bot-resume': function () { go('#computer'); },
+    'local-start': function () {
+      if (ui.local && ui.local.status !== 'gameOver') { go('#locale'); return; }
+      readNames();
+      var names = ui.localNames.map(function (nm, i) { return (nm || '').trim() || 'Giocatore ' + (i + 1); });
+      ui.local = K.startLocal(names, ui.poteri); ui.hideResultKey = null; saveLocal(); S.effetto('mescola');
+      go('#locale');
+    },
+    'local-reset': function () { ui.local = null; saveLocal(); ui.hideResultKey = null; go(''); }
+  };
+
+  document.addEventListener('click', function (ev) {
+    var el = ev.target.closest('[data-act]');
+    if (!el || el.disabled) return;
+    if (el.dataset.self && ev.target !== el) return;
+    var fn = actions[el.dataset.act];
+    if (fn) { ev.preventDefault(); fn(el, ev); }
+  });
+  document.addEventListener('input', function (ev) {
+    var t = ev.target;
+    if (t.id === 'nm') { ui.name = t.value; LS.set('cu-name', t.value); }
+    else if (t.id === 'codice') { ui.codice = t.value; ui.codiceErr = ''; }
+    else if (/^ln-\d$/.test(t.id)) { ui.localNames[+t.id.slice(3)] = t.value; LS.set('cu-lnames', JSON.stringify(ui.localNames)); }
+  });
+  document.addEventListener('keydown', function (ev) {
+    var id = ev.target && ev.target.id;
+    if (ev.key === 'Enter' && id === 'codice') { ev.preventDefault(); actions.codice(); return; }
+    if (ev.key === 'Escape' && ui.sheet) { ui.sheet = null; render(); }
+  });
+
+  /* ---------- avvio ---------- */
+  ui.bot = loadSaved('cu-bot', 'bot');
+  ui.local = loadSaved('cu-local', 'local');
+  if (WIDE_MQ) {
+    var onWide = function () { render(); };
+    if (WIDE_MQ.addEventListener) WIDE_MQ.addEventListener('change', onWide); else if (WIDE_MQ.addListener) WIDE_MQ.addListener(onWide);
+  }
+  route();
+  if (net) net.avvia(); else { ui.online = 'off'; render(); }
+})();
+</script>
+</body>
+</html>
