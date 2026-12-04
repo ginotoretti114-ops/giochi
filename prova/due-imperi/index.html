@@ -16,7 +16,7 @@
 <link rel="stylesheet" href="../lib/temi.css">
 <style>
 :root {
-  /* Due Imperi: la notte indaco della sala giochi; le carte sono rettangoli colorati per tipo, con icone. */
+  /* Due Imperi: la notte indaco della sala giochi; le carte hanno un disegno nostro (arte.js) con lo sfondo del colore del tipo. */
   --table: #131833;
   --panel: #1b2246;
   --raise: #283161;
@@ -27,7 +27,7 @@
   --on-saffron: #2a1903;
   --bad: #ff9f8a;
   --good: #7ad7a2;
-  --c-marrone: #9a6a3f; --c-grigio: #8b93a1; --c-blu: #3d7fe0; --c-verde: #2f9e62; --c-giallo: #e2ae2f; --c-rosso: #d6453a; --c-viola: #8b5bd6;
+  --c-marrone: #8a6442; --c-grigio: #7c8692; --c-blu: #4d74a6; --c-verde: #3f7f5a; --c-giallo: #c39a45; --c-rosso: #a9553f; --c-viola: #74589f;
   --w: min(15vw, 66px);   /* larghezza di una carta nella struttura */
   --font-display: "Rozha One", Georgia, "Times New Roman", serif;
   --font-body: "Atkinson Hyperlegible", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
@@ -45,6 +45,10 @@ h1, h2, h3 { text-wrap: balance; }
 .small { font-size: 13px; }
 .err { color: var(--bad); }
 .em { font-family: var(--emoji); font-style: normal; }
+.ic { display: inline-block; width: 1.15em; height: 1.15em; vertical-align: -.22em; flex: none; }
+.sq { display: inline-block; width: .78em; height: .78em; border-radius: 2px; background: var(--cc); vertical-align: -.04em; margin: 0 1px; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .35); }
+.c-marrone { --cc: #8a6442; --cc2: #6a4b31; } .c-grigio { --cc: #7c8692; --cc2: #5d6672; } .c-blu { --cc: #4d74a6; --cc2: #3a5b85; } .c-verde { --cc: #3f7f5a; --cc2: #2f6246; }
+.c-giallo { --cc: #c39a45; --cc2: #9c7a33; } .c-rosso { --cc: #a9553f; --cc2: #864232; } .c-viola { --cc: #74589f; --cc2: #5a447e; }
 
 /* ---------- lobby ---------- */
 .hubnav { padding-top: 6px; display: flex; justify-content: space-between; align-items: center; }
@@ -132,59 +136,84 @@ h1, h2, h3 { text-wrap: balance; }
 .chip.c-marrone { background: var(--c-marrone); } .chip.c-grigio { background: var(--c-grigio); } .chip.c-blu { background: var(--c-blu); }
 .chip.c-verde { background: var(--c-verde); } .chip.c-giallo { background: var(--c-giallo); color: #2a1903; } .chip.c-rosso { background: var(--c-rosso); } .chip.c-viola { background: var(--c-viola); }
 .chip.tok { background: #f3e2b8; color: #3a2500; }
-.mer { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; }
-.mer span { font-size: 11px; line-height: 1.15; padding: 4px 5px; border-radius: 7px; background: rgba(255, 255, 255, .06); border: 1px dashed rgba(246, 238, 221, .28); color: var(--muted); overflow: hidden; text-overflow: ellipsis; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; min-height: 28px; }
-.mer span.ok { background: linear-gradient(135deg, #f5d27a, #e2ae2f); border: 0; color: #2a1903; font-weight: 700; }
-.mer span.via { text-decoration: line-through; opacity: .5; }
+.citta .dato { position: relative; }
+.pile { display: flex; flex-wrap: wrap; gap: 10px 9px; padding: 6px 6px 0 0; }
+.pila { position: relative; width: 30px; height: 40px; border-radius: 5px; background: var(--cc); display: grid; grid-template-rows: 25px 1fr; box-shadow: 0 1px 3px rgba(0, 0, 0, .45); }
+.pila .pa { display: block; overflow: hidden; border-radius: 4px 4px 0 0; }
+.pila .pa > svg { width: 100%; height: 100%; display: block; }
+.pila b { display: grid; place-items: center; font: 700 12px/1 var(--font-body); color: #fff; }
+.pila.c-giallo b { color: #2a1903; }
+.pila.n2 { box-shadow: 3px -3px 0 -1px var(--cc2), 0 1px 3px rgba(0, 0, 0, .45); }
+.pila.n3 { box-shadow: 3px -3px 0 -1px var(--cc2), 6px -6px 0 -2px var(--cc2), 0 1px 3px rgba(0, 0, 0, .45); }
+.mer { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+.mm { display: grid; gap: 2px; min-width: 0; }
+.mm .arte-mer { width: 100%; height: auto; display: block; border-radius: 5px; filter: grayscale(.8) brightness(.72); opacity: .7; }
+.mm small { font-size: 10.5px; line-height: 1.15; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.mm.ok .arte-mer { filter: none; opacity: 1; box-shadow: 0 0 0 1.5px #d9b45a; }
+.mm.ok small { color: #f0d79a; font-weight: 700; }
+.pop { animation: pop .6s ease-out both; }
+@keyframes pop { 0% { transform: scale(1.4); filter: brightness(1.5); } 100% { transform: none; filter: none; } }
+.delta { position: absolute; left: 50%; top: -4px; font: 700 13px/1 var(--font-body); pointer-events: none; animation: sale 1.6s ease-out both; }
+.delta.su { color: #9be0b4; } .delta.giu { color: #ffb29e; }
+@keyframes sale { 0% { opacity: 0; transform: translate(-50%, 4px); } 15% { opacity: 1; } 100% { opacity: 0; transform: translate(-50%, -18px); } }
+.vola { position: fixed !important; margin: 0 !important; z-index: 60; pointer-events: none; }
 
 /* tracciato militare e gettoni */
-.campo { margin-top: 10px; background: var(--panel); border: 1px solid var(--line); border-radius: 14px; padding: 8px 10px 10px; display: grid; gap: 8px; }
-.binario { position: relative; display: grid; grid-template-columns: repeat(19, 1fr); gap: 2px; }
-.binario i { height: 20px; border-radius: 3px; background: rgba(255, 255, 255, .08); position: relative; }
-.binario i.z1 { background: rgba(214, 69, 58, .22); } .binario i.z2 { background: rgba(214, 69, 58, .38); } .binario i.z3 { background: rgba(214, 69, 58, .55); }
-.binario i.cap { background: var(--raise); }
-.binario i.cap.io { background: rgba(245, 170, 62, .5); } .binario i.cap.lui { background: rgba(139, 91, 214, .55); }
-.binario i.zero { background: rgba(255, 255, 255, .3); }
-.binario b { position: absolute; inset: -6px auto auto 50%; transform: translateX(-50%); font: 700 10px/1 var(--font-body); color: #2a1903; background: #f3e2b8; border-radius: 6px; padding: 2px 3px; white-space: nowrap; z-index: 1; }
-.pedina { position: absolute; top: -3px; width: 26px; height: 26px; margin-left: -13px; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #ff8a7a, #c02d22); box-shadow: 0 2px 6px rgba(0, 0, 0, .45), 0 0 0 2px #131833; display: grid; place-items: center; font: 14px/1 var(--emoji); transition: left .4s ease; }
-.binario-leg { display: flex; justify-content: space-between; font-size: 11px; color: var(--muted); margin-top: 2px; }
+.campo { margin-top: 10px; background: linear-gradient(180deg, #222b55, var(--panel)); border: 1px solid var(--line); border-radius: 14px; padding: 8px 10px 10px; display: grid; gap: 10px; }
+.binario { position: relative; display: grid; grid-template-columns: 1.8fr repeat(17, 1fr) 1.8fr; gap: 2px; align-items: end; padding-top: 14px; }
+.binario i { height: 13px; border-radius: 4px; background: rgba(214, 196, 160, .2); position: relative; }
+.binario i.z1 { background: rgba(196, 110, 90, .26); } .binario i.z2 { background: rgba(196, 110, 90, .4); } .binario i.z3 { background: rgba(196, 110, 90, .56); }
+.binario i.zero { background: rgba(240, 225, 190, .5); }
+.binario i.cap { height: 30px; background: none; display: grid; place-items: end center; }
+.capitale { width: 100%; max-width: 36px; height: auto; display: block; }
+.binario b { position: absolute; bottom: 15px; left: 50%; transform: translateX(-50%); font: 700 10px/1 var(--font-body); color: #2a1903; background: #d9a84a; border-radius: 999px; padding: 2px 4px; white-space: nowrap; z-index: 1; box-shadow: 0 1px 2px rgba(0, 0, 0, .4); }
+.pedina { position: absolute; bottom: -7.5px; width: 28px; height: 28px; margin-left: -14px; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #d58a72, #8a3d2e); box-shadow: 0 2px 6px rgba(0, 0, 0, .5), 0 0 0 2px #131833; display: grid; place-items: center; color: #f6e7d3; font-size: 16px; z-index: 2; transition: left .8s cubic-bezier(.3, 1.25, .5, 1); }
+.binario-leg { display: flex; justify-content: space-between; font-size: 11px; color: var(--muted); margin-top: -4px; }
 .gettoni { display: flex; gap: 6px; justify-content: center; flex-wrap: wrap; }
-.gettone { display: grid; justify-items: center; gap: 1px; width: 58px; padding: 5px 2px 4px; border-radius: 999px 999px 12px 12px; background: radial-gradient(circle at 50% 30%, #2f9e62, #1f6b43); border: 0; color: #fff; cursor: pointer; font-size: 10px; line-height: 1.1; text-align: center; }
-.gettone i { font: 20px/1 var(--emoji); font-style: normal; }
-.gettone.sceglibile { box-shadow: 0 0 0 3px var(--saffron); animation: puls 1.4s ease-in-out infinite; }
-@keyframes puls { 50% { box-shadow: 0 0 0 5px rgba(245, 170, 62, .45); } }
+.gettone { display: grid; justify-items: center; gap: 3px; width: 60px; padding: 0; border: 0; background: none; color: var(--muted); cursor: pointer; font: 700 10.5px/1.15 var(--font-body); text-align: center; }
+.gettone i { width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center; font: 20px/1 var(--emoji); font-style: normal; color: #f3ead6;
+  background: radial-gradient(circle at 40% 32%, #6aa883, #2e6248); box-shadow: inset 0 0 0 3px #c2a466, inset 0 0 0 4.5px rgba(0, 0, 0, .25), 0 2px 4px rgba(0, 0, 0, .45); }
+.gettone.sceglibile { color: var(--saffron); }
+.gettone.sceglibile i { animation: puls 1.4s ease-in-out infinite; }
+@keyframes puls { 50% { box-shadow: inset 0 0 0 3px #c2a466, 0 0 0 5px rgba(245, 170, 62, .55), 0 2px 4px rgba(0, 0, 0, .45); } }
 
 /* la struttura delle carte */
 .eta { margin-top: 10px; background: radial-gradient(ellipse at 50% 0%, #26305f, var(--panel) 70%); border: 1px solid var(--line); border-radius: 14px; padding: 10px 6px 12px; }
 .eta .hh { display: flex; justify-content: space-between; align-items: baseline; margin: 0 6px 8px; }
 .eta .hh b { font: 18px/1 var(--font-display); }
 .strut { position: relative; margin: 0 auto; }
-.kc { position: absolute; width: var(--w); height: calc(var(--w) * 1.38); border-radius: 7px; border: 0; padding: 0; overflow: hidden; display: flex; flex-direction: column; color: #fff; text-align: center;
-  box-shadow: 0 2px 5px rgba(0, 0, 0, .45), inset 0 0 0 1.5px rgba(255, 255, 255, .35); }
-.kc .band { height: 46%; display: grid; place-items: center; font: calc(var(--w) * .27)/1 var(--emoji); letter-spacing: -1px; padding: 0 2px; }
-.kc .nome { font: 700 calc(var(--w) * .13)/1.05 var(--font-body); padding: 1px 3px; flex: 1; display: grid; place-items: center; color: #1b1b24; background: #f6eedd; overflow: hidden; }
-.kc .co { font: calc(var(--w) * .16)/1.2 var(--font-body); padding: 2px 1px 3px; background: #ece3cf; color: #2a1903; white-space: nowrap; overflow: hidden; }
+.kc { position: absolute; width: var(--w); height: calc(var(--w) * 1.38); border-radius: 7px; border: 1.5px solid var(--cc, #6b5a45); padding: 0; overflow: hidden; display: flex; flex-direction: column; color: #231c14; text-align: center; background: #e6dbc4;
+  box-shadow: 0 2px 5px rgba(0, 0, 0, .45); }
+.kc .art { position: relative; display: block; height: 54%; flex: none; }
+.kc .art > svg { display: block; width: 100%; height: 100%; }
+.kc .eff { position: absolute; left: 50%; bottom: 2px; transform: translateX(-50%); display: inline-flex; align-items: center; gap: 1px; padding: 1px 3px; border-radius: 5px; background: rgba(28, 22, 15, .7); color: #f6eedd; font: 700 calc(var(--w) * .17)/1.1 var(--font-body); white-space: nowrap; max-width: 98%; overflow: hidden; }
+.kc .eff small { font-size: .85em; }
+.kc .nome { font: 700 calc(var(--w) * .13)/1.05 var(--font-body); padding: 1px 3px; flex: 1; display: grid; place-items: center; color: #231c14; overflow: hidden; }
+.kc .co { font: calc(var(--w) * .15)/1.2 var(--font-body); padding: 1px 1px 3px; background: #d8caad; color: #2a1903; white-space: nowrap; overflow: hidden; }
 .kc .co b { font: 700 calc(var(--w) * .15)/1 var(--font-body); }
-.kc.c-marrone .band { background: var(--c-marrone); } .kc.c-grigio .band { background: var(--c-grigio); } .kc.c-blu .band { background: var(--c-blu); }
-.kc.c-verde .band { background: var(--c-verde); } .kc.c-giallo .band { background: var(--c-giallo); } .kc.c-rosso .band { background: var(--c-rosso); } .kc.c-viola .band { background: var(--c-viola); }
-.kc.dorso { background: linear-gradient(145deg, #6b4a8f, #2c1f4a); display: grid; place-items: center; font: calc(var(--w) * .34)/1 var(--font-display); color: rgba(255, 255, 255, .7); }
-.kc.dorso.e1 { background: linear-gradient(145deg, #b06d2e, #5a3415); } .kc.dorso.e2 { background: linear-gradient(145deg, #4b77b8, #1f3561); } .kc.dorso.e3 { background: linear-gradient(145deg, #a8435f, #4c1a2c); }
-.kc.dorso.gilda { background: repeating-linear-gradient(45deg, #8b5bd6 0 6px, #6d43b4 6px 12px); }
+.kc.dorso { display: grid; place-items: center; border-color: rgba(0, 0, 0, .35); background: #4b3b66; }
+.kc.dorso span { width: 58%; aspect-ratio: 1; border-radius: 50%; display: grid; place-items: center; font: calc(var(--w) * .26)/1 var(--font-display); color: #f3e6c8; background: rgba(0, 0, 0, .28); box-shadow: 0 0 0 2px rgba(243, 230, 200, .45); }
+.kc.dorso.e1 { background: repeating-conic-gradient(from 0deg at 50% 50%, #94693c 0 9deg, #7e5631 9deg 18deg); }
+.kc.dorso.e2 { background: repeating-linear-gradient(90deg, rgba(255, 255, 255, .07) 0 3px, transparent 3px 9px), linear-gradient(160deg, #557aa3, #2d4669); }
+.kc.dorso.e3 { background: repeating-radial-gradient(circle at 50% 50%, rgba(255, 255, 255, .07) 0 3px, transparent 3px 8px), linear-gradient(160deg, #93505f, #4e2433); }
+.kc.dorso.gilda { background: repeating-linear-gradient(45deg, #6f5698 0 6px, #5c4583 6px 12px); }
 .kc.libera { cursor: pointer; box-shadow: 0 0 0 2.5px var(--saffron), 0 4px 10px rgba(0, 0, 0, .5); z-index: 2; }
 .kc.libera:focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
 .kc.chiusa { filter: brightness(.82); }
 .kc.nuova { animation: gira .4s ease-out both; }
 @keyframes gira { from { transform: rotateY(90deg); } to { transform: none; } }
-.kc .gratis { position: absolute; top: 2px; right: 2px; font: 12px/1 var(--emoji); background: #f6eedd; border-radius: 50%; width: 17px; height: 17px; display: grid; place-items: center; }
+.kc .gratis { position: absolute; top: 2px; right: 2px; font-size: 12px; background: #efe5cf; border-radius: 50%; width: 18px; height: 18px; display: grid; place-items: center; box-shadow: 0 1px 2px rgba(0, 0, 0, .4); }
+.strut.dist .kc { animation: entra .45s ease-out both; animation-delay: calc(var(--i, 0) * 28ms); }
+@keyframes entra { from { opacity: 0; transform: translateY(-16px) scale(.92); } to { opacity: 1; transform: none; } }
 .kc .nopuo { position: absolute; inset: auto 0 0 0; }
 
 /* carte grandi nei fogli */
-.big-card { width: 170px; margin: 0 auto; border-radius: 12px; overflow: hidden; box-shadow: 0 6px 18px rgba(0, 0, 0, .45); display: flex; flex-direction: column; text-align: center; color: #fff; }
-.big-card .band { padding: 14px 8px; font: 34px/1.1 var(--emoji); }
-.big-card .nome { background: #f6eedd; color: #1b1b24; font: 20px/1.1 var(--font-display); padding: 8px 6px 4px; }
-.big-card .co { background: #ece3cf; color: #2a1903; font: 17px/1.3 var(--font-body); padding: 4px 6px 8px; }
-.big-card.c-marrone .band { background: var(--c-marrone); } .big-card.c-grigio .band { background: var(--c-grigio); } .big-card.c-blu .band { background: var(--c-blu); }
-.big-card.c-verde .band { background: var(--c-verde); } .big-card.c-giallo .band { background: var(--c-giallo); } .big-card.c-rosso .band { background: var(--c-rosso); } .big-card.c-viola .band { background: var(--c-viola); }
+.big-card { width: 190px; margin: 0 auto; border-radius: 12px; overflow: hidden; border: 2px solid var(--cc); box-shadow: 0 6px 18px rgba(0, 0, 0, .45); display: flex; flex-direction: column; text-align: center; background: #e6dbc4; color: #231c14; }
+.big-card .art { position: relative; display: block; height: 124px; }
+.big-card .art > svg { width: 100%; height: 100%; display: block; }
+.big-card .eff { position: absolute; left: 50%; bottom: 6px; transform: translateX(-50%); display: inline-flex; align-items: center; gap: 2px; padding: 3px 8px; border-radius: 9px; background: rgba(28, 22, 15, .72); color: #f6eedd; font: 700 18px/1.1 var(--font-body); white-space: nowrap; }
+.big-card .nome { font: 20px/1.1 var(--font-display); padding: 8px 6px 4px; }
+.big-card .co { background: #d8caad; color: #2a1903; font: 17px/1.3 var(--font-body); padding: 4px 6px 8px; }
 .effetti { margin: 0; padding-left: 20px; display: grid; gap: 4px; }
 .lista-mer { display: grid; gap: 8px; }
 .tile-mer { display: grid; gap: 3px; text-align: left; padding: 10px 12px; border-radius: 12px; border: 1.5px solid #b8912f; background: linear-gradient(135deg, rgba(245, 210, 122, .22), rgba(226, 174, 47, .1)); }
@@ -193,6 +222,9 @@ button.tile-mer { cursor: pointer; width: 100%; }
 .tile-mer .co { font: 15px/1.3 var(--font-body); }
 button.tile-mer:disabled { opacity: .5; cursor: default; }
 .tile-mer .tx { font-size: 14px; }
+.tile-mer.con-arte { grid-template-columns: 104px minmax(0, 1fr); align-items: center; column-gap: 10px; }
+.tile-mer .arte-mer { width: 104px; height: 58px; display: block; border-radius: 8px; }
+.tile-mer .tm { display: grid; gap: 3px; min-width: 0; }
 .scarti { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; }
 .scarti .kc { position: relative; --w: 64px; }
 table.score { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
@@ -220,7 +252,7 @@ table.score tr.tot td { font-weight: 700; color: var(--saffron); }
 .confetti i { position: absolute; top: -40px; font: 26px/1 var(--emoji); animation: fall var(--t) linear var(--d) both; }
 @keyframes fall { to { transform: translateY(110vh) rotate(540deg); } }
 
-@media (prefers-reduced-motion: reduce) { .kc.nuova, .confetti i, .thinking, .gettone.sceglibile { animation: none !important; } .pedina { transition: none; } }
+@media (prefers-reduced-motion: reduce) { .kc.nuova, .confetti i, .thinking, .gettone.sceglibile i, .pop, .delta, .strut.dist .kc { animation: none !important; } .delta { display: none; } .pedina { transition: none; } }
 @media (max-width: 400px) { .topbar .bk { display: none; } }
 
 /* ---------- computer e schermi larghi ---------- */
@@ -237,6 +269,7 @@ table.score tr.tot td { font-weight: 700; color: var(--saffron); }
   .desk.lobby .col-r { position: static; max-height: none; overflow: visible; padding: 0; margin: 0; }
   .desk.lobby .col-r > .panel:first-child { margin-top: 14px; }
   .gettone { width: 74px; font-size: 11px; }
+  .gettone i { width: 46px; height: 46px; font-size: 23px; }
 }
 @media (min-width: 700px) and (min-height: 520px) {
   .overlay { align-items: center; padding: 24px; }
@@ -259,6 +292,7 @@ table.score tr.tot td { font-weight: 700; color: var(--saffron); }
 <script src="../lib/profilo.js"></script>
 <script src="../lib/conti.js"></script>
 <script src="carte.js"></script>
+<script src="arte.js"></script>
 <script src="motore.js"></script>
 <script src="bot.js"></script>
 <script src="../lib/mqtt.min.js"></script>
@@ -273,6 +307,17 @@ table.score tr.tot td { font-weight: 700; color: var(--saffron); }
   document.addEventListener('temi:cambio', function () { render(); });
   var $app = document.getElementById('app');
   var $layer = document.getElementById('layer');
+  var A = window.DueImperiArte;
+  document.body.insertAdjacentHTML('afterbegin', '<svg class="defs" aria-hidden="true" focusable="false">' + A.sprite() + '</svg>');
+  // le emoji di risorse, monete, scudi, punti e simboli diventano i nostri disegni (in tutte le scritte del tavolo)
+  var EMO = [['🪙', 'm'], ['🛡️', 'scudo'], ['🛡', 'scudo'], ['⭐', 'pv'], ['🏛️', 'mer'], ['🏛', 'mer'], ['🔗', 'catena'], ['⚔️', 'spade'], ['⚔', 'spade'],
+    ['🪵', 'L'], ['🧱', 'A'], ['🪨', 'P'], ['🔮', 'V'], ['📜', 'C'], ['🌐', 'globo'], ['☸️', 'ruota'], ['☸', 'ruota'], ['🕐', 'meridiana'], ['⚗️', 'mortaio'], ['⚗', 'mortaio'],
+    ['📐', 'squadra'], ['🪶', 'penna'], ['⚖️', 'bilancia'], ['⚖', 'bilancia']].map(function (e) { return [e[0], A.icona(e[1])]; })
+    .concat([['🟫', 'marrone'], ['⬜', 'grigio'], ['🟨', 'giallo'], ['🟥', 'rosso'], ['🟦', 'blu'], ['🟩', 'verde']].map(function (e) { return [e[0], '<i class="sq c-' + e[1] + '"></i>']; }));
+  function iconizza(h) { for (var i = 0; i < EMO.length; i++) if (h.indexOf(EMO[i][0]) >= 0) h = h.split(EMO[i][0]).join(EMO[i][1]); return h; }
+  function riduci() { return !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches); }
+  // un effetto partito da poco: il ritardo negativo lo fa continuare anche se il tavolo si ridisegna
+  function effetto(k, dur, now) { var e = ui.eff[k]; return e && now - e.t < dur ? '-' + (now - e.t) + 'ms' : ''; }
 
   var WIDE_MQ = window.matchMedia ? window.matchMedia('(min-width: 1000px)') : null;
   function isWide() { return !!(WIDE_MQ && WIDE_MQ.matches); }
@@ -294,7 +339,8 @@ table.score tr.tot td { font-weight: 700; color: var(--saffron); }
     botLv: (function () { var v = LS.get('di-botlv'); return LEVEL_OK[v] ? v : 'medio'; })(),
     botFast: LS.get('di-botfast') === '1',
     botTimer: null, botKey: null,
-    error: '', copied: false, seenKey: null, seenI: 0, lastMine: false, pendingJoin: null, visti: null
+    error: '', copied: false, seenKey: null, seenI: 0, lastMine: false, pendingJoin: null, visti: null,
+    eff: {}, vistoCitta: null, strut: null, pedina: null
   };
   ui.device = LS.get('di-device');
   if (!ui.device) { ui.device = 'd' + rnd36(14); LS.set('di-device', ui.device); }
@@ -460,7 +506,7 @@ table.score tr.tot td { font-weight: 700; color: var(--saffron); }
     return '<h1 class="status ' + cls + '" aria-live="polite"><small>' + sopra + '</small>' + t + '</h1>';
   }
   function cittaHTML(s, P, p) {
-    var prod = K.produzione(s, p), sc = K.scelte(s, p), sim = K.simboli(s, p), pt = K.punti(s, p), a = s.status === 'playing' ? K.nextActor(s) : -1;
+    var prod = K.produzione(s, p), sc = K.scelte(s, p), sim = K.simboli(s, p), pt = K.punti(s, p), a = s.status === 'playing' ? K.nextActor(s) : -1, now = Date.now();
     var chips = '';
     ['L', 'A', 'P', 'V', 'C'].forEach(function (r) { if (prod[r]) chips += '<span class="chip"><i class="em">' + ICO[r] + '</i>' + prod[r] + '</span>'; });
     sc.forEach(function (o) { chips += '<span class="chip"><i class="em">' + o.map(function (r) { return ICO[r]; }).join('/') + '</i></span>'; });
@@ -469,32 +515,48 @@ table.score tr.tot td { font-weight: 700; color: var(--saffron); }
     if (tar.length) chips += '<span class="chip"><i class="em">' + tar.map(function (r) { return ICO[r]; }).join('') + '</i>=1🪙</span>';
     Object.keys(sim).forEach(function (k) { chips += '<span class="chip c-verde"><i class="em">' + SCI[k] + '</i>' + (sim[k] > 1 ? '×' + sim[k] : '') + '</span>'; });
     s.progMiei[p].forEach(function (g) { chips += '<span class="chip tok" title="' + esc(K.PROG[g].nome) + '"><i class="em">' + PROG_ICO[g] + '</i></span>'; });
-    ['blu', 'giallo', 'rosso', 'viola'].forEach(function (col) { var n = K.conta(s, p, col); if (n) chips += '<span class="chip c-' + col + '">' + n + '</span>'; });
-    var mer = s.meraviglie[p].map(function (w) { return '<span class="' + (w.carta != null ? 'ok' : '') + '">' + esc(K.MER[w.id].nome) + '</span>'; }).join('');
+    // le carte costruite, in pile per colore: sopra c'è l'ultima
+    var gruppi = {};
+    s.citta[p].forEach(function (id) { var x = K.carta(id); (gruppi[x.col] = gruppi[x.col] || []).push(x); });
+    var pile = ['marrone', 'grigio', 'giallo', 'blu', 'verde', 'rosso', 'viola'].filter(function (c) { return gruppi[c]; }).map(function (c) {
+      var g = gruppi[c], n = g.length, e = effetto('pila' + p + c, 600, now);
+      return '<span class="pila c-' + c + (n > 2 ? ' n3' : n > 1 ? ' n2' : '') + (e ? ' pop' : '') + '"' + (e ? ' style="animation-delay:' + e + '"' : '') + ' data-pila="' + p + '-' + c + '" title="' + n + ' ' + plural(n, 'carta', 'carte') + ' ' + COLORI[c] + '">' +
+        '<span class="pa">' + A.scena(g[n - 1]) + '</span><b>' + n + '</b></span>';
+    }).join('');
+    var mer = s.meraviglie[p].map(function (w) {
+      var fatta = w.carta != null, e = fatta ? effetto('mer' + p + w.id, 700, now) : '';
+      return '<span class="mm' + (fatta ? ' ok' : '') + (e ? ' pop' : '') + '"' + (e ? ' style="animation-delay:' + e + '"' : '') + ' data-mer="' + p + '-' + w.id + '">' + A.meraviglia(w.id) + '<small>' + esc(K.MER[w.id].nome) + '</small></span>';
+    }).join('');
+    var dm = ui.eff['m' + p], delta = '';
+    if (dm && now - dm.t < 1600 && !riduci()) delta = '<span class="delta ' + (dm.n > 0 ? 'su' : 'giu') + '" style="animation-delay:-' + (now - dm.t) + 'ms" aria-hidden="true">' + (dm.n > 0 ? '+' : '−') + Math.abs(dm.n) + '</span>';
     return '<button type="button" class="citta' + (a === p ? ' turn' : '') + '" data-act="citta" data-p="' + p + '" aria-label="La città di ' + esc(nameOf(s, p)) + ': apri i dettagli">' +
       '<span class="testa"><span class="nm">' + (isMe(P, p) ? 'La tua città' : P.local ? hn(s, p) : 'Città di ' + hn(s, p)) + botTag(s, p) + '</span>' +
-      '<span class="dato">🪙 ' + s.monete[p] + '</span><span class="dato">⭐ ' + pt.totale + '</span></span>' +
-      (chips ? '<span class="chips">' + chips + '</span>' : '<span class="muted small">Ancora nessuna carta.</span>') +
-      (s.meraviglie[p].length ? '<span class="mer">' + mer + '</span>' : '') + '</button>';
+      '<span class="dato" data-monete="' + p + '">🪙 ' + s.monete[p] + delta + '</span><span class="dato">⭐ ' + pt.totale + '</span></span>' +
+      (pile ? '<span class="pile">' + pile + '</span>' : '<span class="muted small">Ancora nessuna carta.</span>') +
+      (chips ? '<span class="chips">' + chips + '</span>' : '') +
+      (mer ? '<span class="mer">' + mer + '</span>' : '') + '</button>';
   }
   function campoHTML(s, P) {
     var me = vedo(s, P), dir = me === 0 ? 1 : -1, pos = s.conflitto * dir;   // + verso la capitale avversaria (a destra)
     var celle = '';
     for (var i = -9; i <= 9; i++) {
-      var a = Math.abs(i), cls = a === 9 ? 'cap ' + (i < 0 ? 'io' : 'lui') : a === 0 ? 'zero' : a >= 6 ? 'z3' : a >= 3 ? 'z2' : 'z1', tok = '';
+      var a = Math.abs(i), cls = a === 9 ? 'cap' : a === 0 ? 'zero' : a >= 6 ? 'z3' : a >= 3 ? 'z2' : 'z1', tok = '';
       var lato = i > 0 ? 1 - me : me;   // di chi è questa metà
       if (a === 3 && s.saccheggi[lato][0]) tok = '<b>−2</b>';
       if (a === 6 && s.saccheggi[lato][1]) tok = '<b>−5</b>';
-      celle += '<i class="' + cls + '">' + tok + '</i>';
+      celle += '<i class="' + cls + '">' + (a === 9 ? A.capitale(i < 0 ? '#e0b062' : '#a99cc8') : '') + tok + '</i>';
     }
-    var left = ((pos + 9) + 0.5) / 19 * 100;
+    // la pedina sta al centro della sua casella: le capitali sono larghe 1.8, le altre 1, con 2px tra una e l'altra
+    var k = pos + 9, c = k === 0 ? 0.9 : k === 18 ? 19.7 : 1.8 + (k - 1) + 0.5;
+    var left = 'calc((100% - 36px) * ' + (Math.round(c / 20.6 * 10000) / 10000) + ' + ' + (k * 2) + 'px)';
+    var key = gameKey(s) + ':' + s.createdAt, da = ui.pedina && ui.pedina.key === key ? ui.pedina.left : left;
     var gett = s.progressi.map(function (g) {
       var sc = s.attesa.length && s.attesa[0].tipo === 'progresso' && canAct(s, P);
       return '<button type="button" class="gettone' + (sc ? ' sceglibile' : '') + '" data-act="' + (sc ? 'progresso' : 'info-prog') + '" data-g="' + g + '"><i>' + PROG_ICO[g] + '</i>' + esc(K.PROG[g].nome) + '</button>';
     }).join('');
     var io = P.local ? hn(s, me) : P.seated ? 'Tu' : hn(s, me), lui = hn(s, 1 - me);
     return '<section class="campo" aria-label="Conflitto e gettoni progresso"><div class="binario" aria-label="Pedina del conflitto: ' + (pos === 0 ? 'al centro' : Math.abs(pos) + ' passi verso la capitale di ' + (pos > 0 ? nameOf(s, 1 - me) : nameOf(s, me))) + '">' + celle +
-      '<span class="pedina" style="left:' + left + '%" aria-hidden="true">⚔️</span></div><div class="binario-leg"><span>◀ capitale: ' + io + '</span><span>capitale: ' + lui + ' ▶</span></div>' +
+      '<span class="pedina" style="left:' + da + '" data-to="' + left + '" data-da="' + da + '" data-k="' + esc(key) + '" aria-hidden="true">⚔️</span></div><div class="binario-leg"><span>capitale: ' + io + '</span><span>capitale: ' + lui + '</span></div>' +
       (gett ? '<div class="gettoni">' + gett + '</div>' : '') + '</section>';
   }
   function cartaPiccola(s, P, sl, i, libero, nuova) {
@@ -502,10 +564,11 @@ table.score tr.tot td { font-weight: 700; color: var(--saffron); }
     var st = 'left:calc(' + (L.x - xmin) + ' * var(--w) / 2);top:calc(' + L.r + ' * var(--w) * .74)';
     if (!sl.su) {
       var g = K.carta(sl.c).col === 'viola';
-      return '<span class="kc dorso e' + s.eta + (g ? ' gilda' : '') + '" style="' + st + '" aria-hidden="true">' + (g ? '⚜' : ROMANI[s.eta]) + '</span>';
+      return '<span class="kc dorso e' + s.eta + (g ? ' gilda' : '') + '" style="' + st + ';--i:' + i + '" aria-hidden="true"><span>' + (g ? '⚜' : ROMANI[s.eta]) + '</span></span>';
     }
     var x = K.carta(sl.c), me = vedo(s, P), k = K.costo(s, me, x, false), mio = canAct(s, P) && !s.attesa.length && s.fase === 'gioco';
-    var inner = '<span class="band">' + fascia(x) + '</span><span class="nome">' + esc(x.nome) + '</span><span class="co">' + costoIcone(x.costo) + '</span>' + (k.gratis ? '<span class="gratis" title="Gratis per catena">🔗</span>' : '');
+    var inner = '<span class="art">' + A.scena(x) + '<span class="eff">' + fascia(x) + '</span></span><span class="nome">' + esc(x.nome) + '</span><span class="co">' + costoIcone(x.costo) + '</span>' + (k.gratis ? '<span class="gratis" title="Gratis per catena">🔗</span>' : '');
+    st += ';--i:' + i;
     if (libero) return '<button type="button" class="kc c-' + x.col + ' libera' + (nuova ? ' nuova' : '') + '" style="' + st + '" data-act="zoom" data-slot="' + i + '" aria-label="' + esc(x.nome) + (mio ? ', libera: toccala per scegliere' : ', libera') + '">' + inner + '</button>';
     return '<span class="kc c-' + x.col + ' chiusa' + (nuova ? ' nuova' : '') + '" style="' + st + '" aria-label="' + esc(x.nome) + ', coperta da altre carte">' + inner + '</span>';
   }
@@ -521,14 +584,14 @@ table.score tr.tot td { font-weight: 700; color: var(--saffron); }
     ui.visti = { key: key, su: su };
     var rest = s.struttura.filter(function (x) { return x.c != null; }).length;
     return '<section class="eta" aria-label="Le carte dell\'era"><div class="hh"><b>Era ' + ROMANI[s.eta] + '</b><span class="muted small">' + rest + ' ' + plural(rest, 'carta', 'carte') + ' · scarti: ' + s.scarti.length + '</span></div>' +
-      '<div class="strut" style="width:calc(' + (xmax - xmin + 2) + ' * var(--w) / 2);height:calc(' + (righe - 1) + ' * var(--w) * .74 + var(--w) * 1.38)">' + carte + '</div></section>';
+      '<div class="strut' + (prima ? '' : ' dist') + '" style="width:calc(' + (xmax - xmin + 2) + ' * var(--w) / 2);height:calc(' + (righe - 1) + ' * var(--w) * .74 + var(--w) * 1.38)">' + carte + '</div></section>';
   }
   function draftHTML(s, P) {
     if (s.fase !== 'meraviglie') return '';
     var mio = canAct(s, P);
     return '<section class="panel"><h2 class="h2">Le meraviglie da scegliere</h2><div class="lista-mer">' + s.draft.offerte.map(function (m) {
-      var M = K.MER[m], body = '<b>' + esc(M.nome) + '</b><span class="co">Costo: ' + costoIcone(M.costo) + '</span><span class="tx">' + effettiMer(m).join(' ') + '</span>';
-      return mio ? '<button type="button" class="tile-mer" data-act="scegli" data-m="' + m + '">' + body + '</button>' : '<div class="tile-mer">' + body + '</div>';
+      var M = K.MER[m], body = A.meraviglia(m) + '<span class="tm"><b>' + esc(M.nome) + '</b><span class="co">Costo: ' + costoIcone(M.costo) + '</span><span class="tx">' + effettiMer(m).join(' ') + '</span></span>';
+      return mio ? '<button type="button" class="tile-mer con-arte" data-act="scegli" data-m="' + m + '">' + body + '</button>' : '<div class="tile-mer con-arte">' + body + '</div>';
     }).join('') + '</div><p class="muted small" style="margin:0">Ordine: chi comincia ne prende una, l\'altro due, l\'ultima va al primo; poi altre quattro, al contrario.</p></section>';
   }
   function attesaHTML(s, P) {
@@ -703,7 +766,7 @@ table.score tr.tot td { font-weight: 700; color: var(--saffron); }
       '<h2 id="sh-t">' + title + '</h2>' + body + '<button type="button" class="btn wide" data-act="close">Chiudi</button></div></div>';
   }
   function bigCard(x) {
-    return '<div class="big-card c-' + x.col + '" aria-hidden="true"><span class="band">' + fascia(x) + '</span><span class="nome">' + esc(x.nome) + '</span><span class="co">' + costoIcone(x.costo) + '</span></div>';
+    return '<div class="big-card c-' + x.col + '" aria-hidden="true"><span class="art">' + A.scena(x) + '<span class="eff">' + fascia(x) + '</span></span><span class="nome">' + esc(x.nome) + '</span><span class="co">' + costoIcone(x.costo) + '</span></div>';
   }
   function zoomHTML(s) {
     var P = persp(s), i = ui.zoom, sl = s.struttura[i];
@@ -720,8 +783,8 @@ table.score tr.tot td { font-weight: 700; color: var(--saffron); }
       if (libere.length) {
         body += '<h3>Oppure usala per una meraviglia</h3><div class="lista-mer">' + libere.map(function (m) {
           var km = K.costo(s, me, K.MER[m], true);
-          return '<button type="button" class="tile-mer" data-act="meraviglia" data-slot="' + i + '" data-m="' + m + '"' + (km.puo ? '' : ' disabled') + '><b>' + esc(K.MER[m].nome) + '</b><span class="co">' +
-            (km.monete ? km.monete + ' 🪙' + (km.puo ? '' : ' (non bastano)') : 'gratis') + ' · costo ' + costoIcone(K.MER[m].costo) + '</span><span class="tx">' + effettiMer(m).join(' ') + '</span></button>';
+          return '<button type="button" class="tile-mer con-arte" data-act="meraviglia" data-slot="' + i + '" data-m="' + m + '"' + (km.puo ? '' : ' disabled') + '>' + A.meraviglia(m) + '<span class="tm"><b>' + esc(K.MER[m].nome) + '</b><span class="co">' +
+            (km.monete ? km.monete + ' 🪙' + (km.puo ? '' : ' (non bastano)') : 'gratis') + ' · costo ' + costoIcone(K.MER[m].costo) + '</span><span class="tx">' + effettiMer(m).join(' ') + '</span></span></button>';
         }).join('') + '</div>';
       }
     }
@@ -734,7 +797,7 @@ table.score tr.tot td { font-weight: 700; color: var(--saffron); }
     var carte = ['marrone', 'grigio', 'giallo', 'blu', 'verde', 'rosso', 'viola'].filter(function (c) { return gruppi[c]; }).map(function (c) {
       return '<h3>' + COLORI[c].charAt(0).toUpperCase() + COLORI[c].slice(1) + '</h3><div class="btnrow">' + gruppi[c].map(function (x) { return '<span class="chip c-' + c + '"><span class="em">' + fascia(x) + '</span> ' + esc(x.nome) + '</span>'; }).join('') + '</div>';
     }).join('');
-    var mer = s.meraviglie[p].map(function (w) { return '<div class="tile-mer"' + (w.carta != null ? '' : ' style="opacity:.7"') + '><b>' + (w.carta != null ? '✅ ' : '') + esc(K.MER[w.id].nome) + '</b><span class="co">Costo: ' + costoIcone(K.MER[w.id].costo) + '</span><span class="tx">' + effettiMer(w.id).join(' ') + '</span></div>'; }).join('');
+    var mer = s.meraviglie[p].map(function (w) { return '<div class="tile-mer con-arte"' + (w.carta != null ? '' : ' style="opacity:.7"') + '>' + A.meraviglia(w.id) + '<span class="tm"><b>' + (w.carta != null ? '✅ ' : '') + esc(K.MER[w.id].nome) + '</b><span class="co">Costo: ' + costoIcone(K.MER[w.id].costo) + '</span><span class="tx">' + effettiMer(w.id).join(' ') + '</span></span></div>'; }).join('');
     var tok = s.progMiei[p].map(function (g) { return '<li>' + PROG_ICO[g] + ' <b>' + esc(K.PROG[g].nome) + '</b>: ' + esc(K.PROG[g].testo) + '</li>'; }).join('');
     var righe = [['Carte blu', pt.blu], ['Carte verdi', pt.verdi], ['Carte gialle', pt.gialli], ['Gilde', pt.gilde], ['Meraviglie', pt.meraviglie], ['Gettoni', pt.progressi], ['Monete (1 ogni 3)', pt.monete], ['Esercito', pt.militari]];
     return sheetWrap((isMe(P, p) ? 'La tua città' : 'La città di ' + hn(s, p)),
@@ -857,18 +920,84 @@ table.score tr.tot td { font-weight: 700; color: var(--saffron); }
     });
     document.title = mine ? '● Tocca a te · Due Imperi' : 'Due Imperi';
   }
+  // prima di ridisegnare: monete cambiate, carte nuove nelle città, meraviglie appena costruite
+  function osservaCambi(s) {
+    if (!s || !s.citta || s.status === 'waiting') return;
+    var key = gameKey(s) + ':' + s.createdAt, now = Date.now(), V = ui.vistoCitta && ui.vistoCitta.key === key ? ui.vistoCitta : null;
+    var nuovo = { key: key, monete: s.monete.slice(), conti: [], mer: [] };
+    [0, 1].forEach(function (p) {
+      var c = {}, m = {};
+      s.citta[p].forEach(function (id) { var col = K.carta(id).col; c[col] = (c[col] || 0) + 1; });
+      s.meraviglie[p].forEach(function (w) { if (w.carta != null) m[w.id] = 1; });
+      nuovo.conti.push(c); nuovo.mer.push(m);
+      if (!V) return;
+      if (s.monete[p] !== V.monete[p]) ui.eff['m' + p] = { t: now, n: s.monete[p] - V.monete[p] };
+      Object.keys(c).forEach(function (col) { if (c[col] > (V.conti[p][col] || 0)) ui.eff['pila' + p + col] = { t: now }; });
+      Object.keys(m).forEach(function (id) { if (!V.mer[p][id]) ui.eff['mer' + p + id] = { t: now }; });
+    });
+    ui.vistoCitta = nuovo;
+  }
+  // la carta appena presa dalla struttura: dove stava sul tavolo (per farla volare)
+  function prendiVolo(s) {
+    if (!s || !s.struttura || s.status === 'waiting' || !s.eta) { ui.strut = null; return null; }
+    var key = gameKey(s) + ':' + s.createdAt + ':' + s.eta, ids = s.struttura.map(function (x) { return x.c; }), prev = ui.strut, v = null;
+    if (prev && prev.key === key && !riduci()) {
+      for (var i = 0; i < ids.length; i++) if (prev.ids[i] != null && ids[i] == null) {
+        var el = $app.querySelector('.kc[data-slot="' + i + '"]');
+        if (el) v = { c: prev.ids[i], rect: el.getBoundingClientRect(), html: el.outerHTML };
+        break;
+      }
+    }
+    ui.strut = { key: key, ids: ids };
+    return v;
+  }
+  // poi la carta vola dove è finita: nella pila della città, sulla meraviglia o (scartata) sulle monete di chi l'ha scartata
+  function vola(s, v) {
+    if (!v || !v.rect.width || !document.body.animate) return;
+    var x = K.carta(v.c), t = null;
+    [0, 1].forEach(function (p) {
+      if (!t && s.citta[p].indexOf(v.c) >= 0) t = $app.querySelector('[data-pila="' + p + '-' + x.col + '"]');
+      s.meraviglie[p].forEach(function (w) { if (!t && w.carta === v.c) t = $app.querySelector('[data-mer="' + p + '-' + w.id + '"]'); });
+    });
+    if (!t && s.scarti.indexOf(v.c) >= 0) t = $app.querySelector('[data-monete="' + s.ultimo + '"]');
+    if (!t) return;
+    var r1 = v.rect, r2 = t.getBoundingClientRect(), box = document.createElement('div');
+    box.innerHTML = v.html;
+    var el = box.firstChild;
+    el.classList.remove('libera', 'nuova'); el.classList.add('vola');
+    el.removeAttribute('data-act'); el.setAttribute('aria-hidden', 'true'); el.setAttribute('tabindex', '-1');
+    el.style.cssText = 'left:' + r1.left + 'px;top:' + r1.top + 'px;width:' + r1.width + 'px;height:' + r1.height + 'px';
+    document.body.appendChild(el);
+    var dx = r2.left + r2.width / 2 - (r1.left + r1.width / 2), dy = r2.top + r2.height / 2 - (r1.top + r1.height / 2), sc = Math.max(0.3, Math.min(1, r2.width / r1.width));
+    var an = el.animate([{ transform: 'none', opacity: 1 }, { transform: 'translate(' + dx + 'px,' + dy + 'px) scale(' + sc + ')', opacity: 0.25 }], { duration: 650, easing: 'cubic-bezier(.45,0,.25,1)' });
+    an.onfinish = function () { if (el.parentNode) el.parentNode.removeChild(el); };
+    setTimeout(function () { if (el.parentNode) el.parentNode.removeChild(el); }, 1500);
+  }
+  function muoviPedina() {
+    var pd = $app.querySelector('.pedina[data-to]');
+    if (!pd) return;
+    var to = pd.getAttribute('data-to');
+    ui.pedina = { key: pd.getAttribute('data-k'), left: to };
+    if (pd.getAttribute('data-da') === to || riduci()) { pd.style.left = to; return; }
+    pd.getBoundingClientRect();
+    requestAnimationFrame(function () { pd.style.left = to; });
+  }
   function render() {
     var f = captureFocus(), html, s = ui.route === 'lobby' ? null : cur();
+    var gioco = s && s.citta && (ui.route === 'local' ? !!ui.local : true) ? s : null;
+    osservaCambi(gioco);
+    var v = prendiVolo(gioco);
     if (ui.route === 'lobby') html = lobbyHTML();
     else if (ui.route === 'local') html = ui.local ? boardHTML(ui.local) : lobbyHTML();
     else if (ui.route === 'bot') html = boardHTML(ui.bot);
     else html = onlineGameHTML();
-    $app.innerHTML = html;
+    $app.innerHTML = iconizza(html);
+    if (gioco) { muoviPedina(); vola(gioco, v); }
     $app.classList.toggle('wide', html.indexOf('<div class="desk') >= 0);
     var lh = layerHTML();
     if (lh !== ui.layerHTML) {
       var old = $layer.querySelector('.sheet'), top = old ? old.scrollTop : 0, same = ui.layerSheet === ui.sheet && ui.sheet !== 'zoom';
-      $layer.innerHTML = lh; ui.layerHTML = lh;
+      $layer.innerHTML = iconizza(lh); ui.layerHTML = lh;
       var nw = $layer.querySelector('.sheet');
       if (nw && same && top) nw.scrollTop = top;
     }
@@ -887,7 +1016,7 @@ table.score tr.tot td { font-weight: 700; color: var(--saffron); }
     else if (h === 'locale' && ui.local) { ui.route = 'local'; ui.gameId = null; }
     else if (/^partita-[a-z0-9]{6,20}$/.test(h)) { ui.route = 'game'; openGame(h.slice(8)); }
     else { ui.route = 'lobby'; ui.gameId = null; }
-    ui.sheet = null; ui.error = ''; ui.visti = null;
+    ui.sheet = null; ui.error = ''; ui.visti = null; ui.strut = null; ui.vistoCitta = null; ui.eff = {}; ui.pedina = null;
     render();
     window.scrollTo(0, 0);
   }
