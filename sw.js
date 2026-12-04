@@ -1,4 +1,4 @@
-/* Sala giochi come app: questo service worker tiene una copia delle pagine, degli script, delle immagini e dei
+/* Tavolata come app: questo service worker tiene una copia delle pagine, degli script, delle immagini e dei
    caratteri già usati, così i giochi si aprono anche senza rete (contro il computer o sullo stesso telefono).
    Chiede sempre prima alla rete, così ogni modifica del sito arriva subito: la copia serve solo se la rete non
    risponde o ci mette troppo. Il gioco online (server MQTT) e gli account (Supabase) passano come sempre.

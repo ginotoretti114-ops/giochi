@@ -72,8 +72,8 @@ m = pathlib.Path(sys.argv[1]) / 'manifest.webmanifest'
 if m.exists():
     import json
     d = json.loads(m.read_text(encoding='utf-8'))
-    d['name'] = 'Sala giochi (prova)'
-    d['short_name'] = 'Prova giochi'
+    d['name'] = 'Tavolata (prova)'
+    d['short_name'] = 'Prova Tavolata'
     m.write_text(json.dumps(d, ensure_ascii=False, indent=2) + '\n', encoding='utf-8')
 PY
 rm -rf "$W/prova"
