@@ -274,7 +274,7 @@ completi: il medio guarda un turno avanti, il difficile anche tutte le risposte 
 
 Segue le regole del famoso gioco per due di civiltà antiche e meraviglie, con nomi italiani e grafica nostri (carte
 colorate con icone, senza illustrazioni). Le 73 carte (23 per l'era I, 23 per la II, 20 per la III e 7 gilde), le 12
-meraviglie e i 10 gettoni progresso stanno in `due-imperi/carte.js`; le regole in `due-imperi/motore.js`: scelta delle
+meraviglie e i 10 gettoni progresso stanno in `due-imperi/carte.js` (i disegni, tutti nostri in SVG, in `due-imperi/arte.js`: ogni carta ha una scena col colore del suo tipo, le meraviglie una scena al tramonto; test `node due-imperi/test/arte.test.js`); le regole in `due-imperi/motore.js`: scelta delle
 meraviglie (1-2-1 e poi al contrario), tre disposizioni a strati (`LAYOUT`: una carta della fila sotto copre quelle sopra
 se è spostata di mezza carta), costi con commercio (2 monete + la produzione marrone e grigia dell'avversario, 1 con le
 riserve), catene gratis, scelte di gialle e meraviglie, sconti di Muratura e Architettura, Economia; scudi e saccheggi,
