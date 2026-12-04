@@ -16,7 +16,7 @@
     argomento: function (t) { return (prova ? 'prova/' : '') + t; }
   };
 
-  // App: ogni pagina dice al browser come installare la Sala giochi (manifest, icona, nome, colore) e registra il
+  // App: ogni pagina dice al browser come installare Tavolata (manifest, icona, nome, colore) e registra il
   // service worker (sw.js) che la fa aprire anche senza rete. La radice è quella di questo file: il sito vero
   // o il sito di prova, che così diventano due app diverse.
   function app() {
@@ -35,7 +35,7 @@
     metti('meta', { name: 'mobile-web-app-capable', content: 'yes' }, 'meta[name="mobile-web-app-capable"]');
     metti('meta', { name: 'apple-mobile-web-app-capable', content: 'yes' }, 'meta[name="apple-mobile-web-app-capable"]');
     metti('meta', { name: 'apple-mobile-web-app-status-bar-style', content: 'black' }, 'meta[name="apple-mobile-web-app-status-bar-style"]');
-    metti('meta', { name: 'apple-mobile-web-app-title', content: prova ? 'Prova giochi' : 'Sala giochi' }, 'meta[name="apple-mobile-web-app-title"]');
+    metti('meta', { name: 'apple-mobile-web-app-title', content: prova ? 'Prova Tavolata' : 'Tavolata' }, 'meta[name="apple-mobile-web-app-title"]');
     if (!('serviceWorker' in navigator)) return;
     var registra = function () { navigator.serviceWorker.register(radice + 'sw.js', { scope: radice }).catch(function () { /* senza app si gioca lo stesso */ }); };
     if (document.readyState === 'complete') registra(); else window.addEventListener('load', registra);

@@ -1,7 +1,7 @@
 {
-  "name": "Sala giochi (prova)",
-  "short_name": "Prova giochi",
-  "description": "Giochi da tavolo da fare con gli amici: online, contro il computer o sullo stesso telefono.",
+  "name": "Tavolata (prova)",
+  "short_name": "Prova Tavolata",
+  "description": "Tavolata: giochi da tavolo da fare con gli amici, online, contro il computer o sullo stesso telefono.",
   "lang": "it",
   "id": "./",
   "start_url": "./",
