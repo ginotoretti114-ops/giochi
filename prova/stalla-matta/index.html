@@ -365,6 +365,7 @@ html[data-mondo="peluche"] .uc.back::after { content: "✿"; border: 0; inset: a
 <div id="app"></div>
 <div id="layer"></div>
 <script src="../lib/profilo.js"></script>
+<script src="../lib/avatar.js"></script>
 <script src="../lib/conti.js"></script>
 <script src="motore.js"></script>
 <script src="bot.js"></script>
@@ -893,7 +894,7 @@ html[data-mondo="peluche"] .uc.back::after { content: "✿"; border: 0; inset: a
   function boardHTML(s) {
     var P = persp(s);
     // esperienza, medaglie e sfide del giorno a fine partita (lib/profilo.js)
-    if (window.Profilo && s.status === 'gameOver' && s.result) Profilo.osserva('stalla-matta', s, P, { vinto: (s.result.winners || []).indexOf(P.me) >= 0 });
+    if (window.Profilo) Profilo.osserva('stalla-matta', s, P, { vinto: !!s.result && (s.result.winners || []).indexOf(P.me) >= 0 });
     var k = gameKey(s) + ':' + s.createdAt + ':' + (s.prompt ? s.prompt.id : 'free' + s.v);
     if (ui.selKey !== k) { ui.selKey = k; ui.sel = []; ui.selP = []; }
     var others = [], base = P.me < 0 ? (P.shared ? s.turn : 0) : P.me;

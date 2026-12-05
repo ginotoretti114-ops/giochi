@@ -342,6 +342,7 @@ html[data-mondo="gangster"] .pc.back::after { color: #f0d77a; }
 <div id="app"></div>
 <div id="layer"></div>
 <script src="../lib/profilo.js"></script>
+<script src="../lib/avatar.js"></script>
 <script src="../lib/conti.js"></script>
 <script src="motore.js"></script>
 <script src="bot.js"></script>
@@ -654,9 +655,9 @@ html[data-mondo="gangster"] .pc.back::after { color: #f0d77a; }
   }
   function boardHTML(s) {
     var P = persp(s);
-    // esperienza, medaglie e sfide del giorno a fine partita (lib/profilo.js)
-    if (window.Profilo && s.status === 'gameOver' && s.result) {
-      var vintoPP = (s.result.winners || []).indexOf(P.me) >= 0, evPP = {};
+    // esperienza, medaglie e sfide del giorno a fine partita (lib/profilo.js), e a ogni disegno il pulsante dell'avatar
+    if (window.Profilo) {
+      var vintoPP = !!s.result && (s.result.winners || []).indexOf(P.me) >= 0, evPP = {};
       if (vintoPP && s.role && s.role[P.me]) evPP['vince-' + s.role[P.me]] = 1;   // medaglie dei ruoli
       Profilo.osserva('polvere-e-piombo', s, P, { vinto: vintoPP, eventi: evPP });
     }
