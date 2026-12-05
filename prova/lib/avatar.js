@@ -22,11 +22,11 @@
 
   /* ---------- catalogo ---------- */
   var FORME = [
-    { nome: 'Seme', da: 1, w: 25, top: 84, base: 128, occhi: 103, r: 6 },
-    { nome: 'Germoglio', da: 10, w: 28, top: 70, base: 128, occhi: 92, r: 6.5 },
-    { nome: 'Cucciolo', da: 20, w: 31, top: 60, base: 128, occhi: 84, r: 7 },
-    { nome: 'Campione', da: 30, w: 34, top: 52, base: 128, occhi: 78, r: 7 },
-    { nome: 'Leggenda', da: 40, w: 36, top: 46, base: 128, occhi: 73, r: 7.5 }
+    { nome: 'Seme', un: 'un', da: 1, w: 25, top: 84, base: 128, occhi: 103, r: 6 },
+    { nome: 'Germoglio', un: 'un', da: 10, w: 28, top: 70, base: 128, occhi: 92, r: 6.5 },
+    { nome: 'Cucciolo', un: 'un', da: 20, w: 31, top: 60, base: 128, occhi: 84, r: 7 },
+    { nome: 'Campione', un: 'un', da: 30, w: 34, top: 52, base: 128, occhi: 78, r: 7 },
+    { nome: 'Leggenda', un: 'una', da: 40, w: 36, top: 46, base: 128, occhi: 73, r: 7.5 }
   ];
   // s: come si sblocca. liv: livello; med: medaglia del profilo; tris: giorni con tutte e tre le sfide fatte
   var COLORI = [
