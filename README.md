@@ -69,7 +69,8 @@ finestra la pagina passa da una disposizione all'altra senza ricaricare.
 
 ## Com'è fatto
 
-- `index.html`: la pagina iniziale. In alto la barra (cerca, audio, livello), poi le novità in vetrina, l'avviso per
+- `index.html`: la pagina iniziale. In alto la barra (cerca, audio, livello), poi le novità in vetrina, i preferiti
+  (stellina in alto a destra di ogni gioco, salvati in `sala-preferiti`), l'avviso per
   salvare i progressi (se non c'è un account), «Le tue partite», le sfide di oggi, le file di suggerimenti (`FILE`) e
   tutti i giochi con i filtri (array `GIOCHI`: cartella, nome, min e max giocatori, minuti, bot, telefono, nuovo,
   descrizione).
