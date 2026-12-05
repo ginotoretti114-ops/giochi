@@ -3,17 +3,18 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Sala giochi</title>
-<meta name="description" content="Giochi da tavolo da fare online con gli amici: crei la partita, mandi il link o il codice e si gioca.">
+<title>Tavolata</title>
+<meta name="description" content="Tavolata: giochi da tavolo da fare con gli amici, online, contro il computer o sullo stesso telefono. Crei la partita, mandi il link o il codice e si gioca.">
 <meta name="theme-color" content="#131833">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect x='12' y='4' width='40' height='56' rx='7' fill='%23f5aa3e'/%3E%3Ccircle cx='32' cy='32' r='9' fill='none' stroke='%232a1903' stroke-width='4'/%3E%3C/svg%3E">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect x='25' y='3' width='14' height='10' rx='4' fill='%23b3b5d4'/%3E%3Crect x='25' y='51' width='14' height='10' rx='4' fill='%23b3b5d4'/%3E%3Crect x='3' y='25' width='10' height='14' rx='4' fill='%23b3b5d4'/%3E%3Crect x='51' y='25' width='10' height='14' rx='4' fill='%23b3b5d4'/%3E%3Ccircle cx='32' cy='32' r='17' fill='%23f5aa3e'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Rozha+One&display=swap">
 <style>
 :root {
-  /* Sala giochi: la stessa notte indaco dei giochi, copertine in griglia, accento zafferano solo sui pulsanti. */
-  /* Layout: intestazione breve, poi una scheda per gioco (una colonna sul telefono, due sul computer). */
+  /* Tavolata: la stessa notte indaco dei giochi, accento zafferano solo su ciò che si tocca.
+     In alto la barra (cerca, audio, livello), poi il gioco in vetrina, le tue partite, le sfide,
+     le file di suggerimenti e tutti i giochi. Una colonna sul telefono, di più sul computer. */
   --table: #131833;
   --panel: #1b2246;
   --raise: #283161;
@@ -28,229 +29,585 @@
 }
 * { box-sizing: border-box; }
 html, body { min-height: 100%; }
-body {
-  margin: 0;
-  background-color: var(--table);
-  background-image:
-    radial-gradient(circle, rgba(245, 170, 62, .09) 1.6px, transparent 2.2px),
-    radial-gradient(circle, rgba(255, 255, 255, .045) 1px, transparent 1.6px);
-  background-size: 24px 24px, 24px 24px;
-  background-position: 0 0, 12px 12px;
-  color: var(--text);
-  font: 16px/1.45 var(--font-body);
+body { margin: 0; background: var(--table); color: var(--text); font: 16px/1.45 var(--font-body); -webkit-text-size-adjust: 100%; }
+body.bloccato { overflow: hidden; }
+a { color: inherit; }
+button { font: inherit; color: inherit; }
+img { display: block; }
+.in { max-width: 1180px; margin: 0 auto; padding: 0 16px; }
+h2 { font: 24px/1.1 var(--font-display); margin: 0; font-weight: 400; }
+:focus-visible { outline: 3px solid var(--saffron); outline-offset: 2px; }
+
+/* barra in alto, ferma scorrendo */
+.barra { position: sticky; top: 0; z-index: 10; background: var(--table); border-bottom: 1px solid #222a52; }
+.barra .in { display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 62px; }
+.logo { display: flex; align-items: center; gap: 9px; text-decoration: none; }
+.logo svg { width: 32px; height: 32px; flex: none; }
+.logo span { font: 29px/1 var(--font-display); }
+.azioni { display: flex; align-items: center; gap: 8px; }
+.tondo { width: 44px; height: 44px; flex: none; display: grid; place-items: center; border-radius: 13px; border: 1px solid var(--line); background: transparent; color: var(--muted); cursor: pointer; }
+.tondo svg { width: 21px; height: 21px; }
+#snd:empty { display: none; }
+.livello { display: flex; align-items: center; gap: 8px; height: 44px; padding: 0 13px 0 5px; border-radius: 999px; border: 1px solid var(--line); background: var(--panel); cursor: pointer; font-weight: 700; font-size: 14px; white-space: nowrap; }
+.anello { --p: 0%; width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center; background: conic-gradient(var(--saffron) var(--p), #3b4784 0); flex: none; }
+.anello span { width: 26px; height: 26px; border-radius: 50%; background: var(--panel); display: grid; place-items: center; font: 15px/1 var(--font-display); color: var(--saffron); }
+.livello .sv { position: relative; }
+.livello .punto { position: absolute; top: -2px; right: -2px; width: 10px; height: 10px; border-radius: 50%; background: var(--saffron); box-shadow: 0 0 0 2px var(--panel); }
+
+/* vetrina */
+.vetrina { margin-top: 16px; }
+.slitta { display: grid; grid-auto-flow: column; grid-auto-columns: 100%; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; border-radius: 20px; }
+.slitta::-webkit-scrollbar { display: none; }
+.slide { scroll-snap-align: start; display: grid; align-content: start; background: var(--panel); border: 1px solid var(--line); border-radius: 20px; overflow: hidden; }
+.slide img { width: 100%; height: auto; aspect-ratio: 5 / 3; object-fit: cover; background: #0e1228; }
+.slide .tx { padding: 16px 16px 18px; display: grid; gap: 8px; align-content: start; }
+.occhiello { justify-self: start; font-size: 12px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--on-saffron); background: var(--saffron); border-radius: 999px; padding: 3px 10px; }
+.slide h2 { font-size: 38px; }
+.slide p { margin: 0; color: #dcdcef; }
+.slide .info { color: var(--muted); font-size: 14px; }
+.gioca { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 50px; padding: 0 26px; border-radius: 13px; background: var(--saffron); color: var(--on-saffron); font-weight: 700; font-size: 17px; text-decoration: none; justify-self: start; margin-top: 4px; }
+.gioca svg { width: 17px; height: 17px; }
+.puntini { display: flex; justify-content: center; gap: 4px; margin-top: 6px; }
+.puntini button { width: 28px; height: 24px; border: 0; background: none; padding: 0; cursor: pointer; display: grid; place-items: center; }
+.puntini i { width: 7px; height: 7px; border-radius: 7px; background: #4a5590; transition: width .2s; }
+.puntini button[aria-current="true"] i { width: 22px; background: var(--saffron); }
+
+/* avviso per salvare i progressi */
+.salva { margin-top: 14px; display: grid; grid-template-columns: 1fr auto; gap: 6px 12px; align-items: center; padding: 14px 16px; border-radius: 16px; background: #2a2f55; border: 1px solid #555f9e; }
+.salva b { display: block; }
+.salva span { color: #d4d5ea; font-size: 14px; }
+.salva .riga { grid-column: 1 / -1; display: flex; gap: 8px; flex-wrap: wrap; }
+.btn { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 0 16px; border-radius: 12px; border: 1px solid var(--line); background: var(--raise); color: var(--text); font-weight: 700; font-size: 15px; cursor: pointer; text-decoration: none; }
+.btn.pieno { background: var(--saffron); border-color: var(--saffron); color: var(--on-saffron); }
+.btn.vuoto { background: transparent; color: var(--muted); }
+
+/* blocchi */
+.due { display: grid; gap: 14px; margin-top: 22px; }
+.blocco { background: var(--panel); border: 1px solid var(--line); border-radius: 18px; padding: 14px; }
+.testa { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; margin-bottom: 10px; }
+.conta { font-size: 14px; color: var(--muted); font-weight: 700; }
+.conta.su { color: var(--saffron); }
+
+/* le tue partite */
+.partite { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.partita a, .partita .riga { display: grid; grid-template-columns: 70px 1fr auto; align-items: center; gap: 12px; padding: 9px 10px 9px 9px; border-radius: 14px; background: var(--raise); border: 1px solid var(--line); text-decoration: none; }
+.partita img { width: 70px; height: 44px; border-radius: 8px; object-fit: cover; }
+.partita .ptx { min-width: 0; display: grid; gap: 1px; }
+.partita b { font-size: 16px; }
+.partita .chi { font-size: 13px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.partita .st { font-size: 14px; font-weight: 700; color: #d9dbf2; }
+.partita .dx { display: grid; justify-items: end; gap: 4px; }
+.partita .cta { font-size: 14px; font-weight: 700; padding: 9px 13px; border-radius: 11px; border: 1px solid var(--line); white-space: nowrap; }
+.partita .ora { font-size: 12px; color: var(--muted); white-space: nowrap; }
+.partita.tocca a { border-color: var(--saffron); }
+.partita.tocca .st { color: var(--saffron); }
+.partita.tocca .cta { background: var(--saffron); border-color: var(--saffron); color: var(--on-saffron); }
+.partita.fine a { opacity: .75; }
+.tdx { display: flex; align-items: center; gap: 10px; }
+.icona { width: 40px; height: 40px; flex: none; display: grid; place-items: center; border-radius: 12px; border: 1px solid var(--line); background: transparent; color: var(--muted); cursor: pointer; }
+.icona svg { width: 19px; height: 19px; }
+.fatto { min-height: 40px; padding: 0 16px; border-radius: 12px; border: 1px solid var(--saffron); background: var(--saffron); color: var(--on-saffron); font-weight: 700; font-size: 15px; cursor: pointer; }
+.via { width: 44px; height: 44px; display: grid; place-items: center; border-radius: 12px; border: 1px solid #7d5a6a; background: #352a45; color: #f0b9ad; cursor: pointer; }
+.via svg, .tutte svg { width: 20px; height: 20px; }
+.tutte { margin-top: 10px; width: 100%; gap: 8px; border-color: #7d5a6a; background: transparent; color: #f0b9ad; }
+.nota-via { margin: 8px 0 0; font-size: 13px; color: var(--muted); }
+.avviso { position: fixed; left: 50%; bottom: calc(16px + env(safe-area-inset-bottom)); transform: translateX(-50%); z-index: 40; display: flex; align-items: center; gap: 14px; width: max-content; max-width: calc(100% - 32px);
+  padding: 8px 8px 8px 16px; border-radius: 14px; background: var(--raise); border: 1px solid var(--line); box-shadow: 0 10px 28px rgba(0, 0, 0, .5); font-weight: 700; }
+.avviso button { min-height: 40px; padding: 0 14px; border-radius: 10px; border: 0; background: var(--saffron); color: var(--on-saffron); font-weight: 700; font-size: 15px; cursor: pointer; }
+.altre { margin-top: 8px; background: none; border: 0; color: var(--saffron); font-weight: 700; font-size: 14px; cursor: pointer; padding: 6px 0; }
+
+/* sfide di oggi */
+.sfide { list-style: none; margin: 0; padding: 0; display: grid; gap: 7px; }
+.sfide li { display: grid; grid-template-columns: 26px 1fr auto; align-items: center; gap: 10px; padding: 9px 11px; border-radius: 12px; background: var(--raise); font-size: 15px; }
+.spunta { width: 24px; height: 24px; border-radius: 50%; border: 2px solid #4f5b9c; display: grid; place-items: center; font-size: 13px; font-weight: 700; }
+.sfide li.ok .spunta { background: #6fbf8f; border-color: #6fbf8f; color: #10261a; }
+.sfide li.ok .t { color: var(--muted); text-decoration: line-through; }
+.sfide .n { font-size: 13px; color: var(--muted); white-space: nowrap; }
+.sfide .n b { color: var(--saffron); }
+.nota { margin: 9px 0 0; font-size: 13px; color: var(--muted); }
+.barretta { height: 7px; border-radius: 7px; background: #2b3466; overflow: hidden; margin-bottom: 10px; }
+.barretta i { display: block; height: 100%; background: var(--saffron); border-radius: 7px; }
+
+/* file di suggerimenti */
+.fila { margin-top: 26px; }
+.scorri { display: grid; grid-auto-flow: column; grid-auto-columns: 172px; gap: 12px; overflow-x: auto; scroll-snap-type: x proximity; scrollbar-width: none; padding-bottom: 4px; margin: 0 -16px; padding-left: 16px; padding-right: 16px; scroll-padding-left: 16px; }
+.scorri::-webkit-scrollbar { display: none; }
+.scheda { position: relative; scroll-snap-align: start; }
+.mini { text-decoration: none; display: grid; gap: 7px; align-content: start; }
+.mini img { width: 100%; height: auto; aspect-ratio: 5 / 3; border-radius: 12px; object-fit: cover; background: #0e1228; border: 1px solid #2c3463; }
+.mini b { font-size: 15px; display: block; }
+.mini span { font-size: 13px; color: var(--muted); }
+
+/* tutti i giochi */
+#tutti { margin-top: 30px; }
+.filtri { display: flex; flex-wrap: wrap; gap: 7px; margin-bottom: 14px; }
+.filtri button { min-height: 38px; padding: 0 14px; border-radius: 999px; border: 1px solid var(--line); background: transparent; color: #d6d7ea; font-weight: 700; font-size: 14px; cursor: pointer; }
+.filtri button[aria-pressed="true"] { background: var(--saffron); border-color: var(--saffron); color: var(--on-saffron); }
+.griglia { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.carta { height: 100%; position: relative; }
+/* la stellina dei preferiti, in alto a destra della copertina */
+.stella { position: absolute; top: 5px; right: 5px; z-index: 2; width: 40px; height: 40px; display: grid; place-items: center; border-radius: 50%; border: 0; padding: 0; background: rgba(13, 16, 38, .6); color: #f6eedd; cursor: pointer; }
+.stella svg { width: 20px; height: 20px; }
+.stella[aria-pressed="true"] { color: var(--saffron); background: rgba(13, 16, 38, .75); }
+.stella[aria-pressed="true"] path { fill: currentColor; }
+#preferiti .testa h2 { display: flex; align-items: center; gap: 8px; }
+#preferiti .testa h2 svg { width: 22px; height: 22px; color: var(--saffron); }
+.carta a { height: 100%; display: flex; flex-direction: column; border-radius: 16px; overflow: hidden; background: var(--panel); border: 1px solid var(--line); text-decoration: none; position: relative; }
+.carta img { width: 100%; height: auto; aspect-ratio: 5 / 3; object-fit: cover; background: #0e1228; }
+.carta .ctx { padding: 9px 11px 12px; display: grid; gap: 3px; }
+.carta h3 { font: 19px/1.15 var(--font-display); margin: 0; font-weight: 400; }
+.carta .info { font-size: 13px; color: var(--muted); }
+.carta .desc { display: none; font-size: 14px; color: #cfd0e6; margin: 4px 0 0; }
+.carta .nuovo { position: absolute; top: 8px; left: 8px; font-size: 11px; font-weight: 700; padding: 3px 8px; border-radius: 999px; background: var(--saffron); color: var(--on-saffron); }
+.vuoto-msg { color: var(--muted); }
+footer { margin: 34px 0 40px; color: var(--muted); font-size: 14px; display: flex; gap: 14px; flex-wrap: wrap; justify-content: space-between; }
+footer a { color: var(--muted); }
+
+/* fogli: profilo e ricerca */
+.velo { position: fixed; inset: 0; z-index: 30; background: rgba(8, 10, 24, .72); display: flex; align-items: flex-end; justify-content: center; }
+.foglio { width: 100%; max-width: 640px; max-height: 92%; overflow: auto; background: var(--table); border: 1px solid var(--line); border-bottom: 0; border-radius: 22px 22px 0 0; padding: 14px 16px calc(24px + env(safe-area-inset-bottom)); }
+.f-testa { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 12px; position: sticky; top: -14px; background: var(--table); padding: 4px 0 8px; z-index: 1; }
+.f-testa h2 { font-size: 26px; }
+.cerca-campo { width: 100%; min-height: 52px; padding: 0 16px; border-radius: 14px; border: 1.5px solid var(--line); background: var(--panel); color: var(--text); font: 17px/1.2 var(--font-body); }
+.trovati { list-style: none; margin: 12px 0 0; padding: 0; display: grid; gap: 8px; }
+.trovati a { display: grid; grid-template-columns: 84px 1fr; gap: 12px; align-items: center; padding: 8px; border-radius: 14px; background: var(--panel); border: 1px solid var(--line); text-decoration: none; }
+.trovati img { width: 84px; height: 50px; border-radius: 8px; object-fit: cover; }
+.trovati b { display: block; }
+.trovati span { font-size: 13px; color: var(--muted); }
+.app-box { margin-top: 14px; padding: 14px 16px; border-radius: 16px; background: var(--panel); border: 1px solid var(--line); display: grid; gap: 8px; }
+.app-box p { margin: 0; font-size: 15px; }
+.app-box .piccolo { font-size: 13px; color: var(--muted); }
+
+@media (min-width: 760px) {
+  .slide { grid-template-columns: 1.15fr 1fr; }
+  .slide img { height: 100%; aspect-ratio: auto; min-height: 300px; }
+  .slide .tx { padding: 26px 26px; align-content: center; }
+  .slide h2 { font-size: 46px; }
+  .due { grid-template-columns: 1.35fr 1fr; align-items: start; }
+  .griglia { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+  .carta .desc { display: block; }
+  .scorri { grid-auto-columns: 210px; margin: 0; padding-left: 0; padding-right: 0; }
 }
-main { max-width: 780px; margin: 0 auto; padding: 40px 16px 48px; }
-@media (min-width: 1100px) { main { max-width: 1140px; padding: 48px 24px 56px; } } /* sul computer tre giochi per riga */
-header h1 { font: 56px/1 var(--font-display); margin: 0; text-wrap: balance; }
-header .top { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; }
-header h1 span { color: var(--saffron); }
-header p { color: var(--muted); margin: 12px 0 0; max-width: 42ch; font-size: 17px; }
-.list { list-style: none; padding: 0; margin: 30px 0 0; display: grid; gap: 18px; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); }
-.game { background: var(--panel); border: 1px solid var(--line); border-radius: 18px; overflow: hidden; display: flex; flex-direction: column; }
-.game img { display: block; width: 100%; height: auto; aspect-ratio: 5 / 3; background: #0e1228; }
-.game .body { padding: 16px; display: flex; flex-direction: column; gap: 10px; flex: 1; }
-.game h2 { font: 28px/1.1 var(--font-display); margin: 0; text-wrap: balance; }
-.game p { margin: 0; color: var(--muted); }
-.tags { display: flex; flex-wrap: wrap; gap: 6px; list-style: none; padding: 0; margin: 0; }
-.tags li { font-size: 13px; font-weight: 700; padding: 3px 10px; border-radius: 999px; background: var(--raise); border: 1px solid var(--line); }
-.play {
-  margin-top: auto; display: flex; justify-content: center; align-items: center; min-height: 48px; border-radius: 12px;
-  background: var(--saffron); color: var(--on-saffron); font-weight: 700; font-size: 16px; text-decoration: none;
+@media (min-width: 1100px) { .griglia { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+@media (min-width: 700px) and (min-height: 520px) {
+  .velo { align-items: center; padding: 24px; }
+  .foglio { border-radius: 22px; border-bottom: 1px solid var(--line); max-height: 90vh; padding-bottom: 24px; }
 }
-.play:focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
-@media (hover: hover) and (pointer: fine) { .play:hover { filter: brightness(1.1); } .game:hover { border-color: #56639f; } }
-footer { margin-top: 30px; color: var(--muted); font-size: 14px; }
-/* App: il pulsantino «Installa l'app» sotto la presentazione, e le istruzioni per iPhone e iPad */
-.app-riga { margin-top: 14px; }
-.app-riga:empty { display: none; }
-.app-btn { font: 700 14px/1 var(--font-body); color: var(--text); background: var(--raise); border: 1px solid var(--line);
-  border-radius: 999px; padding: 0 14px; min-height: 40px; cursor: pointer; white-space: nowrap; }
-.app-btn:focus-visible, .app-ok:focus-visible { outline: 3px solid var(--saffron); outline-offset: 2px; }
-.app-aiuto { margin-top: 16px; background: var(--panel); border: 1px solid var(--line); border-radius: 16px; padding: 14px 16px; max-width: 60ch; }
-.app-aiuto p { margin: 0 0 8px; color: var(--text); font-size: 16px; max-width: none; }
-.app-aiuto .nota { color: var(--muted); font-size: 14px; }
-.app-ok { font: 700 15px/1 var(--font-body); color: var(--on-saffron); background: var(--saffron); border: 0; border-radius: 10px; min-height: 40px; padding: 0 16px; cursor: pointer; }
+@media (hover: hover) and (pointer: fine) {
+  .gioca:hover, .btn:hover, .partita a:hover, .carta a:hover, .mini:hover img, .trovati a:hover { filter: brightness(1.1); }
+  .tondo:hover, .livello:hover { border-color: #56639f; color: var(--text); }
+}
+@media (max-width: 400px) { .livello .lv { display: none; } .livello { padding: 0 4px; } .logo span { font-size: 26px; } .azioni { gap: 6px; } }
+@media (prefers-reduced-motion: reduce) { .puntini i { transition: none; } .slitta { scroll-behavior: auto; } }
 </style>
 </head>
 <body>
-<main>
-  <header>
-    <div class="top"><h1>Sala <span>giochi</span></h1><span id="snd"></span></div>
-    <p>Giochi da tavolo da fare online con gli amici: crei la partita, mandi il link o il codice e si gioca.</p>
-    <div id="app" class="app-riga"></div>
-    <div id="app-aiuto" class="app-aiuto" hidden>
-      <p><b>Per avere la Sala giochi nella schermata Home:</b> in Safari apri «Condividi» (su iOS 26 dai tre puntini accanto
-        all'indirizzo) e scegli «Aggiungi alla schermata Home». Si aprirà a tutto schermo, come un'app.</p>
-      <p class="nota">Sull'iPhone l'app ha una memoria tutta sua: il profilo e le partite di Safari lì non ci sono.</p>
-      <button type="button" class="app-ok">Ho capito</button>
+<header class="barra">
+  <div class="in">
+    <a class="logo" href="./" aria-label="Tavolata, pagina iniziale">
+      <svg viewBox="0 0 64 64" aria-hidden="true"><rect x="25" y="3" width="14" height="10" rx="4" fill="#b3b5d4"/><rect x="25" y="51" width="14" height="10" rx="4" fill="#b3b5d4"/><rect x="3" y="25" width="10" height="14" rx="4" fill="#b3b5d4"/><rect x="51" y="25" width="10" height="14" rx="4" fill="#b3b5d4"/><circle cx="32" cy="32" r="17" fill="#f5aa3e"/><circle cx="32" cy="32" r="12" fill="none" stroke="#2a1903" stroke-opacity=".2" stroke-width="2"/></svg>
+      <span>Tavolata</span>
+    </a>
+    <div class="azioni">
+      <button type="button" class="tondo" id="apri-cerca" aria-label="Cerca un gioco">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg>
+      </button>
+      <span id="snd"></span>
+      <button type="button" class="livello" id="apri-profilo" aria-label="Il tuo profilo"><span class="sv"><span class="anello"><span>1</span></span></span><span class="lv">Livello 1</span></button>
     </div>
-  </header>
-  <section id="profilo" aria-label="Il tuo profilo"></section>
-  <ul class="list" id="list">
-    <li class="game"><div class="body"><h2>Gran Bazar</h2><a class="play" href="gran-bazar/">Gioca</a></div></li>
-  </ul>
-  <footer>Altri giochi in arrivo.</footer>
+  </div>
+</header>
+<main class="in">
+  <section class="vetrina" aria-label="Giochi in vetrina">
+    <div class="slitta" id="slitta"></div>
+    <div class="puntini" id="puntini"></div>
+  </section>
+  <section class="fila" id="preferiti" hidden aria-labelledby="t-preferiti"></section>
+  <div id="salva"></div>
+  <div class="due">
+    <section class="blocco" id="partite" hidden aria-labelledby="t-partite">
+      <div class="testa"><h2 id="t-partite">Le tue partite</h2><span class="tdx"><span class="conta" id="conta-partite"></span><span id="cestino"></span></span></div>
+      <ul class="partite" id="lista-partite"></ul>
+    </section>
+    <section class="blocco" id="sfide" aria-labelledby="t-sfide"></section>
+  </div>
+  <div id="file"></div>
+  <section id="tutti" aria-labelledby="t-tutti">
+    <div class="testa"><h2 id="t-tutti">Tutti i giochi</h2><span class="conta" id="conta"></span></div>
+    <div class="filtri" id="filtri" role="group" aria-label="Filtra i giochi"></div>
+    <ul class="griglia" id="griglia"></ul>
+  </section>
+  <footer><span>Giochi nostri, da fare con gli amici. Altri in arrivo.</span><a href="privacy.html">Come usiamo i tuoi dati</a></footer>
 </main>
+<div id="strato"></div>
+<div id="avviso" role="status" aria-live="polite"></div>
 <script src="lib/ambiente.js"></script>
 <script src="lib/profilo.js"></script>
 <script src="lib/conti.js"></script>
 <script src="lib/suoni.js"></script>
+<script src="lib/partite.js"></script>
 <script>
-// Per aggiungere un gioco: crea la sua cartella (con index.html e copertina.svg) e aggiungi una voce qui.
+// Per aggiungere un gioco: crea la sua cartella (con index.html e copertina.svg) e aggiungi una voce qui
+// (i più nuovi in cima); per «Le tue partite» aggiungilo anche a DEF in lib/partite.js.
+// min e max: quanti giocatori; minuti: durata; bot: si gioca anche contro il computer; telefono: anche sullo stesso telefono.
 var GIOCHI = [
-  {
-    cartella: 'gran-bazar/',
-    nome: 'Gran Bazar',
-    descrizione: 'Compra, scambia e vendi merci contro un altro mercante. Vince chi conquista due manche.',
-    etichette: ['2 giocatori', '20–30 minuti', 'Online o sullo stesso telefono'],
-    copertina: 'gran-bazar/copertina.svg'
-  },
-  {
-    cartella: 'sottozero/',
-    nome: 'Sottozero',
-    descrizione: 'Scambia le carte della tua griglia, elimina le colonne abbinate e chiudi ogni round con meno punti possibile.',
-    etichette: ['2–8 giocatori', '15–30 minuti', 'Online o sullo stesso telefono'],
-    copertina: 'sottozero/copertina.svg'
-  },
-  {
-    cartella: 'piccante/',
-    nome: 'Piccante',
-    descrizione: 'Scommetti quante prese farai: ogni presa di troppo o di meno è un peperoncino. Ogni round una missione cambia le regole.',
-    etichette: ['2–8 giocatori', '20–40 minuti', 'Online o sullo stesso telefono'],
-    copertina: 'piccante/copertina.svg'
-  },
-  {
-    cartella: 'diavolerie/',
-    nome: 'Diavolerie',
-    descrizione: 'Tira i dadi, raccogli anime e compra amici nel Quartiere; poi spegnili per evocare demoni. Vince chi ne ha 3 e 10 anime.',
-    etichette: ['2–5 giocatori', '30–45 minuti', 'Online o sullo stesso telefono', 'Anche contro il computer'],
-    copertina: 'diavolerie/copertina.svg'
-  },
-  {
-    cartella: 'sette-stelle/',
-    nome: 'Sette Stelle',
-    descrizione: 'Pesca stelle numerate e fermati in tempo: con un doppione sballi, con sette numeri diversi prendi 15 punti in più. Vince chi arriva a 200.',
-    etichette: ['2–8 giocatori', '20 minuti', 'Online o sullo stesso telefono', 'Anche contro il computer'],
-    copertina: 'sette-stelle/copertina.svg'
-  },
-  {
-    cartella: 'polvere-e-piombo/',
-    nome: 'Polvere e Piombo',
-    descrizione: 'Duelli nel vecchio West con ruoli segreti: lo Sceriffo e i Vice contro i Fuorilegge, e un Rinnegato che vuole restare l\'ultimo.',
-    etichette: ['4–7 giocatori', '30–45 minuti', 'Online o sullo stesso telefono', 'Anche contro il computer'],
-    copertina: 'polvere-e-piombo/copertina.svg'
-  },
-  {
-    cartella: 'stalla-matta/',
-    nome: 'Stalla Matta',
-    descrizione: 'Riempi la tua stalla di unicorni e rovina quella degli altri, ma attento ai Nitriti: vince chi arriva a 7.',
-    etichette: ['2–8 giocatori', '30–45 minuti', 'Online o sullo stesso telefono', 'Anche contro il computer'],
-    copertina: 'stalla-matta/copertina.svg'
-  },
-  {
-    cartella: 'valanga/',
-    nome: 'Valanga',
-    descrizione: 'Il gioco dei colori senza pietà: le carte pesca si sommano, le mani si scambiano e chi arriva a 25 carte è fuori.',
-    etichette: ['2–8 giocatori', '15–30 minuti', 'Online o sullo stesso telefono', 'Anche contro il computer'],
-    copertina: 'valanga/copertina.svg'
-  },
-  {
-    cartella: 'visioni/',
-    nome: 'Visioni',
-    descrizione: 'Il Narratore racconta una carta illustrata con una frase, gli altri danno la loro carta più somigliante: fatti trovare, ma non da tutti.',
-    etichette: ['3–6 giocatori', '30 minuti', 'Online', 'Anche contro il computer'],
-    copertina: 'visioni/copertina.svg'
-  },
-  {
-    cartella: 'cupole/',
-    nome: 'Cupole',
-    descrizione: 'Muovi e costruisci torri bianche sull\'isola: vince chi sale per primo sul terzo piano, le cupole chiudono le torri. Con i poteri degli dei.',
-    etichette: ['2 giocatori', '20 minuti', 'Online o sullo stesso telefono', 'Anche contro il computer'],
-    copertina: 'cupole/copertina.svg'
-  },
-  {
-    cartella: 'due-imperi/',
-    nome: 'Due Imperi',
-    descrizione: 'In tre ere costruisci la tua civiltà antica: risorse, scienza, eserciti e meraviglie. Vinci con la supremazia o ai punti.',
-    etichette: ['2 giocatori', '30 minuti', 'Online o sullo stesso telefono', 'Anche contro il computer'],
-    copertina: 'due-imperi/copertina.svg'
-  }
+  { cartella: 'due-imperi', nome: 'Due Imperi', min: 2, max: 2, minuti: '30', bot: true, telefono: true, nuovo: true,
+    descrizione: 'In tre ere costruisci la tua civiltà antica: risorse, scienza, eserciti e meraviglie. Vinci con la supremazia o ai punti.' },
+  { cartella: 'cupole', nome: 'Cupole', min: 2, max: 2, minuti: '20', bot: true, telefono: true, nuovo: true,
+    descrizione: 'Muovi e costruisci torri bianche sull\'isola: vince chi sale per primo sul terzo piano, le cupole chiudono le torri. Con i poteri degli dei.' },
+  { cartella: 'visioni', nome: 'Visioni', min: 3, max: 6, minuti: '30', bot: true, telefono: false, nuovo: true,
+    descrizione: 'Il Narratore racconta una carta illustrata con una frase, gli altri danno la loro carta più somigliante: fatti trovare, ma non da tutti.' },
+  { cartella: 'valanga', nome: 'Valanga', min: 2, max: 8, minuti: '15–30', bot: true, telefono: true,
+    descrizione: 'Il gioco dei colori senza pietà: le carte pesca si sommano, le mani si scambiano e chi arriva a 25 carte è fuori.' },
+  { cartella: 'stalla-matta', nome: 'Stalla Matta', min: 2, max: 8, minuti: '30–45', bot: true, telefono: true,
+    descrizione: 'Riempi la tua stalla di unicorni e rovina quella degli altri, ma attento ai Nitriti: vince chi arriva a 7.' },
+  { cartella: 'polvere-e-piombo', nome: 'Polvere e Piombo', min: 4, max: 7, minuti: '30–45', bot: true, telefono: true,
+    descrizione: 'Duelli nel vecchio West con ruoli segreti: lo Sceriffo e i Vice contro i Fuorilegge, e un Rinnegato che vuole restare l\'ultimo.' },
+  { cartella: 'sette-stelle', nome: 'Sette Stelle', min: 2, max: 8, minuti: '20', bot: true, telefono: true,
+    descrizione: 'Pesca stelle numerate e fermati in tempo: con un doppione sballi, con sette numeri diversi prendi 15 punti in più. Vince chi arriva a 200.' },
+  { cartella: 'diavolerie', nome: 'Diavolerie', min: 2, max: 5, minuti: '30–45', bot: true, telefono: true,
+    descrizione: 'Tira i dadi, raccogli anime e compra amici nel Quartiere; poi spegnili per evocare demoni. Vince chi ne ha 3 e 10 anime.' },
+  { cartella: 'piccante', nome: 'Piccante', min: 2, max: 8, minuti: '20–40', bot: false, telefono: true,
+    descrizione: 'Scommetti quante prese farai: ogni presa di troppo o di meno è un peperoncino. Ogni round una missione cambia le regole.' },
+  { cartella: 'sottozero', nome: 'Sottozero', min: 2, max: 8, minuti: '15–30', bot: false, telefono: true,
+    descrizione: 'Scambia le carte della tua griglia, elimina le colonne abbinate e chiudi ogni round con meno punti possibile.' },
+  { cartella: 'gran-bazar', nome: 'Gran Bazar', min: 2, max: 2, minuti: '20–30', bot: false, telefono: true,
+    descrizione: 'Compra, scambia e vendi merci contro un altro mercante. Vince chi conquista due manche.' }
 ];
+// le file di suggerimenti
+var FILE = [
+  { titolo: 'Testa a testa, in due', giochi: ['due-imperi', 'cupole', 'gran-bazar', 'sette-stelle', 'valanga'] },
+  { titolo: 'Per le serate in tanti', giochi: ['visioni', 'polvere-e-piombo', 'stalla-matta', 'piccante', 'sottozero', 'valanga'] },
+  { titolo: 'Partite veloci', giochi: ['sette-stelle', 'cupole', 'valanga', 'sottozero', 'gran-bazar'] },
+  { titolo: 'Sfida il computer', giochi: ['due-imperi', 'diavolerie', 'stalla-matta', 'valanga', 'polvere-e-piombo', 'sette-stelle', 'cupole', 'visioni'] }
+];
+var FILTRI = [['tutti', 'Tutti'], ['due', 'In due'], ['gruppo', 'In 3 o più'], ['bot', 'Contro il computer'], ['nuovi', 'Novità']];
 
-// Profilo del giocatore: livello, sfide di oggi e medaglie. Si ridisegna quando si torna indietro da un gioco
-// (la pagina può arrivare dalla cache del browser) o quando un'altra scheda gioca una partita.
 (function () {
-  var el = document.getElementById('profilo');
-  function aggiorna() {
+  'use strict';
+  var $ = function (id) { return document.getElementById(id); };
+  var PER = {};
+  GIOCHI.forEach(function (g) { PER[g.cartella] = g; });
+  function esc(t) { return String(t == null ? '' : t).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  function copertina(g) { return g.cartella + '/copertina.svg'; }
+  function giocatori(g) { return g.min === g.max ? g.min + ' giocatori' : g.min + '–' + g.max + ' giocatori'; }
+  function info(g, corto) { return (corto ? (g.min === g.max ? g.min : g.min + '–' + g.max) + ' · ' + g.minuti + ' min' : giocatori(g) + ' · ' + g.minuti + ' minuti') + (g.bot && !corto ? ' · anche contro il computer' : ''); }
+  function etichette(g) { return [giocatori(g), g.minuti + ' minuti', g.telefono ? 'Online o sullo stesso telefono' : 'Online'].concat(g.bot ? ['Anche contro il computer'] : []); }
+  var PLAY = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 4.5v15l13-7.5z"/></svg>';
+
+  /* ---------- vetrina: le novità, una per pagina ---------- */
+  var nuovi = GIOCHI.filter(function (g) { return g.nuovo; });
+  $('slitta').innerHTML = nuovi.map(function (g, i) {
+    return '<article class="slide" aria-roledescription="pagina" aria-label="' + (i + 1) + ' di ' + nuovi.length + ': ' + esc(g.nome) + '">' +
+      '<a href="' + g.cartella + '/" tabindex="-1" aria-hidden="true"><img src="' + copertina(g) + '" alt="" width="600" height="360"' + (i ? ' loading="lazy"' : '') + '></a>' +
+      '<div class="tx"><span class="occhiello">Novità</span><h2>' + esc(g.nome) + '</h2><p>' + esc(g.descrizione) + '</p><p class="info">' + esc(info(g)) + '</p>' +
+      '<a class="gioca" href="' + g.cartella + '/">' + PLAY + 'Gioca a ' + esc(g.nome) + '</a></div></article>';
+  }).join('');
+  $('puntini').innerHTML = nuovi.length > 1 ? nuovi.map(function (g, i) { return '<button type="button" data-i="' + i + '" aria-label="Vai a ' + esc(g.nome) + '"' + (i ? '' : ' aria-current="true"') + '><i></i></button>'; }).join('') : '';
+  var slitta = $('slitta');
+  function pagina() { return Math.round(slitta.scrollLeft / Math.max(1, slitta.clientWidth)); }
+  slitta.addEventListener('scroll', function () {
+    var p = pagina();
+    $('puntini').querySelectorAll('button').forEach(function (b, i) { b.setAttribute('aria-current', i === p ? 'true' : 'false'); });
+  }, { passive: true });
+  $('puntini').addEventListener('click', function (e) {
+    var b = e.target.closest('button');
+    if (b) slitta.scrollTo({ left: +b.getAttribute('data-i') * slitta.clientWidth, behavior: 'smooth' });
+  });
+
+  /* ---------- preferiti: la stellina su ogni gioco; i preferiti stanno in cima, sotto la vetrina ---------- */
+  var PREF = 'sala-preferiti';
+  function preferiti() {
+    var a = [];
+    try { a = JSON.parse(localStorage.getItem(PREF) || '[]'); } catch (e) { a = []; }
+    return (Array.isArray(a) ? a : []).filter(function (c) { return PER[c]; });
+  }
+  function salvaPreferiti(a) { try { localStorage.setItem(PREF, JSON.stringify(a)); } catch (e) { /* memoria piena o bloccata */ } }
+  var STELLA = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.2l2.7 5.6 6.1.8-4.5 4.2 1.1 6.1L12 17l-5.4 2.9 1.1-6.1-4.5-4.2 6.1-.8z"/></svg>';
+  function stella(g, pref) {
+    var si = pref.indexOf(g.cartella) >= 0;
+    return '<button type="button" class="stella" data-stella="' + g.cartella + '" aria-pressed="' + si + '" aria-label="' + esc(g.nome) + ' tra i preferiti">' + STELLA + '</button>';
+  }
+
+  /* ---------- file di suggerimenti ---------- */
+  function mini(g, pref) {
+    return '<div class="scheda"><a class="mini" href="' + g.cartella + '/"><img src="' + copertina(g) + '" alt="" width="600" height="360" loading="lazy"><span><b>' + esc(g.nome) + '</b>' + esc(info(g, true)) + '</span></a>' + stella(g, pref) + '</div>';
+  }
+  function disegnaFile() {
+    var pref = preferiti(), box = $('preferiti');
+    box.hidden = !pref.length;
+    box.innerHTML = pref.length ? '<div class="testa"><h2 id="t-preferiti">' + STELLA.replace('fill="none"', 'fill="currentColor"') + 'I tuoi preferiti</h2></div><div class="scorri">' +
+      pref.map(function (c) { return mini(PER[c], pref); }).join('') + '</div>' : '';
+    $('file').innerHTML = FILE.map(function (f, i) {
+      return '<section class="fila" aria-labelledby="fila-' + i + '"><div class="testa"><h2 id="fila-' + i + '">' + esc(f.titolo) + '</h2></div><div class="scorri">' +
+        f.giochi.map(function (c) { return PER[c] ? mini(PER[c], pref) : ''; }).join('') + '</div></section>';
+    }).join('');
+  }
+
+  /* ---------- tutti i giochi, con i filtri ---------- */
+  var filtro = 'tutti';
+  function passa(g, f) { return f === 'tutti' || (f === 'due' && g.min <= 2) || (f === 'gruppo' && g.max >= 3) || (f === 'bot' && g.bot) || (f === 'nuovi' && g.nuovo); }
+  function disegnaTutti() {
+    $('filtri').innerHTML = FILTRI.map(function (f) { return '<button type="button" data-f="' + f[0] + '" aria-pressed="' + (f[0] === filtro) + '">' + f[1] + '</button>'; }).join('');
+    var pref = preferiti();
+    // i preferiti prima, poi gli altri nell'ordine di sempre
+    var lista = GIOCHI.filter(function (g) { return passa(g, filtro); })
+      .sort(function (a, b) { return (pref.indexOf(a.cartella) < 0) - (pref.indexOf(b.cartella) < 0); });
+    $('conta').textContent = lista.length + (lista.length === 1 ? ' gioco' : ' giochi');
+    $('griglia').innerHTML = lista.map(function (g) {
+      return '<li class="carta"><a href="' + g.cartella + '/"><img src="' + copertina(g) + '" alt="" width="600" height="360" loading="lazy">' + (g.nuovo ? '<span class="nuovo">Nuovo</span>' : '') +
+        '<span class="ctx"><h3>' + esc(g.nome) + '</h3><span class="info">' + esc(info(g, true)) + (g.bot ? ' · col computer' : '') + '</span><span class="desc">' + esc(g.descrizione) + '</span></span></a>' + stella(g, pref) + '</li>';
+    }).join('');
+  }
+  $('filtri').addEventListener('click', function (e) { var b = e.target.closest('button'); if (b) { filtro = b.getAttribute('data-f'); disegnaTutti(); } });
+  function disegnaGiochi() { disegnaFile(); disegnaTutti(); }
+  disegnaGiochi();
+  // un tocco sulla stellina mette o toglie il gioco dai preferiti (i nuovi in fondo alla fila)
+  document.addEventListener('click', function (e) {
+    var b = e.target.closest('.stella');
+    if (!b) return;
+    e.preventDefault();
+    var c = b.getAttribute('data-stella'), pref = preferiti(), i = pref.indexOf(c);
+    if (i >= 0) pref.splice(i, 1); else pref.push(c);
+    salvaPreferiti(pref);
+    var dove = b.closest('#preferiti') ? '#preferiti' : b.closest('#griglia') ? '#griglia' : b.closest('.fila') ? '#' + (b.closest('.fila').getAttribute('aria-labelledby') || '') : '';
+    var fuoco = document.activeElement === b;
+    disegnaGiochi();
+    if (fuoco) {   // la stellina torna sotto il dito (o al gioco vicino, se la fila dei preferiti si è svuotata)
+      var dopo = (dove === '#griglia' || dove === '#preferiti' ? document.querySelector('#griglia [data-stella="' + c + '"]')
+        : document.querySelector('[aria-labelledby="' + dove.slice(1) + '"] [data-stella="' + c + '"]')) || document.querySelector('[data-stella="' + c + '"]');
+      if (dopo) dopo.focus();
+    }
+  });
+
+  /* ---------- livello, sfide e avviso per salvare i progressi ---------- */
+  function conto() { return window.Conti ? Conti.stato() : { stato: 'spento' }; }
+  // senza account i progressi stanno solo in questo browser ('fuori'); 'spento' vuol dire che gli account non vanno
+  function rischio(r) { return r.xp > 0 && conto().stato === 'fuori'; }
+  function disegnaLivello() {
     if (!window.Profilo) return;
+    var r = Profilo.riepilogo(), b = $('apri-profilo');
+    b.querySelector('.anello').style.setProperty('--p', Math.round(r.progresso * 100) + '%');
+    b.querySelector('.anello span').textContent = r.livello;
+    b.querySelector('.lv').textContent = 'Livello ' + r.livello;
+    b.setAttribute('aria-label', 'Il tuo profilo: livello ' + r.livello + ', ' + r.titolo);
+    var p = b.querySelector('.punto');
+    if (rischio(r) && !p) b.querySelector('.sv').insertAdjacentHTML('beforeend', '<span class="punto" title="Progressi non salvati"></span>');
+    if (!rischio(r) && p) p.remove();
+  }
+  function disegnaSfide() {
+    if (!window.Profilo) return;
+    var r = Profilo.riepilogo(), fatte = r.sfide.filter(function (c) { return c.presa; }).length;
+    $('sfide').innerHTML = '<div class="testa"><h2 id="t-sfide">Sfide di oggi</h2><span class="conta' + (fatte ? ' su' : '') + '">' + fatte + ' di ' + r.sfide.length + '</span></div>' +
+      '<div class="barretta" aria-hidden="true"><i style="width:' + Math.round(fatte / Math.max(1, r.sfide.length) * 100) + '%"></i></div>' +
+      '<ul class="sfide">' + r.sfide.map(function (c) {
+        return '<li class="' + (c.presa ? 'ok' : '') + '"><span class="spunta" aria-hidden="true">' + (c.presa ? '✓' : '') + '</span><span class="t">' + esc(c.testo) +
+          (c.presa ? '<span class="sr" style="position:absolute;left:-9999px"> (fatta)</span>' : '') + '</span><span class="n">' + c.fatto + '/' + c.serve + ' · <b>+' + c.xp + '</b></span></li>';
+      }).join('') + '</ul><p class="nota">' + (r.tutte ? 'Fatte tutte e tre: preso il premio di +60.' : 'Tutte e tre: +60 in più.') + (r.serie > 1 ? ' ' + r.serie + ' giorni di fila.' : '') + ' Domani ne arrivano altre.</p>';
+  }
+  var DOPO = 'sala-salva-dopo';
+  function disegnaSalva() {
+    var el = $('salva');
+    if (!window.Profilo) { el.innerHTML = ''; return; }
+    var r = Profilo.riepilogo(), dopo = 0;
+    try { dopo = +localStorage.getItem(DOPO) || 0; } catch (e) { dopo = 0; }
+    if (!rischio(r) || Date.now() < dopo) { el.innerHTML = ''; return; }
+    el.innerHTML = '<div class="salva" role="region" aria-label="Salva i progressi"><div><b>Non perdere il tuo livello ' + r.livello + '</b>' +
+      '<span>Per ora i progressi stanno solo in questo browser: se il telefono li cancella, si perdono. Con un account li ritrovi ovunque.</span></div>' +
+      '<div class="riga"><button type="button" class="btn pieno" data-a="salva">Salva i progressi</button><button type="button" class="btn vuoto" data-a="dopo">Più tardi</button></div></div>';
+  }
+  $('salva').addEventListener('click', function (e) {
+    var b = e.target.closest('[data-a]');
+    if (!b) return;
+    if (b.getAttribute('data-a') === 'dopo') { try { localStorage.setItem(DOPO, String(Date.now() + 7 * 24 * 3600 * 1000)); } catch (x) { /* ok */ } disegnaSalva(); }
+    else apri('profilo', true);
+  });
+
+  /* ---------- le tue partite ---------- */
+  var tutteLePartite = false, ultime = [];
+  function fa(ms) {
+    if (!ms) return '';
+    var m = Math.round((Date.now() - ms) / 60000);
+    if (m < 1) return 'adesso';
+    if (m < 60) return m + ' min fa';
+    var h = Math.round(m / 60);
+    if (h < 24) return h === 1 ? 'un\'ora fa' : h + ' ore fa';
+    var d = Math.round(h / 24);
+    return d === 1 ? 'ieri' : d + ' giorni fa';
+  }
+  function conChi(p) {
+    if (p.modo === 'bot') return 'contro il computer';
+    if (p.modo === 'locale') return 'sullo stesso telefono';
+    var altri = p.nomi.filter(function (x, i) { return i !== p.io; });
+    if (!altri.length) return 'partita nuova';
+    return 'con ' + (altri.length > 3 ? altri.slice(0, 2).join(', ') + ' e altri ' + (altri.length - 2) : altri.length === 1 ? altri[0] : altri.slice(0, -1).join(', ') + ' e ' + altri[altri.length - 1]);
+  }
+  var CESTINO = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12M9 7V4h6v3"/></svg>';
+  var modifica = false;   // con il cestino aperto, ogni partita ha il suo pulsante per cestinarla, e in fondo «Cestina tutte»
+  function disegnaPartite(lista) {
+    ultime = lista || ultime;
+    if (!ultime.length) modifica = false;
+    var box = $('partite'), mie = ultime.filter(function (p) { return p.tocca && !p.fine && p.modo === 'online'; }).length;
+    box.hidden = !ultime.length;
+    var conta = $('conta-partite');
+    conta.textContent = modifica ? '' : mie ? (mie === 1 ? 'tocca a te in una' : 'tocca a te in ' + mie) : '';
+    conta.className = 'conta' + (mie ? ' su' : '');
+    var fuoco = document.activeElement && document.activeElement.closest && document.activeElement.closest('#cestino');
+    $('cestino').innerHTML = modifica ? '<button type="button" class="fatto" data-c="fine">Fatto</button>'
+      : '<button type="button" class="icona" data-c="apri" aria-label="Cestina le partite">' + CESTINO + '</button>';
+    if (fuoco) $('cestino').querySelector('button').focus();
+    var mostra = modifica || tutteLePartite ? ultime : ultime.slice(0, 4);
+    $('lista-partite').innerHTML = mostra.map(function (p, i) {
+      var g = PER[p.cart] || { nome: p.cart, cartella: p.cart };
+      var st = p.fase ? p.fase + ' · ' + p.stato.charAt(0).toLowerCase() + p.stato.slice(1) : p.stato;
+      var quando = fa(p.quando);
+      var dentro = '<img src="' + copertina(g) + '" alt="" width="600" height="360">' +
+        '<span class="ptx"><b>' + esc(g.nome) + '</b><span class="chi">' + esc(conChi(p)) + '</span><span class="st">' + esc(st) + '</span></span>';
+      if (modifica) return '<li class="partita"><div class="riga">' + dentro + '<button type="button" class="via" data-via="' + i + '" aria-label="Cestina ' + esc(g.nome) + ', ' + esc(conChi(p)) + '">' + CESTINO + '</button></div></li>';
+      return '<li class="partita' + (p.tocca && !p.fine ? ' tocca' : '') + (p.fine ? ' fine' : '') + '"><a href="' + esc(p.link) + '">' + dentro +
+        '<span class="dx"><span class="cta">' + esc(p.fine ? 'Guarda' : p.cta) + '</span>' + (quando ? '<span class="ora">' + quando + '</span>' : '') + '</span></a></li>';
+    }).join('');
+    box.querySelectorAll('.altre, .tutte, .nota-via').forEach(function (x) { x.remove(); });
+    if (modifica) {
+      box.insertAdjacentHTML('beforeend', '<button type="button" class="btn tutte" data-c="tutte">' + CESTINO + (ultime.length === 1 ? 'Cestina la partita' : 'Cestina tutte (' + ultime.length + ')') + '</button>' +
+        (ultime.some(function (p) { return p.modo === 'online' && !p.fine; }) ? '<p class="nota-via">Le partite online spariscono solo da questo telefono: per gli altri continuano.</p>' : ''));
+    } else if (ultime.length > 4) box.insertAdjacentHTML('beforeend', '<button type="button" class="altre">' + (tutteLePartite ? 'Mostra meno' : 'Vedi tutte (' + ultime.length + ')') + '</button>');
+    document.title = mie ? '● Tocca a te · Tavolata' : 'Tavolata';
+  }
+  // cestinare, con «Annulla» per qualche secondo
+  var annullo = null, timer = null;
+  function avviso(testo, prima) {
+    annullo = prima;
+    clearTimeout(timer);
+    $('avviso').innerHTML = '<div class="avviso"><span>' + esc(testo) + '</span><button type="button" data-c="annulla">Annulla</button></div>';
+    timer = setTimeout(function () { $('avviso').innerHTML = ''; annullo = null; }, 7000);
+  }
+  function cestina(quali) {
+    if (!quali.length || !window.Partite) return;
+    var prima = Partite.togli(quali.map(function (p) { return { cart: p.cart, modo: p.modo, id: p.id }; }));
+    avviso(quali.length === 1 ? 'Partita cestinata' : quali.length + ' partite cestinate', prima);
+    var resto = $('lista-partite').querySelector('.via');
+    if (resto) resto.focus(); else if ($('cestino').querySelector('button')) $('cestino').querySelector('button').focus();
+  }
+  $('avviso').addEventListener('click', function (e) {
+    if (!e.target.closest('[data-c="annulla"]') || !annullo) return;
+    Partite.rimetti(annullo); annullo = null; clearTimeout(timer); $('avviso').innerHTML = '';
+  });
+  $('partite').addEventListener('click', function (e) {
+    var b = e.target.closest('button');
+    if (!b) return;
+    if (b.classList.contains('altre')) { tutteLePartite = !tutteLePartite; disegnaPartite(); return; }
+    var c = b.getAttribute('data-c');
+    if (c === 'apri' || c === 'fine') { modifica = c === 'apri'; disegnaPartite(); $('cestino').querySelector('button').focus(); return; }
+    if (c === 'tutte') { cestina(ultime.slice()); return; }
+    if (b.hasAttribute('data-via')) cestina([ultime[+b.getAttribute('data-via')]].filter(Boolean));
+  });
+  if (window.Partite) Partite.avvia('', disegnaPartite);
+
+  /* ---------- fogli: profilo e ricerca ---------- */
+  var strato = $('strato'), aperto = null, primaDi = null;
+  function testa(t) { return '<div class="f-testa"><h2 id="f-tit">' + t + '</h2><button type="button" class="tondo" data-chiudi aria-label="Chiudi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>'; }
+  function apri(quale, alConto) {
+    if (!aperto) primaDi = document.activeElement;
+    aperto = quale;
+    if (quale === 'profilo') {
+      strato.innerHTML = '<div class="velo" data-chiudi><div class="foglio" role="dialog" aria-modal="true" aria-labelledby="f-tit">' + testa('Il tuo profilo') +
+        '<div id="profilo-box"></div><div class="app-box" id="app-box" hidden></div></div></div>';
+      disegnaProfilo();
+      disegnaApp();
+      if (alConto) { var c = strato.querySelector('.pf-conto'); if (c) c.scrollIntoView({ block: 'center' }); }
+    } else {
+      strato.innerHTML = '<div class="velo" data-chiudi><div class="foglio" role="dialog" aria-modal="true" aria-labelledby="f-tit">' + testa('Cerca un gioco') +
+        '<label for="cerca" style="position:absolute;left:-9999px">Nome del gioco, o quanti siete</label><input id="cerca" class="cerca-campo" type="search" placeholder="Per esempio: Visioni, in due, carte" autocomplete="off" enterkeyhint="go">' +
+        '<ul class="trovati" id="trovati"></ul></div></div>';
+      cerca('');
+    }
+    document.body.classList.add('bloccato');
+    var f = strato.querySelector(quale === 'cerca' ? '#cerca' : '.f-testa .tondo');
+    if (f) f.focus();
+  }
+  function chiudi() {
+    if (!aperto) return;
+    aperto = null; strato.innerHTML = ''; document.body.classList.remove('bloccato');
+    if (location.hash === '#profilo') history.replaceState(null, '', location.pathname + location.search);
+    if (primaDi && primaDi.focus) primaDi.focus();
+  }
+  strato.addEventListener('click', function (e) { if (e.target.classList.contains('velo') || e.target.closest('button[data-chiudi]')) chiudi(); });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && aperto) chiudi(); });
+  $('apri-profilo').addEventListener('click', function () { apri('profilo'); });
+  $('apri-cerca').addEventListener('click', function () { apri('cerca'); });
+
+  function disegnaProfilo() {
+    var el = $('profilo-box');
+    if (!el || !window.Profilo) return;
     var vecchio = el.querySelector('.cn-email input'), scritto = vecchio ? vecchio.value : '', fuoco = vecchio && document.activeElement === vecchio;
     Profilo.disegna(el);
-    if (window.Conti) Conti.disegna(el.querySelector('.pf-conto'));   // accesso all'account (lib/conti.js)
+    if (window.Conti) Conti.disegna(el.querySelector('.pf-conto'));
     var nuovo = el.querySelector('.cn-email input');
     if (nuovo && scritto) { nuovo.value = scritto; if (fuoco) nuovo.focus(); }
   }
+
+  // ricerca: nome, descrizione, quanti giocatori, «computer», «due»...
+  function piano(t) { return String(t).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, ''); }
+  function cerca(q) {
+    var parole = piano(q).split(/\s+/).filter(Boolean);
+    var lista = GIOCHI.filter(function (g) {
+      var testo = piano([g.nome, g.descrizione].concat(etichette(g)).join(' ') + (g.min <= 2 ? ' due coppia' : '') + (g.max >= 3 ? ' gruppo tanti amici' : '') + (g.bot ? ' bot computer' : ''));
+      return parole.every(function (p) { return testo.indexOf(p) >= 0; });
+    });
+    var ul = $('trovati');
+    if (!ul) return;
+    ul.innerHTML = lista.length ? lista.map(function (g) {
+      return '<li><a href="' + g.cartella + '/"><img src="' + copertina(g) + '" alt="" width="600" height="360"><span><b>' + esc(g.nome) + '</b><span>' + esc(info(g)) + '</span></span></a></li>';
+    }).join('') : '<li class="vuoto-msg">Nessun gioco con queste parole.</li>';
+  }
+  strato.addEventListener('input', function (e) { if (e.target.id === 'cerca') cerca(e.target.value); });
+  strato.addEventListener('keydown', function (e) {
+    if (e.target.id === 'cerca' && e.key === 'Enter') { var a = strato.querySelector('.trovati a'); if (a) location.href = a.getAttribute('href'); }
+  });
+
+  /* ---------- app: «Installa l'app» nel foglio del profilo ---------- */
+  var richiesta = null;
+  var giaApp = (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) || window.navigator.standalone === true;
+  var ios = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  window.addEventListener('beforeinstallprompt', function (e) { e.preventDefault(); richiesta = e; disegnaApp(); });
+  window.addEventListener('appinstalled', function () { richiesta = null; disegnaApp(); });
+  function disegnaApp() {
+    var box = $('app-box');
+    if (!box) return;
+    if (giaApp || (!richiesta && !ios)) { box.hidden = true; return; }
+    box.hidden = false;
+    box.innerHTML = '<p><b>Tavolata come app</b>: si apre a tutto schermo dalla schermata Home.</p>' +
+      (richiesta ? '<button type="button" class="btn pieno" data-a="installa">📲 Installa l\'app</button>' :
+        '<p>In Safari apri «Condividi» (su iOS 26 dai tre puntini accanto all\'indirizzo) e scegli «Aggiungi alla schermata Home».</p>') +
+      '<p class="piccolo">Sull\'iPhone l\'app ha una memoria tutta sua: entra con l\'account anche lì per ritrovare livello e medaglie.</p>';
+  }
+  strato.addEventListener('click', function (e) {
+    if (!e.target.closest('[data-a="installa"]') || !richiesta) return;
+    var r = richiesta;
+    r.prompt();
+    if (r.userChoice) r.userChoice.then(function (s) { if (s && s.outcome === 'accepted') { richiesta = null; disegnaApp(); } });
+  });
+
+  /* ---------- tutto insieme, e quando si torna alla pagina ---------- */
+  function aggiorna() {
+    disegnaLivello(); disegnaSfide(); disegnaSalva();
+    if (aperto === 'profilo') disegnaProfilo();
+  }
   aggiorna();
   if (window.Conti) Conti.ascolta(aggiorna);
-  window.addEventListener('pageshow', function (e) { if (e.persisted) aggiorna(); });
-  window.addEventListener('storage', function (e) { if (!e.key || /sala-profilo$/.test(e.key)) aggiorna(); });
-  document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'visible') aggiorna(); });
-})();
+  if (window.Profilo && Profilo.quandoCambia) Profilo.quandoCambia(aggiorna);
+  function torna() { aggiorna(); if (window.Partite) Partite.rileggi(); }
+  window.addEventListener('pageshow', function (e) { if (e.persisted) torna(); });
+  window.addEventListener('storage', function (e) { if (e.key && /sala-preferiti$/.test(e.key)) disegnaGiochi(); else if (!e.key || /sala-profilo$/.test(e.key)) aggiorna(); else if (/-(rooms|room-|local|bot)/.test(e.key)) Partite.rileggi(); });
+  document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'visible') torna(); });
+  setInterval(function () { disegnaPartite(); }, 60000);   // «5 min fa» che invecchia
+  function daIndirizzo() { if (location.hash === '#profilo') apri('profilo'); }
+  window.addEventListener('hashchange', daIndirizzo);
+  daIndirizzo();
 
-// Musica di sottofondo della sala e pulsante audio (la scelta vale per tutti i giochi).
-if (window.Suoni) { Suoni.tema('sala'); document.getElementById('snd').innerHTML = Suoni.bottone(); }
-
-// App: «Installa l'app» compare solo dove si può installare (Chrome, Edge e simili lo dicono col loro evento)
-// e su iPhone e iPad, dove si aggiunge alla schermata Home a mano: lì il pulsante apre le istruzioni.
-(function () {
-  var box = document.getElementById('app'), aiuto = document.getElementById('app-aiuto');
-  if (!box || !aiuto) return;
-  var giaApp = (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) || window.navigator.standalone === true;
-  if (giaApp) return;
-  var ios = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
-  var richiesta = null;
-  var mostra = function () { box.innerHTML = '<button type="button" class="app-btn">📲 Installa l\'app</button>'; };
-  window.addEventListener('beforeinstallprompt', function (e) { e.preventDefault(); richiesta = e; mostra(); });
-  window.addEventListener('appinstalled', function () { richiesta = null; box.innerHTML = ''; aiuto.hidden = true; });
-  if (ios) mostra();
-  box.addEventListener('click', function (e) {
-    if (!e.target.closest('.app-btn')) return;
-    if (richiesta) {
-      var r = richiesta;
-      r.prompt();
-      if (r.userChoice) r.userChoice.then(function (scelta) { if (scelta && scelta.outcome === 'accepted') { richiesta = null; box.innerHTML = ''; } });
-    } else if (ios) aiuto.hidden = !aiuto.hidden;
-  });
-  aiuto.addEventListener('click', function (e) { if (e.target.closest('.app-ok')) aiuto.hidden = true; });
-})();
-
-(function () {
-  var list = document.getElementById('list');
-  list.textContent = '';
-  GIOCHI.forEach(function (g) {
-    var li = document.createElement('li');
-    li.className = 'game';
-    var cover = document.createElement('a');
-    cover.href = g.cartella;
-    cover.tabIndex = -1;
-    cover.setAttribute('aria-hidden', 'true');
-    var img = document.createElement('img');
-    img.src = g.copertina; img.alt = ''; img.width = 600; img.height = 360;
-    cover.appendChild(img);
-    var body = document.createElement('div');
-    body.className = 'body';
-    var h2 = document.createElement('h2');
-    h2.textContent = g.nome;
-    var p = document.createElement('p');
-    p.textContent = g.descrizione;
-    var tags = document.createElement('ul');
-    tags.className = 'tags';
-    (g.etichette || []).forEach(function (t) { var e = document.createElement('li'); e.textContent = t; tags.appendChild(e); });
-    var play = document.createElement('a');
-    play.className = 'play'; play.href = g.cartella; play.textContent = 'Gioca a ' + g.nome;
-    body.append(h2, p, tags, play);
-    li.append(cover, body);
-    list.appendChild(li);
-  });
+  // musica della sala e pulsante audio (la scelta vale per tutti i giochi)
+  if (window.Suoni) { Suoni.tema('sala'); $('snd').innerHTML = Suoni.bottone(); }
 })();
 </script>
 </body>

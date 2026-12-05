@@ -1,7 +1,7 @@
 {
-  "name": "Sala giochi",
-  "short_name": "Sala giochi",
-  "description": "Giochi da tavolo da fare con gli amici: online, contro il computer o sullo stesso telefono.",
+  "name": "Tavolata",
+  "short_name": "Tavolata",
+  "description": "Tavolata: giochi da tavolo da fare con gli amici, online, contro il computer o sullo stesso telefono.",
   "lang": "it",
   "id": "./",
   "start_url": "./",
@@ -11,8 +11,23 @@
   "background_color": "#131833",
   "theme_color": "#131833",
   "icons": [
-    { "src": "icone/app-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
-    { "src": "icone/app-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
-    { "src": "icone/app-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+    {
+      "src": "icone/app-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icone/app-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icone/app-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
   ]
 }

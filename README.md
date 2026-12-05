@@ -1,6 +1,7 @@
-# Sala giochi
+# Tavolata
 
-Giochi da tavolo da fare online con gli amici, pubblicati con GitHub Pages:
+Giochi da tavolo da fare online con gli amici, pubblicati con GitHub Pages (prima si chiamava «Sala giochi»:
+le chiavi `sala-…` nel browser hanno tenuto quel nome):
 https://ginotoretti114-ops.github.io/giochi/
 
 ## Giochi
@@ -48,7 +49,7 @@ https://ginotoretti114-ops.github.io/giochi/
 Tutte le pagine hanno musica di sottofondo ed effetti sonori, con un pulsante per scegliere tra musica ed
 effetti, solo effetti o niente (la scelta vale per tutti i giochi).
 
-Ogni giocatore ha un profilo nella pagina iniziale: le partite finite danno esperienza e fanno salire di livello
+Ogni giocatore ha un profilo (nella pagina iniziale lo apre il pulsante col livello, in alto): le partite finite danno esperienza e fanno salire di livello
 (di più se si vince, contro persone o contro il computer al livello difficile), ci sono 36 medaglie da sbloccare e
 ogni giorno tre sfide nuove, uguali per tutti. Alla fine di una partita un avviso mostra cosa si è guadagnato.
 Senza account i progressi restano nel browser (`lib/profilo.js`). Con un account (accesso con Google o con un
@@ -68,7 +69,15 @@ finestra la pagina passa da una disposizione all'altra senza ricaricare.
 
 ## Com'è fatto
 
-- `index.html`: la pagina iniziale con l'elenco dei giochi (array `GIOCHI` in fondo alla pagina).
+- `index.html`: la pagina iniziale. In alto la barra (cerca, audio, livello), poi le novità in vetrina, i preferiti
+  (stellina in alto a destra di ogni gioco, salvati in `sala-preferiti`), l'avviso per
+  salvare i progressi (se non c'è un account), «Le tue partite», le sfide di oggi, le file di suggerimenti (`FILE`) e
+  tutti i giochi con i filtri (array `GIOCHI`: cartella, nome, min e max giocatori, minuti, bot, telefono, nuovo,
+  descrizione).
+- `lib/partite.js`: «Le tue partite» della pagina iniziale. Legge le partite che ogni gioco tiene nel browser
+  (online, sullo stesso telefono, contro il computer), carica i motori che servono per sapere a chi tocca e ascolta i
+  server MQTT per aggiornarle. Col cestino si tolgono da questo browser una partita o tutte, con «Annulla» per qualche
+  secondo (come «Togli» nei giochi: per gli altri giocatori le partite online continuano). Ogni gioco ha una voce in `DEF` (test: `node lib/test/partite.test.js`).
 - `lib/`: librerie condivise tra i giochi: `mqtt.min.js` (mqtt.js 5.16.1, licenza MIT), `stanze.js`,
   che gestisce le partite online (stato condiviso, server, salvataggio nel browser), e `suoni.js`, la musica
   (generata al momento con Web Audio, nessun file audio) e gli effetti sonori.
@@ -82,7 +91,7 @@ Non c'è niente da compilare: quello che finisce sul ramo `main` va online da so
 ## Aggiungere un gioco
 
 1. Crea una cartella, per esempio `nuovo-gioco/`, con dentro `index.html` e `copertina.svg`.
-2. Aggiungi una voce all'array `GIOCHI` in `index.html`.
+2. Aggiungi una voce all'array `GIOCHI` in `index.html` (e, se serve, nelle file `FILE`) e una a `DEF` in `lib/partite.js`.
 3. Tutti i giochi stanno sullo stesso sito, quindi condividono la memoria del browser:
    - usa un prefisso tuo per `localStorage` (Gran Bazar usa `gb-…`, Sottozero `sz-…`, Piccante `pc-…`,
      Diavolerie `dv-…`, Sette Stelle `ss-…`, Polvere e Piombo `pp-…`, Stalla Matta `sm-…`, Valanga `va-…`, Visioni `vi-…`, Cupole `cu-…`, Due Imperi `di-…`; la scelta dell'audio è `sala-audio`, comune a tutti);
@@ -101,8 +110,8 @@ Non c'è niente da compilare: quello che finisce sul ramo `main` va online da so
 
 ## App
 
-La Sala giochi si installa come un'app: sul telefono va nella schermata Home e si apre a tutto schermo.
-Su Android e sui computer con Chrome o Edge la pagina iniziale mostra «Installa l'app»; su iPhone e iPad lo stesso
+Tavolata si installa come un'app: sul telefono va nella schermata Home e si apre a tutto schermo.
+Su Android e sui computer con Chrome o Edge il foglio del profilo mostra «Installa l'app»; su iPhone e iPad lo stesso
 pulsante spiega come fare da Safari («Condividi» → «Aggiungi alla schermata Home»). Sull'iPhone l'app ha una memoria
 sua, separata da quella di Safari.
 
@@ -274,7 +283,7 @@ completi: il medio guarda un turno avanti, il difficile anche tutte le risposte 
 
 Segue le regole del famoso gioco per due di civiltà antiche e meraviglie, con nomi italiani e grafica nostri (carte
 colorate con icone, senza illustrazioni). Le 73 carte (23 per l'era I, 23 per la II, 20 per la III e 7 gilde), le 12
-meraviglie e i 10 gettoni progresso stanno in `due-imperi/carte.js`; le regole in `due-imperi/motore.js`: scelta delle
+meraviglie e i 10 gettoni progresso stanno in `due-imperi/carte.js` (i disegni, tutti nostri in SVG, in `due-imperi/arte.js`: ogni carta ha una scena col colore del suo tipo, le meraviglie una scena al tramonto; test `node due-imperi/test/arte.test.js`); le regole in `due-imperi/motore.js`: scelta delle
 meraviglie (1-2-1 e poi al contrario), tre disposizioni a strati (`LAYOUT`: una carta della fila sotto copre quelle sopra
 se è spostata di mezza carta), costi con commercio (2 monete + la produzione marrone e grigia dell'avversario, 1 con le
 riserve), catene gratis, scelte di gialle e meraviglie, sconti di Muratura e Architettura, Economia; scudi e saccheggi,
