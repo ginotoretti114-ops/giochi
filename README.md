@@ -75,7 +75,8 @@ finestra la pagina passa da una disposizione all'altra senza ricaricare.
   descrizione).
 - `lib/partite.js`: «Le tue partite» della pagina iniziale. Legge le partite che ogni gioco tiene nel browser
   (online, sullo stesso telefono, contro il computer), carica i motori che servono per sapere a chi tocca e ascolta i
-  server MQTT per aggiornarle (solo lettura). Ogni gioco ha una voce in `DEF` (test: `node lib/test/partite.test.js`).
+  server MQTT per aggiornarle. Col cestino si tolgono da questo browser una partita o tutte, con «Annulla» per qualche
+  secondo (come «Togli» nei giochi: per gli altri giocatori le partite online continuano). Ogni gioco ha una voce in `DEF` (test: `node lib/test/partite.test.js`).
 - `lib/`: librerie condivise tra i giochi: `mqtt.min.js` (mqtt.js 5.16.1, licenza MIT), `stanze.js`,
   che gestisce le partite online (stato condiviso, server, salvataggio nel browser), e `suoni.js`, la musica
   (generata al momento con Web Audio, nessun file audio) e gli effetti sonori.
