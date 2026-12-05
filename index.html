@@ -549,8 +549,9 @@ var FILTRI = [['tutti', 'Tutti'], ['due', 'In due'], ['gruppo', 'In 3 o più'], 
       var r = Profilo.riepilogo(), k = Avatar.forma(r.livello), N = Avatar.FORME[k + 1];
       strato.innerHTML = '<div class="velo" data-chiudi><div class="foglio" role="dialog" aria-modal="true" aria-labelledby="f-tit">' + testa('Il tuo avatar è cresciuto!') +
         '<div class="evolve"><div class="fig">' + Avatar.svg(Avatar.mio(r), { anim: 'evolve', viso: 'ride' }) + '</div>' +
-        '<p>Al livello ' + r.livello + ' è diventato un <b>' + esc(Avatar.FORME[k].nome) + '</b>.' + (N ? ' Al livello ' + N.da + ' cambierà ancora.' : ' È la sua forma più grande.') + '</p>' +
-        (ui.nuoveAvatar.length ? '<p>E hai sbloccato: ' + esc(ui.nuoveAvatar.map(function (x) { return x.nome; }).join(', ')) + '.</p>' : '') +
+        '<p>Al livello ' + r.livello + ' è diventato ' + Avatar.FORME[k].un + ' <b>' + esc(Avatar.FORME[k].nome) + '</b>.' + (N ? ' Al livello ' + N.da + ' cambierà ancora.' : ' È la sua forma più grande.') + '</p>' +
+        (ui.nuoveAvatar.length > 6 ? '<p>E hai sbloccato ' + ui.nuoveAvatar.length + ' cose nuove: colori, cappelli, accessori, oggetti e reazioni.</p>' :
+          ui.nuoveAvatar.length ? '<p>E hai sbloccato: ' + esc(ui.nuoveAvatar.map(function (x) { return x.nome; }).join(', ')) + '.</p>' : '') +
         '<button type="button" class="btn pieno" data-c="personalizza">Personalizzalo</button></div></div></div>';
     } else {
       strato.innerHTML = '<div class="velo" data-chiudi><div class="foglio" role="dialog" aria-modal="true" aria-labelledby="f-tit">' + testa('Cerca un gioco') +
@@ -628,6 +629,16 @@ var FILTRI = [['tutti', 'Tutti'], ['due', 'In due'], ['gruppo', 'In 3 o più'], 
     r.prompt();
     if (r.userChoice) r.userChoice.then(function (s) { if (s && s.outcome === 'accepted') { richiesta = null; disegnaApp(); } });
   });
+
+  // solo sul sito di prova: ?livello=100 porta il profilo a quel livello con tutto sbloccato (per provare l'avatar)
+  (function () {
+    var n = null;
+    try { n = new URLSearchParams(location.search).get('livello'); } catch (e) { n = null; }
+    if (!n || !window.SALA || !SALA.prova || !window.Profilo || !Profilo.livelloDiProva) return;
+    if (window.Avatar && Avatar.novita().primo) Avatar.visto(); // così dopo il salto si vede l'evoluzione
+    Profilo.livelloDiProva(n);
+    history.replaceState(null, '', location.pathname + location.hash);
+  })();
 
   /* ---------- tutto insieme, e quando si torna alla pagina ---------- */
   function aggiorna() {
