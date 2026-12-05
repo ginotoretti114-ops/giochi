@@ -91,7 +91,7 @@ h2 { font: 24px/1.1 var(--font-display); margin: 0; font-weight: 400; }
 
 /* le tue partite */
 .partite { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
-.partita a { display: grid; grid-template-columns: 70px 1fr auto; align-items: center; gap: 12px; padding: 9px 10px 9px 9px; border-radius: 14px; background: var(--raise); border: 1px solid var(--line); text-decoration: none; }
+.partita a, .partita .riga { display: grid; grid-template-columns: 70px 1fr auto; align-items: center; gap: 12px; padding: 9px 10px 9px 9px; border-radius: 14px; background: var(--raise); border: 1px solid var(--line); text-decoration: none; }
 .partita img { width: 70px; height: 44px; border-radius: 8px; object-fit: cover; }
 .partita .ptx { min-width: 0; display: grid; gap: 1px; }
 .partita b { font-size: 16px; }
@@ -104,6 +104,17 @@ h2 { font: 24px/1.1 var(--font-display); margin: 0; font-weight: 400; }
 .partita.tocca .st { color: var(--saffron); }
 .partita.tocca .cta { background: var(--saffron); border-color: var(--saffron); color: var(--on-saffron); }
 .partita.fine a { opacity: .75; }
+.tdx { display: flex; align-items: center; gap: 10px; }
+.icona { width: 40px; height: 40px; flex: none; display: grid; place-items: center; border-radius: 12px; border: 1px solid var(--line); background: transparent; color: var(--muted); cursor: pointer; }
+.icona svg { width: 19px; height: 19px; }
+.fatto { min-height: 40px; padding: 0 16px; border-radius: 12px; border: 1px solid var(--saffron); background: var(--saffron); color: var(--on-saffron); font-weight: 700; font-size: 15px; cursor: pointer; }
+.via { width: 44px; height: 44px; display: grid; place-items: center; border-radius: 12px; border: 1px solid #7d5a6a; background: #352a45; color: #f0b9ad; cursor: pointer; }
+.via svg, .tutte svg { width: 20px; height: 20px; }
+.tutte { margin-top: 10px; width: 100%; gap: 8px; border-color: #7d5a6a; background: transparent; color: #f0b9ad; }
+.nota-via { margin: 8px 0 0; font-size: 13px; color: var(--muted); }
+.avviso { position: fixed; left: 50%; bottom: calc(16px + env(safe-area-inset-bottom)); transform: translateX(-50%); z-index: 40; display: flex; align-items: center; gap: 14px; width: max-content; max-width: calc(100% - 32px);
+  padding: 8px 8px 8px 16px; border-radius: 14px; background: var(--raise); border: 1px solid var(--line); box-shadow: 0 10px 28px rgba(0, 0, 0, .5); font-weight: 700; }
+.avviso button { min-height: 40px; padding: 0 14px; border-radius: 10px; border: 0; background: var(--saffron); color: var(--on-saffron); font-weight: 700; font-size: 15px; cursor: pointer; }
 .altre { margin-top: 8px; background: none; border: 0; color: var(--saffron); font-weight: 700; font-size: 14px; cursor: pointer; padding: 6px 0; }
 
 /* sfide di oggi */
@@ -207,7 +218,7 @@ footer a { color: var(--muted); }
   <div id="salva"></div>
   <div class="due">
     <section class="blocco" id="partite" hidden aria-labelledby="t-partite">
-      <div class="testa"><h2 id="t-partite">Le tue partite</h2><span class="conta" id="conta-partite"></span></div>
+      <div class="testa"><h2 id="t-partite">Le tue partite</h2><span class="tdx"><span class="conta" id="conta-partite"></span><span id="cestino"></span></span></div>
       <ul class="partite" id="lista-partite"></ul>
     </section>
     <section class="blocco" id="sfide" aria-labelledby="t-sfide"></section>
@@ -221,6 +232,7 @@ footer a { color: var(--muted); }
   <footer><span>Giochi nostri, da fare con gli amici. Altri in arrivo.</span><a href="privacy.html">Come usiamo i tuoi dati</a></footer>
 </main>
 <div id="strato"></div>
+<div id="avviso" role="status" aria-live="polite"></div>
 <script src="lib/ambiente.js"></script>
 <script src="lib/profilo.js"></script>
 <script src="lib/conti.js"></script>
@@ -381,29 +393,66 @@ var FILTRI = [['tutti', 'Tutti'], ['due', 'In due'], ['gruppo', 'In 3 o più'], 
     if (!altri.length) return 'partita nuova';
     return 'con ' + (altri.length > 3 ? altri.slice(0, 2).join(', ') + ' e altri ' + (altri.length - 2) : altri.length === 1 ? altri[0] : altri.slice(0, -1).join(', ') + ' e ' + altri[altri.length - 1]);
   }
+  var CESTINO = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12M9 7V4h6v3"/></svg>';
+  var modifica = false;   // con il cestino aperto, ogni partita ha il suo pulsante per cestinarla, e in fondo «Cestina tutte»
   function disegnaPartite(lista) {
     ultime = lista || ultime;
+    if (!ultime.length) modifica = false;
     var box = $('partite'), mie = ultime.filter(function (p) { return p.tocca && !p.fine && p.modo === 'online'; }).length;
     box.hidden = !ultime.length;
     var conta = $('conta-partite');
-    conta.textContent = mie ? (mie === 1 ? 'tocca a te in una' : 'tocca a te in ' + mie) : '';
+    conta.textContent = modifica ? '' : mie ? (mie === 1 ? 'tocca a te in una' : 'tocca a te in ' + mie) : '';
     conta.className = 'conta' + (mie ? ' su' : '');
-    var mostra = tutteLePartite ? ultime : ultime.slice(0, 4);
-    $('lista-partite').innerHTML = mostra.map(function (p) {
+    var fuoco = document.activeElement && document.activeElement.closest && document.activeElement.closest('#cestino');
+    $('cestino').innerHTML = modifica ? '<button type="button" class="fatto" data-c="fine">Fatto</button>'
+      : '<button type="button" class="icona" data-c="apri" aria-label="Cestina le partite">' + CESTINO + '</button>';
+    if (fuoco) $('cestino').querySelector('button').focus();
+    var mostra = modifica || tutteLePartite ? ultime : ultime.slice(0, 4);
+    $('lista-partite').innerHTML = mostra.map(function (p, i) {
       var g = PER[p.cart] || { nome: p.cart, cartella: p.cart };
       var st = p.fase ? p.fase + ' · ' + p.stato.charAt(0).toLowerCase() + p.stato.slice(1) : p.stato;
       var quando = fa(p.quando);
-      return '<li class="partita' + (p.tocca && !p.fine ? ' tocca' : '') + (p.fine ? ' fine' : '') + '"><a href="' + esc(p.link) + '">' +
-        '<img src="' + copertina(g) + '" alt="" width="600" height="360">' +
-        '<span class="ptx"><b>' + esc(g.nome) + '</b><span class="chi">' + esc(conChi(p)) + '</span><span class="st">' + esc(st) + '</span></span>' +
+      var dentro = '<img src="' + copertina(g) + '" alt="" width="600" height="360">' +
+        '<span class="ptx"><b>' + esc(g.nome) + '</b><span class="chi">' + esc(conChi(p)) + '</span><span class="st">' + esc(st) + '</span></span>';
+      if (modifica) return '<li class="partita"><div class="riga">' + dentro + '<button type="button" class="via" data-via="' + i + '" aria-label="Cestina ' + esc(g.nome) + ', ' + esc(conChi(p)) + '">' + CESTINO + '</button></div></li>';
+      return '<li class="partita' + (p.tocca && !p.fine ? ' tocca' : '') + (p.fine ? ' fine' : '') + '"><a href="' + esc(p.link) + '">' + dentro +
         '<span class="dx"><span class="cta">' + esc(p.fine ? 'Guarda' : p.cta) + '</span>' + (quando ? '<span class="ora">' + quando + '</span>' : '') + '</span></a></li>';
-    }).join('') + '';
-    var piu = box.querySelector('.altre');
-    if (piu) piu.remove();
-    if (ultime.length > 4) box.insertAdjacentHTML('beforeend', '<button type="button" class="altre">' + (tutteLePartite ? 'Mostra meno' : 'Vedi tutte (' + ultime.length + ')') + '</button>');
+    }).join('');
+    box.querySelectorAll('.altre, .tutte, .nota-via').forEach(function (x) { x.remove(); });
+    if (modifica) {
+      box.insertAdjacentHTML('beforeend', '<button type="button" class="btn tutte" data-c="tutte">' + CESTINO + (ultime.length === 1 ? 'Cestina la partita' : 'Cestina tutte (' + ultime.length + ')') + '</button>' +
+        (ultime.some(function (p) { return p.modo === 'online' && !p.fine; }) ? '<p class="nota-via">Le partite online spariscono solo da questo telefono: per gli altri continuano.</p>' : ''));
+    } else if (ultime.length > 4) box.insertAdjacentHTML('beforeend', '<button type="button" class="altre">' + (tutteLePartite ? 'Mostra meno' : 'Vedi tutte (' + ultime.length + ')') + '</button>');
     document.title = mie ? '● Tocca a te · Tavolata' : 'Tavolata';
   }
-  $('partite').addEventListener('click', function (e) { if (e.target.closest('.altre')) { tutteLePartite = !tutteLePartite; disegnaPartite(); } });
+  // cestinare, con «Annulla» per qualche secondo
+  var annullo = null, timer = null;
+  function avviso(testo, prima) {
+    annullo = prima;
+    clearTimeout(timer);
+    $('avviso').innerHTML = '<div class="avviso"><span>' + esc(testo) + '</span><button type="button" data-c="annulla">Annulla</button></div>';
+    timer = setTimeout(function () { $('avviso').innerHTML = ''; annullo = null; }, 7000);
+  }
+  function cestina(quali) {
+    if (!quali.length || !window.Partite) return;
+    var prima = Partite.togli(quali.map(function (p) { return { cart: p.cart, modo: p.modo, id: p.id }; }));
+    avviso(quali.length === 1 ? 'Partita cestinata' : quali.length + ' partite cestinate', prima);
+    var resto = $('lista-partite').querySelector('.via');
+    if (resto) resto.focus(); else if ($('cestino').querySelector('button')) $('cestino').querySelector('button').focus();
+  }
+  $('avviso').addEventListener('click', function (e) {
+    if (!e.target.closest('[data-c="annulla"]') || !annullo) return;
+    Partite.rimetti(annullo); annullo = null; clearTimeout(timer); $('avviso').innerHTML = '';
+  });
+  $('partite').addEventListener('click', function (e) {
+    var b = e.target.closest('button');
+    if (!b) return;
+    if (b.classList.contains('altre')) { tutteLePartite = !tutteLePartite; disegnaPartite(); return; }
+    var c = b.getAttribute('data-c');
+    if (c === 'apri' || c === 'fine') { modifica = c === 'apri'; disegnaPartite(); $('cestino').querySelector('button').focus(); return; }
+    if (c === 'tutte') { cestina(ultime.slice()); return; }
+    if (b.hasAttribute('data-via')) cestina([ultime[+b.getAttribute('data-via')]].filter(Boolean));
+  });
   if (window.Partite) Partite.avvia('', disegnaPartite);
 
   /* ---------- fogli: profilo e ricerca ---------- */
