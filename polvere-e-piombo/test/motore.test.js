@@ -48,6 +48,45 @@ test('mazzo: 80 carte, 20 per seme, 16 personaggi, ruoli giusti', () => {
   assert.ok(K.info(HEART).s === 'C' && K.info(SPADE_2).s === 'P' && K.info(SPADE_2).r === '2' && K.info(SPADE_A).r === 'A');
 });
 
+test('scelta del personaggio: 2 a testa, si sceglie tutti insieme, poi vita, carte e turno dello Sceriffo', () => {
+  var names = ['A', 'B', 'C', 'D', 'E'];
+  var s = K.startLocal(names, { scelta: true });
+  assert.strictEqual(s.phase, 'scelta');
+  assert.deepStrictEqual(K.waitingFor(s), [0, 1, 2, 3, 4]);
+  assert.strictEqual(K.nextActor(s), 0);
+  var tutti = [];
+  names.forEach(function (x, p) { assert.strictEqual(s.offerta[p].length, 2); assert.strictEqual(s.hand[p].length, 0); tutti = tutti.concat(s.offerta[p]); });
+  assert.strictEqual(new Set(tutti).size, 10, 'personaggi tutti diversi');
+  assert.ok(!K.act(s, 0, { type: 'end' }).ok, 'prima si sceglie');
+  assert.ok(!K.act(s, 0, { type: 'personaggio', c: s.offerta[1][0] }).ok, 'solo tra i tuoi due');
+  s = mv(s, 3, { type: 'personaggio', c: s.offerta[3][1] });    // si sceglie in qualsiasi ordine
+  assert.ok(!K.act(s, 3, { type: 'personaggio', c: s.offerta[3][0] }).ok, 'una volta sola');
+  assert.deepStrictEqual(K.waitingFor(s), [0, 1, 2, 4]);
+  assert.deepStrictEqual(K.legalMoves(s, 1).map(function (m) { return m.c; }), s.offerta[1]);
+  [0, 1, 2, 4].forEach(function (p) { s = mv(s, p, { type: 'personaggio', c: s.offerta[p][0] }); });
+  assert.notStrictEqual(s.phase, 'scelta');
+  assert.strictEqual(s.char[3], s.offerta[3][1]);
+  assert.strictEqual(s.turn, s.sheriff);
+  s.role.forEach(function (r, p) {
+    assert.strictEqual(s.max[p], K.CHAR[s.char[p]].hp + (r === 'S' ? 1 : 0));
+  });
+  assert.strictEqual(s.log.filter(function (e) { return e.t === 'sceglie'; }).length, 5);
+  assert.strictEqual(s.log.filter(function (e) { return e.t === 'turn'; }).length, 1);
+  // i bot scelgono subito (il più forte), resta solo il giocatore umano
+  var b = K.startBots(['Io', 'b1', 'b2', 'b3'], 'difficile', { scelta: true });
+  assert.deepStrictEqual(K.waitingFor(b), [0]);
+  [1, 2, 3].forEach(function (p) { var o = b.offerta[p]; assert.strictEqual(K.FORZA[b.char[p]], Math.max(K.FORZA[o[0]], K.FORZA[o[1]])); });
+  b = mv(b, 0, { type: 'personaggio', c: b.offerta[0][1] });
+  assert.ok(b.hand[0].length >= b.max[0], 'carte quanto la vita');
+  // senza l'opzione, niente scelta
+  assert.notStrictEqual(K.startLocal(names).phase, 'scelta');
+  // l'opzione si cambia solo prima di cominciare
+  var w = K.newGame({ names: ['A'] });
+  assert.strictEqual(w.opz.scelta, true);
+  w = K.opzioni(w, { scelta: false }).state;
+  assert.strictEqual(w.opz.scelta, false);
+});
+
 test('inizio: lo Sceriffo ha un punto vita in più, tutti pescano quanto la vita, comincia lo Sceriffo', () => {
   for (var k = 4; k <= 7; k++) {
     var s = K.startLocal(Array.from({ length: k }, function (x, i) { return 'P' + i; }));
@@ -290,7 +329,7 @@ var games = 0, moves = 0, ended = 0, teams = {}, turns = 0;
 for (var g = 0; g < 300; g++) {
   K._setRng(seeded(4000 + g));
   var np = 4 + (g % 4);
-  var s = K.startLocal(Array.from({ length: np }, function (x, i) { return 'P' + i; }));
+  var s = K.startLocal(Array.from({ length: np }, function (x, i) { return 'P' + i; }), { scelta: g % 3 === 0 });
   var rnd = seeded(91 + g), guard = 0;
   while (s.status === 'playing' && guard++ < 6000) {
     var a = K.nextActor(s);

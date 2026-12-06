@@ -7,7 +7,11 @@
    solo a chi è a portata dell'arma. «Estrai!» vuol dire scoprire la prima carta del mazzo e guardarne il seme.
 
    Le carte (80): id come sparo.7 o botte.2; ogni copia ha valore e seme (C cuori, Q quadri, F fiori, P picche).
-   Le decisioni passano da una pila di passi (stack) e da un prompt per volta: chi deve rispondere è nextActor. */
+   Le decisioni passano da una pila di passi (stack) e da un prompt per volta: chi deve rispondere è nextActor.
+
+   Opzione della partita (opz.scelta, la sceglie chi la crea): ognuno riceve 2 personaggi e ne tiene uno. Nella fase
+   «scelta» scelgono tutti insieme (waitingFor dà chi manca; i bot scelgono subito, col FORZA); quando hanno scelto
+   tutti si danno i punti vita e le carte e comincia lo Sceriffo. Senza l'opzione il personaggio arriva a caso. */
 (function (root) {
   'use strict';
 
@@ -82,6 +86,9 @@
     { id: 'grilletto', name: 'Grilletto', hp: 4, art: '🤠', text: 'Può giocare quanti Sparo! vuole nel suo turno.' }
   ];
   var CHAR = {}; CHARS.forEach(function (c) { CHAR[c.id] = c; });
+  // quanto vale un personaggio per i bot quando possono sceglierne uno tra 2 (più alto = più forte)
+  var FORZA = { grilletto: 10, lesta: 9, macigno: 8, fante: 8, veggente: 8, quadrifoglio: 7, rovescio: 7, cerotto: 7,
+    erbetta: 6, bottaio: 6, rancore: 5, vuote: 5, sfuggente: 5, falco: 5, raccatta: 4, becchino: 4 };
   var ROLES = { S: 'Sceriffo', V: 'Vice', F: 'Fuorilegge', R: 'Rinnegato' };
   var ROLES_BY_N = { 4: ['S', 'R', 'F', 'F'], 5: ['S', 'R', 'F', 'F', 'V'], 6: ['S', 'R', 'F', 'F', 'F', 'V'], 7: ['S', 'R', 'F', 'F', 'F', 'V', 'V'] };
 
@@ -362,6 +369,7 @@
     s.stack.pop(); // passo sconosciuto
   }
   function emptyHands(s) {
+    if (s.phase === 'scelta') return;
     aliveList(s).forEach(function (p) {
       if (charOf(s, p) === 'vuote' && !s.hand[p].length && drawN(s, p, 1)) pushLog(s, { t: 'vuote', s: p });
     });
@@ -380,27 +388,55 @@
       app: 'polvere', schema: 1, v: 1, nonce: '', createdAt: now, updatedAt: now,
       mode: opts.local ? 'local' : 'online', status: 'waiting',
       seats: names.map(function (nm, i) { return { keys: (i === 0 && opts.key) ? [opts.key] : [], name: String(nm || '').slice(0, 20) }; }),
-      host: 0, bots: {}, role: [], char: [], hp: [], max: [], alive: [], hand: {}, table: {}, rep: [],
+      host: 0, bots: {}, opz: { scelta: opts.scelta !== false }, offerta: null,
+      role: [], char: [], hp: [], max: [], alive: [], hand: {}, table: {}, rep: [],
       deck: [], discard: [], store: [], peek: [], sheriff: 0, turn: 0, turnNo: 0, phase: 'wait', bangs: 0,
       stack: [], prompt: null, log: [], logN: 0, result: null
     };
   }
   function setup(s) {
     var k = n(s), p;
-    var roles = shuffle(ROLES_BY_N[k].slice()), chars = shuffle(CHARS.map(function (c) { return c.id; })).slice(0, k);
-    s.role = roles; s.char = chars; s.sheriff = roles.indexOf('S');
+    var roles = shuffle(ROLES_BY_N[k].slice()), ids = shuffle(CHARS.map(function (c) { return c.id; }));
+    s.role = roles; s.sheriff = roles.indexOf('S');
     s.hp = []; s.max = []; s.alive = []; s.hand = {}; s.table = {}; s.rep = [];
     s.deck = shuffle(ALL.slice()); s.discard = []; s.store = []; s.peek = [];
-    for (p = 0; p < k; p++) {
-      var hp = CHAR[chars[p]].hp + (roles[p] === 'S' ? 1 : 0);
-      s.hp.push(hp); s.max.push(hp); s.alive.push(true); s.rep.push(roles[p] === 'S' ? 10 : 0);
-      s.hand[p] = []; s.table[p] = [];
+    for (p = 0; p < k; p++) { s.alive.push(true); s.rep.push(roles[p] === 'S' ? 10 : 0); s.hand[p] = []; s.table[p] = []; }
+    s.status = 'playing'; s.result = null; s.log = []; s.turnNo = 0; s.prompt = null; s.stack = []; s.turn = s.sheriff; s.bangs = 0;
+    if (s.opz && s.opz.scelta) {
+      // 2 personaggi a testa (16 bastano per 8 giocatori); i bot scelgono subito
+      s.offerta = {}; s.char = [];
+      for (p = 0; p < k; p++) { s.offerta[p] = ids.slice(2 * p, 2 * p + 2); s.char.push(null); }
+      Object.keys(s.bots || {}).forEach(function (b) { b = +b; if (b < k) s.char[b] = sceltaBot(s, b); });
+      s.phase = 'scelta';
+      if (s.char.every(Boolean)) inizia(s);
+    } else {
+      s.offerta = null; s.char = ids.slice(0, k);
+      inizia(s);
     }
+    return s;
+  }
+  // quando ognuno ha il suo personaggio: punti vita, carte in mano e primo turno dello Sceriffo
+  function inizia(s) {
+    var k = n(s), p;
+    for (p = 0; p < k; p++) { var hp = CHAR[s.char[p]].hp + (s.role[p] === 'S' ? 1 : 0); s.hp[p] = hp; s.max[p] = hp; }
     for (p = 0; p < k; p++) drawN(s, p, s.hp[p]);
-    s.status = 'playing'; s.result = null; s.log = []; s.turnNo = 0; s.prompt = null;
     beginTurn(s, s.sheriff);
     run(s);
-    return s;
+  }
+  function sceltaBot(s, p) {
+    var o = s.offerta[p], lv = s.bots && s.bots[p];
+    if (lv === 'facile') return o[randInt(o.length)];
+    return (FORZA[o[1]] || 0) > (FORZA[o[0]] || 0) ? o[1] : o[0];
+  }
+  function inScelta(s, p) { return !!s && s.status === 'playing' && s.phase === 'scelta' && !!s.offerta && !!s.offerta[p] && !s.char[p]; }
+  // le opzioni della partita, prima di cominciare (le decide chi crea la partita)
+  function opzioni(state, opz) {
+    if (!state || state.status !== 'waiting') return { ok: false, error: 'La partita è già cominciata.' };
+    var s = clone(state);
+    s.opz = s.opz || {};
+    if (opz && 'scelta' in opz) s.opz.scelta = !!opz.scelta;
+    touch(s, state.v);
+    return { ok: true, state: s };
   }
   function startGame(state) {
     if (!state || state.status !== 'waiting') return { ok: false, error: 'La partita è già cominciata.' };
@@ -410,9 +446,9 @@
     touch(s, state.v);
     return { ok: true, state: s };
   }
-  function startLocal(names) { return setup(newGame({ local: true, names: names })); }
-  function startBots(names, level) {
-    var s = newGame({ local: true, names: names });
+  function startLocal(names, opz) { return setup(newGame({ local: true, names: names, scelta: !!(opz && opz.scelta) })); }
+  function startBots(names, level, opz) {
+    var s = newGame({ local: true, names: names, scelta: !!(opz && opz.scelta) });
     s.mode = 'bot';
     for (var i = 1; i < names.length; i++) s.bots[i] = level;
     return setup(s);
@@ -543,6 +579,11 @@
     if (!m || typeof m !== 'object') return 'Mossa non valida.';
     if (typeof seat !== 'number' || seat < 0 || seat >= n(s)) return 'Non sei seduto al tavolo.';
     if (!s.alive[seat]) return 'Sei fuori dalla partita.';
+    if (s.phase === 'scelta' || m.type === 'personaggio') {
+      if (m.type !== 'personaggio' || s.phase !== 'scelta') return 'Prima si scelgono i personaggi.';
+      if (!inScelta(s, seat)) return 'Hai già scelto il personaggio.';
+      return s.offerta[seat].indexOf(m.c) >= 0 ? null : 'Scegli uno dei tuoi due personaggi.';
+    }
     if (m.type === 'answer') {
       if (!s.prompt) return 'Non c\'è niente da decidere.';
       if (s.prompt.s !== seat) return 'Deve decidere un altro giocatore.';
@@ -694,6 +735,11 @@
     if (err) return { ok: false, error: err };
     var s = clone(state);
     switch (m.type) {
+      case 'personaggio':
+        s.char[seat] = m.c;
+        pushLog(s, { t: 'sceglie', s: seat, c: m.c });
+        if (s.char.every(Boolean)) inizia(s);
+        break;
       case 'answer': answer(s, seat, m); break;
       case 'play': playCard(s, seat, m); break;
       case 'heal':
@@ -711,10 +757,14 @@
   }
   function nextActor(s) {
     if (!s || s.status !== 'playing') return -1;
+    if (s.phase === 'scelta') { for (var i = 0; i < n(s); i++) if (inScelta(s, i)) return i; return -1; }
     if (s.prompt) return s.prompt.s;
     return s.phase === 'play' && !s.stack.length ? s.turn : -1;
   }
-  function waitingFor(s) { var a = nextActor(s); return a >= 0 ? [a] : []; }
+  function waitingFor(s) {
+    if (s && s.status === 'playing' && s.phase === 'scelta') { var o = []; for (var i = 0; i < n(s); i++) if (inScelta(s, i)) o.push(i); return o; }
+    var a = nextActor(s); return a >= 0 ? [a] : [];
+  }
 
   // Le mosse possibili per un giocatore (per i test e per i bot): per le carte, tutti i bersagli validi.
   function playOptions(s, p, c) {
@@ -732,6 +782,7 @@
   function legalMoves(s, p) {
     var out = [];
     if (!s || s.status !== 'playing' || !s.alive[p]) return out;
+    if (s.phase === 'scelta') return inScelta(s, p) ? s.offerta[p].map(function (c) { return { type: 'personaggio', c: c }; }) : out;
     var P = s.prompt;
     if (P) {
       if (P.s !== p) return out;
@@ -765,7 +816,8 @@
   }
 
   var api = {
-    TYPES: TYPES, META: META, ALL: ALL, CHARS: CHARS, CHAR: CHAR, ROLES: ROLES, ROLES_BY_N: ROLES_BY_N,
+    TYPES: TYPES, META: META, ALL: ALL, CHARS: CHARS, CHAR: CHAR, ROLES: ROLES, ROLES_BY_N: ROLES_BY_N, FORZA: FORZA,
+    opzioni: opzioni, inScelta: inScelta,
     info: info, kindOf: kindOf, typeOf: typeOf, rankNum: rankNum, isRed: isRed,
     charOf: charOf, tableCard: tableCard, weaponOf: weaponOf, reach: reach, unlimited: unlimited, dist: dist, seatDist: seatDist,
     aliveList: aliveList, aliveCount: aliveCount, nextAlive: nextAlive, asBang: asBang, asDodge: asDodge,

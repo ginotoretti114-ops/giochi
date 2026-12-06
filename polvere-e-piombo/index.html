@@ -222,6 +222,17 @@ button.pc[aria-pressed="true"] { transform: translateY(-8px); box-shadow: 0 0 0 
 @keyframes miccia { 50% { box-shadow: 0 0 6px 2px rgba(255, 170, 60, .75); } }
 .posto.colpito .disco { animation: colpito .45s ease; }
 @keyframes colpito { 20% { transform: translateX(-5px); } 40% { transform: translateX(5px); } 60% { transform: translateX(-3px); } 80% { transform: translateX(2px); } }
+.pgs { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.pg { display: grid; justify-items: center; align-content: start; gap: 4px; padding: 12px 8px 10px; border-radius: 14px; text-align: center; color: var(--text);
+  background: radial-gradient(circle at 50% 0%, var(--raise), var(--panel) 80%); border: 2px solid var(--line); }
+button.pg { cursor: pointer; touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+button.pg:focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
+.pg .art { font: 40px/1.1 var(--emoji); }
+.pg b { font: 17px/1.15 var(--font-display); }
+.pg .txt { font-size: 13px; line-height: 1.35; color: var(--muted); }
+.pg.preso { border-color: var(--saffron); box-shadow: 0 0 0 1px var(--saffron); }
+.pg.scartato { opacity: .45; }
+html[data-tema] .pg .art { filter: var(--t-emo); }
 .cronaca { margin-top: 4px; padding: 8px 10px; border-radius: 14px; background: var(--panel); border: 1px solid var(--line); }
 /* effetti: spari, colpi, carte che volano e il gettone del turno (stanno sopra la pagina, fuori dal tavolo che si ridisegna) */
 .fx { position: fixed; z-index: 40; left: 0; top: 0; pointer-events: none; transform: translate(-50%, -50%); font: 26px/1 var(--emoji); }
@@ -451,6 +462,7 @@ html[data-mondo="gangster"] .tavolo .legno { stroke: #b8922a; stroke-width: .7; 
     name: LS.get('pp-name') || '',
     localNames: (function () { var a = loadJSON('pp-lnames', null); return Array.isArray(a) && a.length >= 4 ? a.slice(0, K.MAX_PLAYERS) : ['', '', '', '']; })(),
     botN: Math.max(3, Math.min(6, +LS.get('pp-botn') || 4)),
+    scelta: LS.get('pp-scelta') !== '0',
     botLv: (function () { var v = LS.get('pp-botlv'); return LEVEL_OK[v] ? v : 'medio'; })(),
     botFast: LS.get('pp-botfast') === '1',
     botTimer: null, botKey: null, handOpen: -1, sel: [], mode: null, selKey: null,
@@ -522,7 +534,8 @@ html[data-mondo="gangster"] .tavolo .legno { stroke: #b8922a; stroke-width: .7; 
   function who(s, P, p) { return isMe(P, p) ? 'tu' : hn(s, p); }
   function whom(s, P, p) { return isMe(P, p) ? 'te' : hn(s, p); }
   function v(P, p, tu, lui) { return isMe(P, p) ? tu : lui; }
-  function isMine(s, P) { return P.seated && s.status === 'playing' && P.me >= 0 && K.nextActor(s) === P.me; }
+  function isMine(s, P) { return P.seated && s.status === 'playing' && P.me >= 0 && (s.phase === 'scelta' ? K.inScelta(s, P.me) : K.nextActor(s) === P.me); }
+  function inScelta(s) { return s.status === 'playing' && s.phase === 'scelta'; }
   function canAct(s, P) { return isMine(s, P) && P.open && (P.local || P.bot || ui.online === 'up'); }
   function isBot(s, p) { return !!(s.bots && s.bots[p]); }
   function botTag(s, p) { return isBot(s, p) ? ' <span class="botb" title="Computer, livello ' + esc(s.bots[p]) + '">🤖</span>' : ''; }
@@ -541,6 +554,7 @@ html[data-mondo="gangster"] .tavolo .legno { stroke: #b8922a; stroke-width: .7; 
     var p = e.s;
     switch (e.t) {
       case 'turn': return { e: '🔔', t: isMe(P, p) ? 'Tocca a te' : 'Turno di ' + hn(s, p), sep: true };
+      case 'sceglie': return { e: K.CHAR[e.c].art, t: Who(s, P, p) + ' ' + v(P, p, 'scegli', 'sceglie') + ' ' + esc(K.CHAR[e.c].name) };
       case 'draw': return e.n ? { e: '🂠', t: Who(s, P, p) + ' ' + v(P, p, 'peschi', 'pesca') + ' ' + e.n + ' ' + plural(e.n, 'carta', 'carte') + (e.peek ? ' (dopo averne guardate 3)' : '') } : null;
       case 'show': return { e: '🃏', t: Who(s, P, p) + ' ' + v(P, p, 'mostri', 'mostra') + ' ' + esc(cfull(e.c)) + (e.extra ? ': è rossa, un\'altra carta' : '') };
       case 'lesta': return { e: '🖐️', t: Who(s, P, p) + ' ' + v(P, p, 'prendi', 'prende') + ' una carta dalla mano di ' + whom(s, P, e.from) };
@@ -590,7 +604,7 @@ html[data-mondo="gangster"] .tavolo .legno { stroke: #b8922a; stroke-width: .7; 
   function topbarHTML(s, P) {
     var off = P.local || P.bot;
     return '<header class="topbar"><button class="linkbtn" data-act="lobby" aria-label="' + (off ? 'Esci' : 'Torna alle partite') + '">‹<span class="bk"> ' + (off ? 'Esci' : 'Partite') + '</span></button>' +
-      '<span class="round">Turno ' + s.turnNo + (off ? '' : netDot()) + '</span>' +
+      '<span class="round">' + (inScelta(s) ? 'Si comincia' : 'Turno ' + s.turnNo) + (off ? '' : netDot()) + '</span>' +
       '<span class="right">' + TM.bottone() + S.bottone() + '<button class="linkbtn" data-act="log">Storico</button><button class="linkbtn" data-act="rules">Regole</button></span></header>';
   }
   function bannersHTML(s, P) {
@@ -614,6 +628,10 @@ html[data-mondo="gangster"] .tavolo .legno { stroke: #b8922a; stroke-width: .7; 
   function statusHTML(s, P) {
     var t, cls = '';
     if (s.status === 'gameOver') t = { S: 'Vincono lo Sceriffo e i Vice!', F: 'Vincono i Fuorilegge!', R: 'Vince il Rinnegato!' }[s.result.team];
+    else if (inScelta(s)) {
+      if (isMine(s, P) && P.open) { t = 'Scegli il tuo personaggio'; cls = 'is-turn'; }
+      else t = 'Si scelgono i personaggi';
+    }
     else if (s.prompt) {
       var q = s.prompt.s;
       if (P.local) { t = hn(s, q) + ': ' + askText(s, P, s.prompt, true); cls = 'is-ask'; }
@@ -645,9 +663,9 @@ html[data-mondo="gangster"] .tavolo .legno { stroke: #b8922a; stroke-width: .7; 
   }
   var MIRA = '<svg viewBox="0 0 12 12" aria-hidden="true"><circle cx="6" cy="6" r="4" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M6 0v3.4M6 8.6V12M0 6h3.4M8.6 6H12" stroke="currentColor" stroke-width="1.6"/></svg>';
   var ORARIO = '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M12.6 9.6A5 5 0 1 1 11.2 4.2" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/><path d="M8.7 2.6l3.4 1.2-1.3 3.3" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
-  function dopoDi(s) { return s.status === 'playing' && K.aliveCount(s) > 1 ? K.nextAlive(s, s.turn) : -1; }
+  function dopoDi(s) { return s.status === 'playing' && s.phase !== 'scelta' && K.aliveCount(s) > 1 ? K.nextAlive(s, s.turn) : -1; }
   function tavoloHTML(s, P) {
-    var n = s.seats.length, base = baseTavolo(s, P), dopo = dopoDi(s), gioca = s.status === 'playing';
+    var n = s.seats.length, base = baseTavolo(s, P), dopo = dopoDi(s), gioca = s.status === 'playing' && s.phase !== 'scelta';
     var gT = gioca ? gradi(n, base, s.turn) : 0, gD = dopo >= 0 ? gradi(n, base, dopo) : 0;
     if (dopo >= 0 && gD <= gT) gD += 360;
     var svg = '<svg class="anello" viewBox="0 0 100 ' + TV.h + '" aria-hidden="true"><defs>' +
@@ -671,29 +689,31 @@ html[data-mondo="gangster"] .tavolo .legno { stroke: #b8922a; stroke-width: .7; 
     return '<section class="tavolo" data-n="' + n + '" data-base="' + base + '" aria-label="Il tavolo, in senso orario">' + svg + centro + posti + '</section>';
   }
   function postoHTML(s, P, p, base, dopo) {
-    var n = s.seats.length, pt = punto(gradi(n, base, p)), me = P.me, vivo = s.alive[p], ch = K.CHAR[s.char[p]], gioca = s.status === 'playing';
-    var turno = gioca && s.turn === p, chiede = gioca && !!s.prompt && s.prompt.s === p && p !== s.turn, io = isMe(P, p);
-    var d = vivo && me >= 0 && s.alive[me] && me !== p ? K.dist(s, me, p) : null, ok = d != null && d <= K.reach(s, me);
+    var sc = inScelta(s), n = s.seats.length, pt = punto(gradi(n, base, p)), me = P.me, vivo = s.alive[p], gioca = s.status === 'playing' && !sc;
+    var ch = K.CHAR[s.char[p]] || { name: 'sta scegliendo il personaggio', art: '❔' };
+    var turno = gioca && s.turn === p, chiede = gioca && !!s.prompt && s.prompt.s === p && p !== s.turn, io = isMe(P, p), attesa = sc && K.inScelta(s, p);
+    var d = !sc && vivo && me >= 0 && s.alive[me] && me !== p ? K.dist(s, me, p) : null, ok = d != null && d <= K.reach(s, me);
     var galera = s.table[p].some(function (c) { return K.kindOf(c) === 'galera'; });
     var tag = turno ? '<span class="tag">' + (io ? 'tocca a te' : 'di turno') + '</span>' :
       chiede ? '<span class="tag chiede">' + (s.prompt.kind === 'store' ? 'sceglie' : 'risponde') + '</span>' :
-      p === dopo ? '<span class="tag dopo">' + (io ? 'poi tu' : 'dopo') + '</span>' : '';
+      p === dopo ? '<span class="tag dopo">' + (io ? 'poi tu' : 'dopo') + '</span>' :
+      attesa ? '<span class="tag dopo">sceglie</span>' : '';
     var eq = s.table[p].map(function (c) {
       var k = K.kindOf(c), T = K.typeOf(c);
       return '<i class="' + k + '">' + icona(k) + (T.weapon ? '<b>' + T.weapon + '</b>' : '') + '</i>';
     }).join('');
     var nc = s.hand[p].length;
     var label = (io ? 'Tu' : hn(s, p)) + ', ' + esc(ch.name) + (p === s.sheriff ? ', Sceriffo' : '') + ', ' +
-      (vivo ? Math.max(0, s.hp[p]) + ' punti vita su ' + s.max[p] + ', ' + nc + ' ' + plural(nc, 'carta', 'carte') + ' in mano' +
+      (sc ? (attesa ? 'sta ancora scegliendo' : 'ha scelto') : vivo ? Math.max(0, s.hp[p]) + ' punti vita su ' + s.max[p] + ', ' + nc + ' ' + plural(nc, 'carta', 'carte') + ' in mano' +
         (d != null ? ', a distanza ' + d + (ok ? ', a portata' : '') : '') + (galera ? ', in Galera' : '') : 'eliminato') +
       (turno ? ', di turno' : chiede ? ', deve rispondere' : p === dopo ? ', gioca dopo' : '');
     var cls = 'posto' + (turno ? ' turno' : '') + (chiede ? ' chiede' : '') + (p === dopo ? ' dopo' : '') + (vivo ? '' : ' morto') + (io ? ' io' : '') + (galera ? ' galera' : '');
-    var sotto = vivo ? hpHTML(s, p) + (s.status === 'gameOver' ? roleHTML(s, P, p) : '') : roleHTML(s, P, p);
+    var sotto = sc ? '' : vivo ? hpHTML(s, p) + (s.status === 'gameOver' ? roleHTML(s, P, p) : '') : roleHTML(s, P, p);
     return '<button type="button" class="' + cls + '" data-act="who" data-seat="' + p + '" style="left:' + n2(pt.x) + '%;top:' + n2(pt.y / TV.h * 100) + '%" aria-label="' + label + '">' +
       '<span class="disco"><span class="fac" aria-hidden="true">' + (vivo ? ch.art : '🪦') + '</span>' + tag +
       (p === s.sheriff ? '<span class="stella" aria-hidden="true">★</span>' : '') +
       (d != null ? '<span class="mira' + (ok ? ' ok' : '') + '" aria-hidden="true">' + (ok ? MIRA : '') + d + '</span>' : '') +
-      (vivo ? '<span class="mano" aria-hidden="true">' + nc + '</span>' : '') + '</span>' +
+      (vivo && !sc ? '<span class="mano" aria-hidden="true">' + nc + '</span>' : '') + '</span>' +
       '<span class="nome" aria-hidden="true">' + (isBot(s, p) ? '<i>🤖</i>' : '') + (io ? 'Tu' : hn(s, p)) + '</span>' +
       '<span class="sotto" aria-hidden="true">' + sotto + '</span>' +
       (eq ? '<span class="eq" aria-hidden="true">' + eq + '</span>' : '') + '</button>';
@@ -718,6 +738,7 @@ html[data-mondo="gangster"] .tavolo .legno { stroke: #b8922a; stroke-width: .7; 
       return '<section class="mine"><div class="pass"><span class="muted">Le carte e il ruolo sono segreti.</span><b>Passa il telefono a ' + hn(s, me) + '</b>' +
         '<button type="button" class="btn primary wide" data-act="hand-open">Sono ' + hn(s, me) + ': mostra</button></div></section>';
     }
+    if (inScelta(s)) return sceltaHTML(s, P);
     var ch = K.CHAR[s.char[me]], alive = s.alive[me];
     var sel = canAct(s, P) && (ui.mode === 'heal' || ui.mode === 'sid' || (s.prompt && s.prompt.kind === 'discard'));
     var hand = s.hand[me].map(function (c) {
@@ -729,10 +750,28 @@ html[data-mondo="gangster"] .tavolo .legno { stroke: #b8922a; stroke-width: .7; 
       (s.table[me].length ? '<div class="zone"><h3>In gioco</h3><div class="chips">' + s.table[me].map(chipHTML).join('') + '</div></div>' : '') +
       (alive ? '<div class="zone"><h3>In mano (' + s.hand[me].length + ')</h3><div class="hand">' + (hand || '<span class="muted small">Nessuna carta.</span>') + '</div></div>' : '') + '</section>';
   }
+  function sceltaHTML(s, P) {
+    var me = P.me, mio = s.char[me], sh = me === s.sheriff, puo = canAct(s, P);
+    var carta = function (id) {
+      var c = K.CHAR[id], vita = c.hp + (sh ? 1 : 0), pal = '';
+      for (var i = 0; i < vita; i++) pal += '<i></i>';
+      var att = puo ? ' type="button" data-act="scegli-pg" data-c="' + id + '" aria-label="Scegli ' + esc(c.name) + ', ' + vita + ' punti vita"' : (mio === id ? ' aria-current="true"' : '');
+      return '<' + (puo ? 'button' : 'div') + ' class="pg' + (mio === id ? ' preso' : mio ? ' scartato' : '') + '"' + att + '><span class="art" aria-hidden="true">' + c.art + '</span>' +
+        '<b>' + esc(c.name) + '</b><span class="hp" aria-hidden="true">' + pal + '</span><span class="txt">' + esc(c.text) + '</span></' + (puo ? 'button' : 'div') + '>';
+    };
+    return '<section class="mine' + (puo ? ' turn' : '') + '" aria-label="La tua zona"><div class="hd"><span class="who"><b>' + (P.local ? hn(s, me) : 'Tu') + '</b>' + roleHTML(s, P, me) + '</span></div>' +
+      '<p class="ab">' + (mio ? 'Hai scelto ' + esc(K.CHAR[mio].name) + '.' : 'Ti sono toccati due personaggi: tienine uno.') + (sh ? ' Da Sceriffo hai un punto vita in più.' : '') + '</p>' +
+      '<div class="pgs">' + s.offerta[me].map(carta).join('') + '</div></section>';
+  }
   function errHTML() { return ui.error ? '<p class="err small" role="alert">' + esc(ui.error) + '</p>' : ''; }
   function selKey(s) { return gameKey(s) + ':' + s.createdAt + ':' + s.v + ':' + (s.prompt ? s.prompt.kind + s.prompt.s : '') + ':' + (ui.mode || ''); }
   function actionsHTML(s, P) {
     if (s.status === 'gameOver') return '<button type="button" class="btn primary wide" data-act="show-result">Com\'è finita</button>';
+    if (inScelta(s) && !(P.local && !P.open) && (!isMine(s, P) || canAct(s, P))) {
+      if (isMine(s, P)) return '<p class="hint">Tocca il personaggio che vuoi tenere: l\'altro torna nella scatola.</p>' + errHTML();
+      var chi = K.waitingFor(s).map(function (q) { return '<b>' + hn(s, q) + '</b>'; });
+      return '<p class="hint">Aspettiamo che scelga' + (chi.length > 1 ? 'no' : '') + ' il personaggio: ' + chi.join(', ') + '.</p>' + errHTML();
+    }
     if (!isMine(s, P)) {
       var w = K.nextActor(s);
       if (w < 0) return '<p class="hint">…</p>';
@@ -825,9 +864,9 @@ html[data-mondo="gangster"] .tavolo .legno { stroke: #b8922a; stroke-width: .7; 
       st = g.seats.length + ' ' + plural(g.seats.length, 'giocatore', 'giocatori') + ' al tavolo';
       if (seat < 0) { cta = 'Siediti'; hot = true; } else if (seat === g.host) cta = 'Inizia';
     } else if (g.status === 'playing') {
-      var a = K.nextActor(g);
-      if (seat >= 0 && a === seat) { st = 'Turno ' + g.turnNo + ' · tocca a te'; cta = 'Gioca'; hot = true; }
-      else st = 'Turno ' + g.turnNo + (a >= 0 ? ' · tocca a ' + hn(g, a) : '');
+      var a = K.nextActor(g), fase = g.phase === 'scelta' ? 'Si scelgono i personaggi' : 'Turno ' + g.turnNo;
+      if (seat >= 0 && K.waitingFor(g).indexOf(seat) >= 0) { st = fase + ' · tocca a te'; cta = 'Gioca'; hot = true; }
+      else st = fase + (a >= 0 && g.phase !== 'scelta' ? ' · tocca a ' + hn(g, a) : '');
     } else st = { S: 'Hanno vinto Sceriffo e Vice', F: 'Hanno vinto i Fuorilegge', R: 'Ha vinto il Rinnegato' }[g.result && g.result.team] || 'Partita finita';
     var names = g.seats.map(function (x, i) { return hn(g, i); }).join(', ');
     return '<li class="gitem' + (hot ? ' hot' : '') + '"><button type="button" class="gopen" data-act="open" data-id="' + esc(g.id) + '">' +
@@ -847,12 +886,14 @@ html[data-mondo="gangster"] .tavolo .legno { stroke: #b8922a; stroke-width: .7; 
     }).join('') + '</div>';
   }
   var LEVELS = [['facile', 'Facile'], ['medio', 'Medio'], ['difficile', 'Difficile']];
+  var PG_SCELTA = [[0, 'A caso'], [1, 'Scegli tra 2']];
   function botPanelHTML() {
     var saved = ui.bot && ui.bot.status === 'playing';
     return '<section class="panel"><h2 class="h2">Contro il computer</h2>' +
       '<div class="row-between"><span class="lab">Avversari</span>' + segHTML('bot-n', ui.botN, [[3, '3'], [4, '4'], [5, '5'], [6, '6']], 'Numero di avversari') + '</div>' +
       '<div class="row-between"><span class="lab">Livello</span>' + segHTML('bot-lv', ui.botLv, LEVELS, 'Livello') + '</div>' +
       '<div class="row-between"><span class="lab">Velocità dei bot</span>' + segHTML('bot-fast', ui.botFast ? 1 : 0, [[0, 'Normale'], [1, 'Veloce']], 'Velocità') + '</div>' +
+      '<div class="row-between"><span class="lab">Personaggi</span>' + segHTML('pg-scelta', ui.scelta ? 1 : 0, PG_SCELTA, 'Come arrivano i personaggi') + '</div>' +
       '<button type="button" class="btn primary wide" data-act="bot-start">Gioca contro ' + ui.botN + ' bot</button>' +
       (saved ? '<button type="button" class="btn wide" data-act="bot-resume">Riprendi la partita (turno ' + ui.bot.turnNo + ')</button>' : '') + '</section>';
   }
@@ -904,8 +945,10 @@ html[data-mondo="gangster"] .tavolo .legno { stroke: #b8922a; stroke-width: .7; 
     return '<header class="topbar"><button class="linkbtn" data-act="lobby">‹ Indietro</button><span class="round">Sullo stesso telefono</span><span class="right">' + TM.bottone() + S.bottone() + '</span></header>' +
       '<section class="panel"><h2 class="h2">Chi gioca?</h2><p class="muted small" style="margin:0">Da 4 a 7 giocatori, nell\'ordine in cui siete seduti.</p><div class="names">' + rows + '</div>' +
       (ui.localNames.length < K.MAX_PLAYERS ? '<button type="button" class="btn sm" data-act="ln-add">+ Aggiungi un giocatore</button>' : '') +
+      '<div class="row-between"><span class="lab">Personaggi</span>' + segHTML('pg-scelta', ui.scelta ? 1 : 0, PG_SCELTA, 'Come arrivano i personaggi') + '</div>' +
       '<button type="button" class="btn primary wide" data-act="local-start">Distribuisci ruoli e carte</button>' +
-      '<p class="muted small" style="margin:0">Ruoli e personaggi li decide il caso. Lo Sceriffo si scopre subito e comincia lui.</p></section>';
+      '<p class="muted small" style="margin:0">' + (ui.scelta ? 'I ruoli li decide il caso; ognuno sceglie il suo personaggio tra due, in segreto.' : 'Ruoli e personaggi li decide il caso.') +
+      ' Lo Sceriffo si scopre subito e comincia lui.</p></section>';
   }
   function shellHTML(msg, back) {
     return '<header class="topbar"><button class="linkbtn" data-act="lobby">‹ Partite</button><span></span><span></span></header>' +
@@ -930,12 +973,14 @@ html[data-mondo="gangster"] .tavolo .legno { stroke: #b8922a; stroke-width: .7; 
         '<button type="button" class="btn primary wide" data-act="join"' + (ui.online === 'up' ? '' : ' disabled') + '>' + (ui.online === 'up' ? 'Siediti al tavolo' : 'Mi collego…') + '</button>';
     } else if (host) {
       body = '<p style="margin:0">Manda il link o il codice agli amici. Servono almeno 4 giocatori: se siete meno, aggiungi dei bot.</p>' + share +
+        '<div class="row-between"><span class="lab">Personaggi</span>' + segHTML('pg-scelta', s.opz && s.opz.scelta ? 1 : 0, PG_SCELTA, 'Come arrivano i personaggi') + '</div>' +
         (full ? '' : '<div class="row-between"><span class="lab">Bot</span>' + segHTML('bot-lv', ui.botLv, LEVELS, 'Livello del bot') + '</div>' +
           '<button type="button" class="btn wide" data-act="bot-add"' + (ui.online === 'up' ? '' : ' disabled') + '>+ Aggiungi un bot</button>') +
         '<button type="button" class="btn primary wide" data-act="start"' + (enough && ui.online === 'up' ? '' : ' disabled') + '>' +
         (enough ? 'Inizia con ' + s.seats.length + ' giocatori' : 'Servono almeno ' + K.MIN_PLAYERS + ' giocatori') + '</button>';
     } else {
-      body = '<p style="margin:0">Sei seduto. Aspetta che ' + hn(s, s.host) + ' inizi la partita; intanto puoi invitare altri amici.</p>' + share;
+      body = '<p style="margin:0">Sei seduto. Aspetta che ' + hn(s, s.host) + ' inizi la partita; intanto puoi invitare altri amici.</p>' +
+        '<p class="muted small" style="margin:0">Personaggi: ' + (s.opz && s.opz.scelta ? 'ognuno ne riceve 2 e ne sceglie uno.' : 'a caso.') + '</p>' + share;
     }
     return top + '<section class="panel">' + fanHTML() + '<h2 class="h2">' + s.seats.length + ' di ' + K.MAX_PLAYERS + ' al tavolo</h2>' + list + body + errHTML() + '</section>';
   }
@@ -993,6 +1038,7 @@ html[data-mondo="gangster"] .tavolo .legno { stroke: #b8922a; stroke-width: .7; 
   function whoSheetHTML(s) {
     var P = persp(s), p = ui.who;
     if (p < 0 || p >= s.seats.length) return '';
+    if (!s.char[p]) return sheetWrap(hn(s, p) + botTag(s, p), '<p>' + roleHTML(s, P, p) + ' Sta scegliendo il personaggio.</p>');
     var ch = K.CHAR[s.char[p]], me = P.me;
     var body = '<p>' + roleHTML(s, P, p) + ' ' + (s.alive[p] ? hpHTML(s, p, true) : '<b>eliminato</b>') + '</p>' +
       '<p><b>' + ch.art + ' ' + esc(ch.name) + '</b> · ' + esc(ch.text) + '</p>' +
@@ -1042,7 +1088,8 @@ html[data-mondo="gangster"] .tavolo .legno { stroke: #b8922a; stroke-width: .7; 
       '<li><b>Fuorilegge</b>: eliminano lo Sceriffo. Chi elimina un Fuorilegge pesca 3 carte.</li><li><b>Rinnegato</b>: vince solo se resta l\'ultimo in vita: deve eliminare tutti, lo Sceriffo per ultimo.</li>' +
       '<li>In 4: Sceriffo, Rinnegato, 2 Fuorilegge. In 5 anche un Vice; in 6 un terzo Fuorilegge; in 7 un secondo Vice. Se lo Sceriffo elimina un Vice, scarta tutte le sue carte.</li></ul>' +
       '<h3>Il turno</h3><ul><li><b>Pesca</b> 2 carte. <b>Gioca</b> le carte che vuoi: un solo Sparo! per turno, una sola arma, mai due carte blu uguali davanti. <b>Scarta</b> fino ad avere tante carte quanti punti vita.</li>' +
-      '<li>Si comincia dallo Sceriffo e si va in senso orario.</li></ul>' +
+      '<li>Si comincia dallo Sceriffo e si va in senso orario.</li>' +
+      '<li>I personaggi arrivano a caso oppure, se chi crea la partita lo sceglie, ognuno ne riceve 2 e ne tiene uno.</li></ul>' +
       '<h3>Distanze</h3><ul><li>La distanza è il numero di posti fino all\'altro giocatore, dal lato più corto, contando solo i vivi. Il Cavallo ti allontana di 1, il Cannocchiale ti avvicina gli altri di 1.</li>' +
       '<li>Senza armi spari a distanza 1; ogni arma dice fin dove arriva.</li></ul>' +
       '<h3>Estrai!</h3><p>Si scopre la prima carta del mazzo e conta il seme: cuori per Botte e Galera, dal 2 al 9 di picche per far esplodere il Candelotto.</p>' +
@@ -1080,7 +1127,7 @@ html[data-mondo="gangster"] .tavolo .legno { stroke: #b8922a; stroke-width: .7; 
         if ((e.i || 0) <= ui.seenI) return;
         var fx = null;
         if (e.t === 'play') fx = e.as === 'sparo' || K.kindOf(e.c) === 'raffica' ? 'fuoco' : K.kindOf(e.c) === 'mercato' ? 'mescola' : 'carta';
-        else fx = { equip: 'compra', miss: 'scarta', hurt: 'errore', heal: 'anima', saved: 'anima', dead: 'evoca', boom: 'fuoco', steal: 'ruba', lazo: 'ruba', rancore: 'ruba', lesta: 'ruba',
+        else fx = { sceglie: 'carta', equip: 'compra', miss: 'scarta', hurt: 'errore', heal: 'anima', saved: 'anima', dead: 'evoca', boom: 'fuoco', steal: 'ruba', lazo: 'ruba', rancore: 'ruba', lesta: 'ruba',
           pick: 'carta', reward: 'moneta', reshuffle: 'mescola', end: 'vittoria', estrai: 'carta', duelShot: 'fuoco', bisok: 'scarta' }[e.t] || null;
         if (fx) names.push(fx);
       });
@@ -1178,6 +1225,7 @@ html[data-mondo="gangster"] .tavolo .legno { stroke: #b8922a; stroke-width: .7; 
         if (da >= 0 && da !== p) fxPasso(650, function () { fxGiro(da, p); });
         return;
       }
+      case 'sceglie': fxPasso(260, function () { fxBotto(p, K.CHAR[e.c].art, 'piccolo'); }); return;
       case 'draw': case 'reward': case 'cerotto': if (e.n) fxPasso(300, function () { fxCarte('mazzo', p, e.n, dorso); }); return;
       case 'vuote': fxPasso(300, function () { fxCarte('mazzo', p, 1, dorso); }); return;
       case 'play':
@@ -1260,7 +1308,7 @@ html[data-mondo="gangster"] .tavolo .legno { stroke: #b8922a; stroke-width: .7; 
       var s = net.carica(id);
       if (!s || s.status !== 'playing') return false;
       var seat = K.seatOf(s, ui.myKey);
-      return seat >= 0 && K.nextActor(s) === seat;
+      return seat >= 0 && K.waitingFor(s).indexOf(seat) >= 0;
     });
     document.title = mine ? '● Tocca a te · Polvere e Piombo' : 'Polvere e Piombo';
   }
@@ -1317,8 +1365,8 @@ html[data-mondo="gangster"] .tavolo .legno { stroke: #b8922a; stroke-width: .7; 
   }
   function onRoom(id, prev, data) {
     var seat = K.seatOf(data, ui.myKey);
-    var mineNow = seat >= 0 && data.status === 'playing' && K.nextActor(data) === seat;
-    var minePrev = !!prev && seat >= 0 && prev.status === 'playing' && K.nextActor(prev) === seat;
+    var mineNow = seat >= 0 && data.status === 'playing' && K.waitingFor(data).indexOf(seat) >= 0;
+    var minePrev = !!prev && seat >= 0 && prev.status === 'playing' && K.waitingFor(prev).indexOf(seat) >= 0;
     if (mineNow && !minePrev && prev) { try { if (navigator.vibrate) navigator.vibrate(60); } catch (e) { /* ok */ } }
     if (ui.route === 'game' && ui.gameId === id) {
       var old = ui.game;
@@ -1368,7 +1416,7 @@ html[data-mondo="gangster"] .tavolo .legno { stroke: #b8922a; stroke-width: .7; 
     var name = (ui.name || '').trim() || 'Giocatore 1';
     LS.set('pp-name', name);
     var id = Stanze.codice();
-    var s = K.newGame({ key: ui.myKey, name: name });
+    var s = K.newGame({ key: ui.myKey, name: name, scelta: ui.scelta });
     s.nonce = net.nonce();
     net.aggiungi(id); net.salva(id, s); net.guarda(id); net.pubblica(id, s);
     go('#partita-' + id);
@@ -1549,9 +1597,16 @@ html[data-mondo="gangster"] .tavolo .legno { stroke: #b8922a; stroke-width: .7; 
     'bot-n': function (el) { ui.botN = +el.dataset.v; LS.set('pp-botn', String(ui.botN)); render(); },
     'bot-lv': function (el) { ui.botLv = el.dataset.v; LS.set('pp-botlv', ui.botLv); render(); },
     'bot-fast': function (el) { ui.botFast = el.dataset.v === '1'; LS.set('pp-botfast', ui.botFast ? '1' : '0'); render(); },
+    'pg-scelta': function (el) {
+      var v = el.dataset.v === '1', g = ui.route === 'game' ? ui.game : null;
+      ui.scelta = v; LS.set('pp-scelta', v ? '1' : '0');
+      if (g && g.status === 'waiting' && K.seatOf(g, ui.myKey) === g.host) writeGame(function (c) { return K.opzioni(c, { scelta: v }); }, { expectV: g.v });
+      else render();
+    },
+    'scegli-pg': function (el) { play({ type: 'personaggio', c: el.dataset.c }); },
     'bot-start': function () {
       var me = (ui.name || '').trim() || 'Tu';
-      ui.bot = K.startBots([me].concat(BOT_NAMES.slice(0, ui.botN)), ui.botLv);
+      ui.bot = K.startBots([me].concat(BOT_NAMES.slice(0, ui.botN)), ui.botLv, { scelta: ui.scelta });
       ui.hideResultKey = null; saveBot(); S.effetto('mescola');
       go('#computer');
     },
@@ -1559,7 +1614,7 @@ html[data-mondo="gangster"] .tavolo .legno { stroke: #b8922a; stroke-width: .7; 
     'local-start': function () {
       readNames();
       var names = ui.localNames.map(function (nm, i) { return (nm || '').trim() || 'Giocatore ' + (i + 1); });
-      ui.local = K.startLocal(names); ui.hideResultKey = null; ui.handOpen = -1; saveLocal(); S.effetto('mescola'); render();
+      ui.local = K.startLocal(names, { scelta: ui.scelta }); ui.hideResultKey = null; ui.handOpen = -1; saveLocal(); S.effetto('mescola'); render();
     },
     'local-reset': function () { ui.local = null; ui.handOpen = -1; saveLocal(); ui.hideResultKey = null; if (ui.route === 'local') render(); else go('#locale'); }
   };

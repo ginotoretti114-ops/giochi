@@ -183,7 +183,13 @@
   function mossa(s, me, level, rnd) {
     rnd = rnd || Math.random;
     if (LEVELS.indexOf(level) < 0) level = 'medio';
-    if (!s || s.status !== 'playing' || K.nextActor(s) !== me) return null;
+    if (!s || s.status !== 'playing') return null;
+    if (s.phase === 'scelta') {   // di solito i bot scelgono già al via; qui per sicurezza
+      if (!K.inScelta(s, me)) return null;
+      var o = s.offerta[me];
+      return { type: 'personaggio', c: (K.FORZA[o[1]] || 0) > (K.FORZA[o[0]] || 0) ? o[1] : o[0] };
+    }
+    if (K.nextActor(s) !== me) return null;
     CUR = level;
     var m = s.prompt ? answer(s, me, level, rnd) : turnMove(s, me, level, rnd);
     if (!m || K.validate(s, me, m)) {
