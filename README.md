@@ -49,11 +49,6 @@ https://ginotoretti114-ops.github.io/giochi/
 Tutte le pagine hanno musica di sottofondo ed effetti sonori, con un pulsante per scegliere tra musica ed
 effetti, solo effetti o niente (la scelta vale per tutti i giochi).
 
-Ogni giocatore ha un avatar (`lib/avatar.js`): una creaturina che cresce con il livello, con cinque forme (Seme,
-Germoglio, Cucciolo, Campione, Leggenda, una ogni 10 livelli), e che si veste con colori, cappelli, accessori e oggetti
-sbloccati con livelli, medaglie e giorni di sfide. Al tavolo il pulsantino col suo viso, accanto all'audio, fa le
-reazioni (Ciao, Ahah, Grr...): le vedono anche gli altri giocatori, e contro il computer a volte il bot risponde.
-
 Ogni giocatore ha un profilo (nella pagina iniziale lo apre il pulsante col livello, in alto): le partite finite danno esperienza e fanno salire di livello
 (di più se si vince, contro persone o contro il computer al livello difficile), ci sono 36 medaglie da sbloccare e
 ogni giorno tre sfide nuove, uguali per tutti. Alla fine di una partita un avviso mostra cosa si è guadagnato.
