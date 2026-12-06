@@ -40,7 +40,7 @@
     'sette-stelle': { mem: 'ss-', topic: 'settestelle/v1', js: ['motore.js'], K: 'SetteStelle',
       chi: function (K, g) { return [K.nextActor(g)]; }, fase: function (g) { return 'Round ' + g.round; } },
     'polvere-e-piombo': { mem: 'pp-', topic: 'polvereepiombo/v1', js: ['motore.js'], K: 'Polvere',
-      chi: function (K, g) { return [K.nextActor(g)]; }, fase: function (g) { return 'Turno ' + g.turnNo; },
+      chi: function (K, g) { return K.waitingFor(g); }, fase: function (g) { return g.phase === 'scelta' ? 'Si scelgono i personaggi' : 'Turno ' + g.turnNo; },
       fine: function (g) { return { S: 'Hanno vinto Sceriffo e Vice', F: 'Hanno vinto i Fuorilegge', R: 'Ha vinto il Rinnegato' }[g.result && g.result.team] || ''; } },
     'stalla-matta': { mem: 'sm-', topic: 'stallamatta/v1', js: ['motore.js'], K: 'StallaMatta',
       chi: function (K, g) { return K.waitingFor(g); }, fase: function (g) { return 'Turno ' + g.turnNo; } },
