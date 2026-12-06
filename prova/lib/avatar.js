@@ -282,26 +282,26 @@
 
   /* ---------- stile (una volta sola) ---------- */
   var CSS =
-    '.av{display:block;width:100%;height:100%;overflow:visible}' +
-    '.av .av-tutto{transform-box:view-box;transform-origin:60px 130px;animation:av-respira 2.8s ease-in-out infinite}' +
-    '.av .av-occhi{transform-box:fill-box;transform-origin:center;animation:av-ammicca 5s infinite}' +
-    '.av .av-braccio{transform-box:view-box}' +
-    '.av .av-luccica{transform-box:fill-box;transform-origin:center;animation:av-luccica 2.4s ease-in-out infinite}' +
+    'svg.av{display:block;width:100%;height:100%;overflow:visible}' +
+    'svg.av .av-tutto{transform-box:view-box;transform-origin:60px 130px;animation:av-respira 2.8s ease-in-out infinite}' +
+    'svg.av .av-occhi{transform-box:fill-box;transform-origin:center;animation:av-ammicca 5s infinite}' +
+    'svg.av .av-braccio{transform-box:view-box}' +
+    'svg.av .av-luccica{transform-box:fill-box;transform-origin:center;animation:av-luccica 2.4s ease-in-out infinite}' +
     '@keyframes av-respira{50%{transform:translateY(-1.6px) scale(1.012,.99)}}' +
     '@keyframes av-ammicca{0%,93%,100%{transform:none}96%{transform:scaleY(.1)}}' +
     '@keyframes av-luccica{0%,100%{transform:scale(.4);opacity:.3}50%{transform:scale(1);opacity:1}}' +
-    '.av.r-saluta .av-braccio{animation:av-saluta .45s ease-in-out 6 alternate}' +
-    '.av.r-saluta.senza-braccia .av-tutto{animation:av-dondola .35s ease-in-out 6 alternate}' +
-    '.av.r-salta .av-tutto{animation:av-salta .55s ease-out 3}' +
-    '.av.r-ride .av-tutto{animation:av-ride .16s ease-in-out 14 alternate}' +
-    '.av.r-scuoti .av-tutto{animation:av-scuoti .1s linear 12 alternate}' +
-    '.av.r-trema .av-tutto{animation:av-trema .07s linear 24 alternate}' +
-    '.av.r-giu .av-tutto{animation:av-giu 1.8s ease-in-out forwards}' +
-    '.av.r-pensa .av-tutto{animation:av-pensa 1.1s ease-in-out 2 alternate}' +
-    '.av.r-giro .av-tutto{animation:av-giro .9s ease-in-out 2}' +
-    '.av.r-dorme .av-tutto{animation:av-respira 3.6s ease-in-out infinite}' +
-    '.av.r-balla .av-tutto{animation:av-balla .38s ease-in-out 8 alternate}' +
-    '.av.r-evolve .av-tutto{animation:av-evolve 1.4s ease-out}' +
+    'svg.av.r-saluta .av-braccio{animation:av-saluta .45s ease-in-out 6 alternate}' +
+    'svg.av.r-saluta.senza-braccia .av-tutto{animation:av-dondola .35s ease-in-out 6 alternate}' +
+    'svg.av.r-salta .av-tutto{animation:av-salta .55s ease-out 3}' +
+    'svg.av.r-ride .av-tutto{animation:av-ride .16s ease-in-out 14 alternate}' +
+    'svg.av.r-scuoti .av-tutto{animation:av-scuoti .1s linear 12 alternate}' +
+    'svg.av.r-trema .av-tutto{animation:av-trema .07s linear 24 alternate}' +
+    'svg.av.r-giu .av-tutto{animation:av-giu 1.8s ease-in-out forwards}' +
+    'svg.av.r-pensa .av-tutto{animation:av-pensa 1.1s ease-in-out 2 alternate}' +
+    'svg.av.r-giro .av-tutto{animation:av-giro .9s ease-in-out 2}' +
+    'svg.av.r-dorme .av-tutto{animation:av-respira 3.6s ease-in-out infinite}' +
+    'svg.av.r-balla .av-tutto{animation:av-balla .38s ease-in-out 8 alternate}' +
+    'svg.av.r-evolve .av-tutto{animation:av-evolve 1.4s ease-out}' +
     '@keyframes av-saluta{from{transform:rotate(0)}to{transform:rotate(-40deg)}}' +
     '@keyframes av-dondola{from{transform:rotate(-7deg)}to{transform:rotate(7deg)}}' +
     '@keyframes av-salta{0%,100%{transform:none}40%{transform:translateY(-16px) scale(.96,1.04)}75%{transform:scale(1.07,.93)}}' +
@@ -315,7 +315,7 @@
     '@keyframes av-evolve{0%{transform:scale(.2);filter:brightness(3)}60%{transform:scale(1.15);filter:brightness(1.6)}100%{transform:none;filter:none}}' +
     // al tavolo: pulsantino nella barra in alto (accanto all'audio), tavolozza delle reazioni, palco dove compaiono
     '#av-btn{flex:none;width:38px;height:38px;margin:0 6px 0 2px;border-radius:50%;padding:0;border:2px solid #f5aa3e;background:#283161;cursor:pointer;display:inline-grid;place-items:center;overflow:hidden;vertical-align:middle}' +
-    '#av-btn .av{width:34px;height:34px;margin-top:4px}#av-btn.fluttua{position:fixed;left:max(12px,env(safe-area-inset-left));top:calc(env(safe-area-inset-top) + 70px);z-index:14;width:46px;height:46px;box-shadow:0 6px 18px rgba(0,0,0,.45)}' +
+    '#av-btn svg.av{width:34px;height:34px;margin-top:4px}#av-btn.fluttua{position:fixed;left:max(12px,env(safe-area-inset-left));top:calc(env(safe-area-inset-top) + 70px);z-index:14;width:46px;height:46px;box-shadow:0 6px 18px rgba(0,0,0,.45)}' +
     '#av-btn[hidden],#av-tav[hidden]{display:none}' +
     '#av-tav{position:fixed;top:64px;right:12px;z-index:16;width:min(330px,calc(100vw - 24px));' +
     'background:#1b2246;border:1px solid #3b4784;border-radius:18px;padding:10px;box-shadow:0 12px 32px rgba(0,0,0,.55);color:#f6eedd;font:14px/1.3 "Atkinson Hyperlegible",system-ui,sans-serif}' +
@@ -323,7 +323,7 @@
     '#av-tav .avt-t button{min-height:36px;border:0;background:none;color:#b3b5d4;font:inherit;cursor:pointer}' +
     '#av-tav .avt-g{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}' +
     '#av-tav .avt-g button{display:grid;justify-items:center;gap:2px;padding:6px 2px 7px;border-radius:12px;border:1px solid #3b4784;background:#283161;color:#f6eedd;font:700 11.5px/1.15 "Atkinson Hyperlegible",system-ui,sans-serif;cursor:pointer}' +
-    '#av-tav .avt-g button:disabled{opacity:.45;cursor:default}#av-tav .avt-g .av{width:42px;height:42px}#av-tav .avt-n{font-size:12px;color:#b3b5d4;margin:8px 2px 0}' +
+    '#av-tav .avt-g button:disabled{opacity:.45;cursor:default}#av-tav .avt-g svg.av{width:42px;height:42px}#av-tav .avt-n{font-size:12px;color:#b3b5d4;margin:8px 2px 0}' +
     '#av-palco{position:fixed;left:0;right:0;top:calc(env(safe-area-inset-top) + 66px);z-index:2147483640;display:flex;justify-content:center;gap:14px;pointer-events:none}' +
     '.av-scena{display:grid;justify-items:center;gap:2px;animation:av-entra .3s ease-out both}.av-scena.via{animation:av-esce .35s ease-in forwards}' +
     '.av-scena .av-fig{width:84px;height:98px}.av-scena .av-bolla{max-width:180px;padding:7px 12px;border-radius:14px;background:#f6eedd;color:#1b2246;font:700 15px/1.2 "Atkinson Hyperlegible",system-ui,sans-serif;text-align:center;box-shadow:0 6px 16px rgba(0,0,0,.4)}' +
@@ -339,10 +339,10 @@
     '.avx-g{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}' +
     '.avx-g button{position:relative;display:grid;justify-items:center;gap:3px;padding:8px 4px 9px;border-radius:14px;border:1.5px solid #3b4784;background:#283161;color:#f6eedd;font:700 12.5px/1.2 "Atkinson Hyperlegible",system-ui,sans-serif;text-align:center;cursor:pointer}' +
     '.avx-g button[aria-pressed="true"]{border-color:#f5aa3e;box-shadow:0 0 0 2px rgba(245,170,62,.35)}' +
-    '.avx-g button.chiuso{opacity:.55}.avx-g .av{width:66px;height:66px}.avx-g small{display:block;font-weight:400;font-size:11.5px;color:#b3b5d4}' +
+    '.avx-g button.chiuso{opacity:.55}.avx-g svg.av{width:66px;height:66px}.avx-g small{display:block;font-weight:400;font-size:11.5px;color:#b3b5d4}' +
     '.avx-g .lucchetto{position:absolute;top:6px;right:7px;font-size:13px}' +
     '@media (min-width:600px){.avx-g{grid-template-columns:repeat(4,minmax(0,1fr))}}' +
-    '@media (prefers-reduced-motion:reduce){.av *,.av-scena{animation:none!important}}';
+    '@media (prefers-reduced-motion:reduce){svg.av *,.av-scena{animation:none!important}}';
   function stile() {
     if (!doc || doc.getElementById('av-stile')) return;
     var st = doc.createElement('style'); st.id = 'av-stile'; st.textContent = CSS; doc.head.appendChild(st);
