@@ -318,6 +318,176 @@ test('fine turno: si scarta fino ad avere tante carte quanti punti vita', () => 
   assert.strictEqual(s.turn, 1);
 });
 
+
+// ---------- Città di frontiera ----------
+// come mk, con l'espansione accesa (le carte verdi messe in `tables` si possono usare subito)
+function mkf(o) {
+  var s = mk(o);
+  s.opz = { scelta: false, exp: { frontiera: true } };
+  s.verdi = {}; s.copia = {}; s.usi = { doc: 0, baule: 0 };
+  return s;
+}
+test('Città di frontiera: 40 carte (14 verdi), 15 personaggi, in 8 con due Rinnegati', () => {
+  assert.strictEqual(K.FR.length, 40);
+  assert.strictEqual(K.FR.filter(function (c) { return K.typeOf(c).green; }).length, 14);
+  assert.strictEqual(K.FR.filter(function (c) { return K.kindOf(c) === 'sparo'; }).length, 4);
+  assert.strictEqual(new Set(K.ALL.concat(K.FR)).size, 120);
+  assert.strictEqual(K.CHARS_FR.length, 15);
+  assert.deepStrictEqual(K.ROLES_BY_N[8].slice().sort(), ['F', 'F', 'F', 'R', 'R', 'S', 'V', 'V']);
+  var names = ['A', 'B', 'C', 'D', 'E', 'F', 'G', 'H'];
+  var s = K.startLocal(names, { exp: { frontiera: true } });
+  assert.strictEqual(K.maxGiocatori(s), 8);
+  var tot = s.deck.length + s.discard.length + s.peek.length;
+  Object.keys(s.hand).forEach(function (p) { tot += s.hand[p].length + s.table[p].length; });
+  assert.strictEqual(tot, 120);
+  assert.strictEqual(K.maxGiocatori(K.startLocal(names.slice(0, 4))), 7);
+  // online: in 8 solo con l'espansione
+  var w = K.newGame({ names: ['A'] });
+  for (var i = 0; i < 6; i++) w = K.addBot(w, 'medio', 'b' + i).state;
+  assert.ok(!K.addBot(w, 'medio', 'b7').ok, 'senza espansione il tavolo è pieno a 7');
+  w = K.opzioni(w, { exp: { frontiera: true } }).state;
+  w = K.addBot(w, 'medio', 'b7').state;
+  assert.strictEqual(w.seats.length, 8);
+  assert.ok(!K.opzioni(w, { exp: { frontiera: false } }).ok, 'in 8 non si spegne');
+});
+test('carte verdi: in gioco e poi si usano dal turno dopo; Piastra e Breviario schivano anche fuori turno', () => {
+  var s = mkf({ hands: { 0: ['coltello.1'], 1: [] }, tables: { 1: ['piastra.1'] } });
+  s = mv(s, 0, { type: 'play', c: 'coltello.1' });
+  assert.deepStrictEqual(s.table[0], ['coltello.1']);
+  assert.ok(!K.act(s, 0, { type: 'usa', c: 'coltello.1', target: 1 }).ok, 'non nello stesso turno');
+  s.turnNo += 4;                              // qualche turno dopo
+  assert.ok(!K.act(s, 0, { type: 'usa', c: 'coltello.1', target: 2 }).ok, 'il Coltello arriva solo a 1');
+  s = mv(s, 0, { type: 'usa', c: 'coltello.1', target: 1 });
+  assert.strictEqual(s.prompt.kind, 'dodge', 'la Piastra in gioco permette di schivare');
+  assert.deepStrictEqual(K.dodgeCards(s, 1), ['piastra.1']);
+  s = mv(s, 1, { type: 'answer', cards: ['piastra.1'] });
+  assert.strictEqual(s.hp[1], 4);
+  assert.deepStrictEqual(s.table[1], []);
+  assert.ok(s.discard.indexOf('coltello.1') >= 0 && s.discard.indexOf('piastra.1') >= 0);
+  // Breviario: schiva e fa pescare
+  s = mkf({ hands: { 0: ['sparo.3'] }, tables: { 1: ['breviario.1'] } });
+  var before = s.hand[1].length;
+  s = shoot(s, 0, 'sparo.3', 1);
+  s = mv(s, 1, { type: 'answer', cards: ['breviario.1'] });
+  assert.strictEqual(s.hand[1].length, before + 1);
+  // due carte uguali no; Staffetta fa pescare 3; Fiasca cura; Cannoncino spara a tutti
+  s = mkf({ hands: { 0: ['piastra.2'] }, tables: { 0: ['piastra.1', 'staffetta.1', 'fiasca.1', 'cannoncino.1'] }, hp: [2, 4, 4, 4], max: [4, 4, 4, 4] });
+  assert.ok(!K.act(s, 0, { type: 'play', c: 'piastra.2' }).ok);
+  var h0 = s.hand[0].length;
+  s = mv(s, 0, { type: 'usa', c: 'staffetta.1' }); assert.strictEqual(s.hand[0].length, h0 + 3);
+  s = mv(s, 0, { type: 'usa', c: 'fiasca.1' }); assert.strictEqual(s.hp[0], 3);
+  s = mv(s, 0, { type: 'usa', c: 'cannoncino.1' });
+  while (s.prompt) s = pass(s, s.prompt.s);
+  assert.deepStrictEqual(s.hp, [3, 3, 3, 3]);
+});
+test('Cazzotto, Capriola!, Colpo lungo, Grappa, Acquavite, Pianola, Baruffa', () => {
+  var s = mkf({ hands: { 0: ['cazzotto.1', 'sparo.3', 'colpolungo.1', 'sparo.4'], 2: ['capriola.2'] } });
+  assert.ok(!K.act(s, 0, { type: 'play', c: 'cazzotto.1', target: 2 }).ok, 'il Cazzotto arriva solo a 1');
+  s = mv(s, 0, { type: 'play', c: 'cazzotto.1', target: 1 });   // senza carte in mano non può schivare
+  s = shoot(s, 0, 'sparo.3', 1);                                  // il Cazzotto non conta come Sparo!
+  assert.strictEqual(s.hp[1], 2);
+  assert.ok(!K.act(s, 0, { type: 'play', c: 'colpolungo.1', target: 2 }).ok, 'serve un\'altra carta');
+  var h2 = s.hand[2].length;
+  s = mv(s, 0, { type: 'play', c: 'colpolungo.1', target: 2, extra: 'sparo.4' });   // a distanza 2, e senza contare come Sparo!
+  s = mv(s, 2, { type: 'answer', cards: ['capriola.2'] });
+  assert.strictEqual(s.hp[2], 4);
+  assert.strictEqual(s.hand[2].length, h2, 'la Capriola! fa pescare una carta');
+  assert.ok(s.discard.indexOf('sparo.4') >= 0);
+  s = mkf({ hands: { 0: ['grappa.1', 'sparo.3', 'acquavite.1', 'sparo.4', 'pianola.1', 'sparo.5'] }, hp: [1, 4, 2, 4], max: [4, 4, 4, 4], tables: { 2: ['botte.1'] } });
+  s = mv(s, 0, { type: 'play', c: 'grappa.1', target: 2, extra: 'sparo.3' }); assert.strictEqual(s.hp[2], 3);
+  s = mv(s, 0, { type: 'play', c: 'acquavite.1', extra: 'sparo.4' }); assert.strictEqual(s.hp[0], 3);
+  s = mv(s, 0, { type: 'play', c: 'pianola.1', target: 2, pick: 'botte.1', extra: 'sparo.5' });
+  assert.ok(s.hand[0].indexOf('botte.1') >= 0, 'la Pianola prende a qualsiasi distanza');
+  s = mkf({ hands: { 0: ['baruffa.1', 'sparo.3'], 1: ['sparo.4'], 2: [] }, tables: { 2: ['cavallo.1'], 3: ['botte.1'] } });
+  s.hand[3] = ['sparo.5'];
+  assert.ok(!K.act(s, 0, { type: 'play', c: 'baruffa.1', extra: 'sparo.3', picks: { 1: 'hand', 2: 'cavallo.1' } }).ok, 'una carta per ognuno');
+  s = mv(s, 0, { type: 'play', c: 'baruffa.1', extra: 'sparo.3', picks: { 1: 'hand', 2: 'cavallo.1', 3: 'botte.1' } });
+  assert.deepStrictEqual([s.hand[1].length, s.table[2].length, s.table[3].length, s.hand[3].length], [0, 0, 0, 1]);
+});
+test('Lente e Nascondiglio si sommano a Cannocchiale e Cavallo', () => {
+  var s = mkf({ n: 6, tables: { 0: ['lente.1', 'cannocchiale.1'], 3: ['nascondiglio.1', 'cavallo.1'] } });
+  assert.strictEqual(K.dist(s, 0, 3), 3);          // 3 posti, -2 + 2
+  assert.strictEqual(K.dist(s, 0, 2), 1);          // 2 posti, -2, almeno 1
+  assert.strictEqual(K.dist(s, 1, 3), 4);          // 2 posti, +2
+});
+test('personaggi: Penna Nera, Rosa del Deserto, Lola Fumo, Doc Polvere, Zio Baratto, Pepe Baule', () => {
+  var s = mkf({ chars: ['x', 'pennanera', 'x', 'x'], hands: { 0: [DIAMOND, 'sparo.3', 'bisonti.1', CLUB], 1: [] } });
+  assert.ok(!K.act(s, 0, { type: 'play', c: DIAMOND, target: 1 }).ok, 'niente Sparo! di quadri a Penna Nera');
+  s = mv(s, 0, { type: 'play', c: 'bisonti.1' });   // Bisonti! di quadri: lui no
+  while (s.prompt) s = pass(s, s.prompt.s);
+  assert.deepStrictEqual(s.hp, [4, 4, 3, 3]);
+  // Rosa del Deserto: niente Botte né Cavallo davanti agli altri nel suo turno
+  s = mkf({ chars: ['rosadeserto', 'x', 'x', 'x'], hands: { 0: ['sparo.3'] }, tables: { 1: ['botte.1', 'cavallo.1'] }, deck: [HEART] });
+  assert.strictEqual(K.dist(s, 0, 1), 1);
+  s = shoot(s, 0, 'sparo.3', 1);
+  assert.strictEqual(s.hp[1], 3, 'la Botte non conta');
+  assert.strictEqual(s.table[1].length, 2, 'le carte restano in gioco');
+  // Lola Fumo schiva con qualsiasi carta
+  s = mkf({ chars: ['x', 'lola', 'x', 'x'], hands: { 0: ['sparo.3'], 1: ['borraccia.1'] } });
+  s = shoot(s, 0, 'sparo.3', 1);
+  s = mv(s, 1, { type: 'answer', cards: ['borraccia.1'] });
+  assert.strictEqual(s.hp[1], 4);
+  // Doc Polvere: 2 carte per uno sparo in più, una volta per turno
+  s = mkf({ chars: ['docpolvere', 'x', 'x', 'x'], hands: { 0: ['sparo.3', 'borraccia.1', 'sparo.4', 'sparo.5', 'sparo.6'] } });
+  s = shoot(s, 0, 'sparo.3', 1);
+  s = mv(s, 0, { type: 'doc', cards: ['borraccia.1', 'sparo.4'], target: 1 });
+  assert.strictEqual(s.hp[1], 2);
+  assert.ok(!K.act(s, 0, { type: 'doc', cards: ['sparo.5', 'sparo.6'], target: 1 }).ok, 'una volta sola');
+  // Zio Baratto: 1 punto vita per 2 carte, mai l'ultimo
+  s = mkf({ chars: ['baratto', 'x', 'x', 'x'], hp: [2, 4, 4, 4], hands: { 0: [] } });
+  s = mv(s, 0, { type: 'baratto' });
+  assert.deepStrictEqual([s.hp[0], s.hand[0].length], [1, 2]);
+  assert.ok(!K.act(s, 0, { type: 'baratto' }).ok);
+  // Pepe Baule: una carta blu per 2 carte, due volte
+  s = mkf({ chars: ['baule', 'x', 'x', 'x'], hands: { 0: ['botte.1', 'cavallo.1', 'cannocchiale.1', 'sparo.3'] } });
+  assert.ok(!K.act(s, 0, { type: 'baule', c: 'sparo.3' }).ok, 'solo carte blu');
+  s = mv(s, 0, { type: 'baule', c: 'botte.1' }); s = mv(s, 0, { type: 'baule', c: 'cavallo.1' });
+  assert.strictEqual(s.hand[0].length, 6);
+  assert.ok(!K.act(s, 0, { type: 'baule', c: 'cannocchiale.1' }).ok, 'non una terza volta');
+});
+test('personaggi: Il Bendato, Pierino Tre, Pat Uncino, La Camaleonte, Il Collezionista', () => {
+  var s = mkf({ chars: ['x', 'bendato', 'x', 'x'], hp: [4, 2, 4, 4], max: [4, 4, 4, 4], hands: { 1: [] } });
+  s = mv(s, 0, { type: 'end' });
+  assert.strictEqual(s.hand[1].length, 3, 'una carta più una per ogni punto perso');
+  s = mkf({ chars: ['x', 'pierino', 'x', 'x'], hands: { 1: [] } });
+  s = mv(s, 0, { type: 'end' });
+  assert.strictEqual(s.hand[1].length, 3);
+  s = mkf({ chars: ['x', 'uncino', 'x', 'x'], hands: { 1: [] }, tables: { 3: ['botte.1'] } });
+  s = mv(s, 0, { type: 'end' });
+  assert.strictEqual(s.prompt.kind, 'uncino');
+  s = mv(s, 1, { type: 'answer', pick: 'botte.1' });
+  assert.deepStrictEqual([s.hand[1], s.table[3]], [['botte.1'], []]);
+  s = mkf({ chars: ['x', 'camaleonte', 'pierino', 'x'], hands: { 1: [] } });
+  s = mv(s, 0, { type: 'end' });
+  assert.strictEqual(s.prompt.kind, 'camaleonte');
+  s = mv(s, 1, { type: 'answer', pick: 'pierino' });
+  assert.strictEqual(K.charOf(s, 1), 'pierino');
+  assert.strictEqual(s.hand[1].length, 3, 'pesca come Pierino Tre');
+  s = mkf({ chars: ['collezionista', 'x', 'x', 'x'], hp: [3, 4, 4, 4], hands: { 0: ['sparo.3', 'sparo.4', 'sparo.5', 'sparo.6', 'sparo.7'] } });
+  s = mv(s, 0, { type: 'end' });
+  assert.notStrictEqual(s.turn, 0, 'finisce il turno senza scartare');
+});
+test('personaggi: Mastro Pala, Erminio Taglia, Joe Bicchiere, Nina Riflesso; due Rinnegati', () => {
+  var s = mkf({ chars: ['x', 'x', 'pala', 'taglia'], hp: [4, 1, 2, 4], max: [4, 4, 4, 4], hands: { 0: ['sparo.3'], 1: [], 3: [] } });
+  s = shoot(s, 0, 'sparo.3', 1);
+  assert.ok(!s.alive[1]);
+  assert.strictEqual(s.hp[2], 4);
+  assert.strictEqual(s.hand[3].length, 2);
+  s = mkf({ chars: ['bicchiere', 'x', 'x', 'x'], hp: [1, 4, 4, 4], max: [4, 4, 4, 4], hands: { 0: ['borraccia.1'] } });
+  s = mv(s, 0, { type: 'play', c: 'borraccia.1' });
+  assert.strictEqual(s.hp[0], 3);
+  s = mkf({ chars: ['x', 'riflesso', 'x', 'x'], hands: { 0: ['sparo.3'], 1: ['schivata.1'] } });
+  s = shoot(s, 0, 'sparo.3', 1);
+  s = mv(s, 1, { type: 'answer', cards: ['schivata.1'] });
+  assert.strictEqual(s.hand[1].length, 1, 'pesca una carta dopo aver schivato');
+  // in 8: se muore lo Sceriffo e resta un solo Rinnegato, vince solo lui
+  s = mkf({ n: 8, roles: ['S', 'R', 'R', 'F', 'F', 'F', 'V', 'V'], dead: [3, 4, 5, 6, 7], hp: [1, 4, 4, 4, 4, 4, 4, 4], hands: { 1: ['sparo.3'], 2: [] } });
+  s.alive[2] = false; s.turn = 1;
+  s = shoot(s, 1, 'sparo.3', 0);
+  assert.strictEqual(s.status, 'gameOver');
+  assert.deepStrictEqual([s.result.team, s.result.winners], ['R', [1]]);
+});
+
 // ---------- partite a caso ----------
 function seeded(seed) { var x = seed >>> 0; return function () { x = (x * 1664525 + 1013904223) >>> 0; return x / 4294967296; }; }
 function census(s) {
@@ -328,8 +498,9 @@ function census(s) {
 var games = 0, moves = 0, ended = 0, teams = {}, turns = 0;
 for (var g = 0; g < 300; g++) {
   K._setRng(seeded(4000 + g));
-  var np = 4 + (g % 4);
-  var s = K.startLocal(Array.from({ length: np }, function (x, i) { return 'P' + i; }), { scelta: g % 3 === 0 });
+  var fr = g % 2 === 1, np = 4 + (g % (fr ? 5 : 4));
+  var s = K.startLocal(Array.from({ length: np }, function (x, i) { return 'P' + i; }), { scelta: g % 3 === 0, exp: { frontiera: fr } });
+  var tot = fr ? 120 : 80;
   var rnd = seeded(91 + g), guard = 0;
   while (s.status === 'playing' && guard++ < 6000) {
     var a = K.nextActor(s);
@@ -344,8 +515,8 @@ for (var g = 0; g < 300; g++) {
     s = r.state;
     moves++;
     var c = census(s);
-    assert.strictEqual(c.length, 80, 'le carte restano 80');
-    assert.strictEqual(new Set(c).size, 80, 'nessuna carta doppia');
+    assert.strictEqual(c.length, tot, 'le carte restano ' + tot);
+    assert.strictEqual(new Set(c).size, tot, 'nessuna carta doppia');
     s.hp.forEach(function (h, p) {
       var dying = s.prompt && s.prompt.kind === 'dying' && s.prompt.s === p;
       assert.ok(!s.alive[p] || dying || (h >= 1 && h <= s.max[p]), 'vita fuori misura: ' + p + ' ' + h + ' ' + JSON.stringify(s.prompt) + ' ' + JSON.stringify(s.log.slice(-4)));

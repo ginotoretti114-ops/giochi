@@ -55,6 +55,7 @@ h1, h2, h3 { text-wrap: balance; }
 .pc { --w: 58px; position: relative; flex: none; width: var(--w); aspect-ratio: 5 / 7; border-radius: calc(var(--w) * .12); padding: 0; border: 0;
   background: linear-gradient(170deg, #fbf1d9, #e8cc96); color: #3b2410; display: grid; place-items: center; overflow: hidden;
   box-shadow: inset 0 0 0 calc(var(--w) * .045) #a8763e, 0 2px 0 rgba(0, 0, 0, .3), 0 5px 12px rgba(0, 0, 0, .28); font-family: var(--font-body); transition: transform .15s ease; }
+.pc.green { background: linear-gradient(170deg, #eefaef, #b9e5c2); color: #0f3a1e; box-shadow: inset 0 0 0 calc(var(--w) * .045) #2f9e57, 0 2px 0 rgba(0, 0, 0, .3), 0 5px 12px rgba(0, 0, 0, .28); }
 .pc.blue { background: linear-gradient(170deg, #f0f7ff, #b4d3fa); color: #10284d; box-shadow: inset 0 0 0 calc(var(--w) * .045) #3d7fd6, 0 2px 0 rgba(0, 0, 0, .3), 0 5px 12px rgba(0, 0, 0, .28); }
 .pc .rk { position: absolute; top: calc(var(--w) * .06); left: calc(var(--w) * .09); font: 700 calc(var(--w) * .19)/1 var(--font-body); color: #1b2246; }
 .pc .rk.red { color: #c4173a; }
@@ -72,6 +73,16 @@ button.pc[aria-pressed="true"] { transform: translateY(-8px); box-shadow: 0 0 0 
 .chip i { font: normal 13px/1 var(--emoji); }
 .chip.jail { background: #ffd7d2; color: #6b0f0f; }
 .chip.dyn { background: #ffe1a8; color: #5a2d00; }
+.chip.verde { background: #c9f0d2; color: #0f3a1e; border: 0; font: inherit; font-size: 12px; font-weight: 700; cursor: pointer; }
+.chip.verde.fresca { opacity: .6; }
+.chip.verde.pronta { box-shadow: 0 0 0 2px #2f9e57; }
+.chip.verde small { font-weight: 400; }
+.hand.extra .pc { --w: 46px; }
+.bar-riga { display: grid; gap: 4px; margin-bottom: 8px; }
+.bar-riga .seg { flex-wrap: wrap; }
+.posto .eq i.verde { background: #1f5a34; }
+.posto .eq i.verde.fresca { opacity: .55; }
+.posto .copia { position: absolute; z-index: 2; left: -15px; top: 4px; width: 20px; height: 20px; border-radius: 50%; display: grid; place-items: center; font: 12px/1 var(--emoji); background: var(--table); box-shadow: inset 0 0 0 1.5px #7ad7a2; }
 .chips { display: flex; flex-wrap: wrap; gap: 4px; }
 .fan { display: flex; justify-content: center; align-items: flex-start; height: 104px; margin-bottom: 6px; }
 .fan .pc { --w: 62px; margin: 0 -7px; transform: translateY(var(--y)) rotate(var(--r)); transform-origin: 50% 140%; }
@@ -358,6 +369,7 @@ html[data-tema] .pc .ic, html[data-tema] .posto .fac, html[data-tema] .posto .eq
 html[data-tema] .pc .rk, html[data-tema] .pc .rg { color: var(--t-carta-testo); }
 html[data-tema] .pc .rk.red { color: var(--t-rosso); }
 html[data-tema] .pc .rg { font-family: var(--t-font); }
+html[data-tema] .pc.green { box-shadow: inset 0 0 0 var(--t-tratto-w) #2f9e57, inset 0 0 0 calc(var(--t-tratto-w) + 3px) rgba(47, 158, 87, .25), var(--t-ombra); }
 html[data-tema] .pc.blue { box-shadow: inset 0 0 0 var(--t-tratto-w) #3d7fd6, inset 0 0 0 calc(var(--t-tratto-w) + 3px) rgba(61, 127, 214, .25), var(--t-ombra); }
 html[data-tema] .pc.back { background: var(--t-dorso); }
 html[data-tema] .pc.back::after { color: var(--t-tratto); }
@@ -460,9 +472,10 @@ html[data-mondo="gangster"] .tavolo .legno { stroke: #b8922a; stroke-width: .7; 
     game: null, gameMissing: false, missTimer: null,
     local: null, bot: null, sheet: null, sheetId: null, card: null, who: -1, hideResultKey: null,
     name: LS.get('pp-name') || '',
-    localNames: (function () { var a = loadJSON('pp-lnames', null); return Array.isArray(a) && a.length >= 4 ? a.slice(0, K.MAX_PLAYERS) : ['', '', '', '']; })(),
-    botN: Math.max(3, Math.min(6, +LS.get('pp-botn') || 4)),
+    localNames: (function () { var a = loadJSON('pp-lnames', null); return Array.isArray(a) && a.length >= 4 ? a.slice(0, K.MAX_ESPANSIONE || K.MAX_PLAYERS) : ['', '', '', '']; })(),
+    botN: Math.max(3, Math.min(LS.get('pp-frontiera') === '1' ? 7 : 6, +LS.get('pp-botn') || 4)),
     scelta: LS.get('pp-scelta') !== '0',
+    frontiera: LS.get('pp-frontiera') === '1',
     botLv: (function () { var v = LS.get('pp-botlv'); return LEVEL_OK[v] ? v : 'medio'; })(),
     botFast: LS.get('pp-botfast') === '1',
     botTimer: null, botKey: null, handOpen: -1, sel: [], mode: null, selKey: null,
@@ -475,7 +488,7 @@ html[data-mondo="gangster"] .tavolo .legno { stroke: #b8922a; stroke-width: .7; 
 
   function validState(s) {
     return !!(s && s.app === 'polvere' && typeof s.v === 'number' && Array.isArray(s.seats) && s.seats.length >= 1 &&
-      s.seats.length <= K.MAX_PLAYERS && s.hand && typeof s.hand === 'object' && Array.isArray(s.deck));
+      s.seats.length <= (K.MAX_ESPANSIONE || K.MAX_PLAYERS) && s.hand && typeof s.hand === 'object' && Array.isArray(s.deck));
   }
   var net = window.Stanze ? window.Stanze({
     topic: 'polvereepiombo/v1', memoria: 'pp-', valida: validState,
@@ -490,7 +503,10 @@ html[data-mondo="gangster"] .tavolo .legno { stroke: #b8922a; stroke-width: .7; 
   function plural(n, a, b) { return n === 1 ? a : b; }
   var ICON = { sparo: '💥', schivata: '💨', borraccia: '🥤', giro: '🥃', corriere: '📦', bottino: '💰', mercato: '🏪', borseggio: '👛', lazo: '➰',
     sfida: '⚔️', raffica: '🔥', bisonti: '🐃', botte: '🛢️', galera: '⛓️', candelotto: '🧨', cannocchiale: '🔭', cavallo: '🐎',
-    rapida: '🔫', revolver: '🔫', fucile: '🔫', carabina: '🔫', lungo: '🔫' };
+    rapida: '🔫', revolver: '🔫', fucile: '🔫', carabina: '🔫', lungo: '🔫',
+    cazzotto: '👊', capriola: '🤸', colpolungo: '🎯', baruffa: '🤼', grappa: '🍷', acquavite: '🍾', pianola: '🎹', lente: '🔍', nascondiglio: '🏚️',
+    breviario: '📖', cappellaccio: '🎩', piastra: '🛡️', paglietta: '👒', coltello: '🔪', tascabile: '🔫', doppietta: '🦬', tamburo: '🥁',
+    cannoncino: '💣', fiasca: '🧉', ballerina: '💃', carovana: '🛞', staffetta: '📯' };
   var SUIT = { C: '♥', Q: '♦', F: '♣', P: '♠' };
   // Mondi (mondi.js): emoji e nomi del mondo acceso; senza mondo, quelli del West.
   var PPM = window.PolvereMondi || { parole: function (h) { return h; }, icona: function (k, b) { return b; } };
@@ -505,7 +521,7 @@ html[data-mondo="gangster"] .tavolo .legno { stroke: #b8922a; stroke-width: .7; 
     var tag = opts.btn ? 'button' : 'span', red = m.s === 'C' || m.s === 'Q';
     var attrs = opts.btn ? ' type="button" data-act="' + opts.btn + '" data-c="' + c + '"' + (opts.pressed != null ? ' aria-pressed="' + opts.pressed + '"' : '') + ' aria-label="' + esc(cfull(c)) + '"' : ' role="img" aria-label="' + esc(cfull(c)) + '"';
     var st = opts.w ? ' style="--w:' + opts.w + 'px' + (opts.style ? ';' + opts.style : '') + '"' : (opts.style ? ' style="' + opts.style + '"' : '');
-    return '<' + tag + ' class="pc' + (T.blue ? ' blue' : '') + (opts.cls ? ' ' + opts.cls : '') + '"' + attrs + st + '>' +
+    return '<' + tag + ' class="pc' + (T.green ? ' green' : T.blue ? ' blue' : '') + (opts.cls ? ' ' + opts.cls : '') + '"' + attrs + st + '>' +
       '<span class="rk' + (red ? ' red' : '') + '">' + m.r + SUIT[m.s] + '</span>' + (T.weapon ? '<span class="rg">' + T.weapon + '</span>' : '') +
       '<span class="ic" aria-hidden="true">' + icona(m.k) + '</span><span class="nm">' + esc(T.name) + '</span></' + tag + '>';
   }
@@ -514,6 +530,14 @@ html[data-mondo="gangster"] .tavolo .legno { stroke: #b8922a; stroke-width: .7; 
     var k = K.kindOf(c), T = K.typeOf(c);
     var label = T.weapon ? T.name + ' ' + T.weapon : T.name;
     return '<span class="chip' + (k === 'galera' ? ' jail' : k === 'candelotto' ? ' dyn' : '') + '"><i aria-hidden="true">' + icona(k) + '</i>' + esc(label) + '</span>';
+  }
+  // una carta verde davanti a te: si tocca per usarla (o per leggere quando si può usare)
+  function verdeHTML(s, me, c) {
+    var T = K.typeOf(c);
+    if (!T.green) return '';
+    var ok = K.verdeOk(s, me, c);
+    return '<button type="button" class="chip verde ' + (ok ? 'pronta' : 'fresca') + '" data-act="card" data-c="' + c + '"><i aria-hidden="true">' + icona(K.kindOf(c)) + '</i>' + esc(T.name) +
+      (ok ? '' : ' <small>dal prossimo turno</small>') + '</button>';
   }
   function hpHTML(s, p, big) {
     var h = '', bumped = ui.hpBump && ui.hpBump[p];
@@ -549,7 +573,8 @@ html[data-mondo="gangster"] .tavolo .legno { stroke: #b8922a; stroke-width: .7; 
   }
 
   /* ---------- cronaca ---------- */
-  var WHY = { sparo: 'Sparo!', raffica: 'Raffica', bisonti: 'Bisonti!', sfida: 'Sfida', candelotto: 'Candelotto' };
+  var WHY = { sparo: 'Sparo!', raffica: 'Raffica', bisonti: 'Bisonti!', sfida: 'Sfida', candelotto: 'Candelotto', cazzotto: 'Cazzotto', colpolungo: 'Colpo lungo',
+    coltello: 'Coltello', tascabile: 'Tascabile', doppietta: 'Doppietta', tamburo: 'Tamburo', cannoncino: 'Cannoncino', doc: 'Doc Polvere', baratto: 'Zio Baratto' };
   function line(e, s, P) {
     var p = e.s;
     switch (e.t) {
@@ -564,9 +589,17 @@ html[data-mondo="gangster"] .tavolo .legno { stroke: #b8922a; stroke-width: .7; 
         return { e: '🎴', t: Who(s, P, p) + ' ' + v(P, p, 'estrai', 'estrae') + ' ' + e.c.map(function (c) { var m = K.info(c); return m.r + SUIT[m.s]; }).join(' e ') + ': ' + what, bad: !e.ok === (e.why !== 'candelotto') };
       }
       case 'play':
-        if (K.kindOf(e.c) === 'borseggio' || K.kindOf(e.c) === 'lazo') return null;
+        if (K.kindOf(e.c) === 'borseggio' || K.kindOf(e.c) === 'lazo' || K.kindOf(e.c) === 'pianola') return null;
         if (e.as === 'sparo') return { e: '💥', t: Who(s, P, p) + ' ' + v(P, p, 'spari', 'spara') + ' a ' + whom(s, P, e.to) };
-        return { e: icona(K.kindOf(e.c)) || '🂠', t: Who(s, P, p) + ' ' + v(P, p, 'giochi', 'gioca') + ' ' + esc(cname(e.c)) + (e.to != null ? ' contro ' + whom(s, P, e.to) : '') };
+        return { e: icona(K.kindOf(e.c)) || '🂠', t: Who(s, P, p) + ' ' + v(P, p, 'giochi', 'gioca') + ' ' + esc(cname(e.c)) + (e.to != null ? (K.kindOf(e.c) === 'grappa' ? ' per ' : ' contro ') + whom(s, P, e.to) : '') +
+          (e.extra ? ' (e ' + v(P, p, 'scarti', 'scarta') + ' ' + esc(cname(e.extra)) + ')' : '') };
+      case 'usa': return { e: icona(K.kindOf(e.c)), t: Who(s, P, p) + ' ' + v(P, p, 'usi', 'usa') + ' ' + esc(cname(e.c)) + (e.to != null ? ' contro ' + whom(s, P, e.to) : '') };
+      case 'doc': return { e: '🩺', t: Who(s, P, p) + ' ' + v(P, p, 'scarti', 'scarta') + ' 2 carte e ' + v(P, p, 'spari', 'spara') + ' a ' + whom(s, P, e.to) };
+      case 'baratto': return { e: '💱', t: Who(s, P, p) + ' ' + v(P, p, 'peschi', 'pesca') + ' ' + e.n + ' carte in cambio di un punto vita' };
+      case 'baule': return { e: '🧳', t: Who(s, P, p) + ' ' + v(P, p, 'scarti', 'scarta') + ' ' + esc(cname(e.c)) + ' e ' + v(P, p, 'peschi', 'pesca') + ' ' + e.n + ' carte' };
+      case 'uncino': return { e: '🪝', t: Who(s, P, p) + ' ' + v(P, p, 'prendi', 'prende') + ' ' + esc(cname(e.c)) + ' davanti a ' + whom(s, P, e.from) };
+      case 'copia': return { e: '🦎', t: Who(s, P, p) + ' ' + v(P, p, 'prendi', 'prende') + ' l\'abilità di ' + esc(K.CHAR[e.c].name) };
+      case 'riflesso': case 'taglia': return { e: e.t === 'taglia' ? '📜' : '⚡', t: Who(s, P, p) + ' ' + v(P, p, 'peschi', 'pesca') + ' ' + e.n + ' ' + plural(e.n, 'carta', 'carte') };
       case 'equip':
         if (K.kindOf(e.c) === 'galera') return { e: '⛓️', t: Who(s, P, p) + ' ' + v(P, p, 'metti', 'mette') + ' ' + whom(s, P, e.to) + ' in Galera' };
         return { e: icona(K.kindOf(e.c)), t: Who(s, P, p) + ' ' + v(P, p, 'metti', 'mette') + ' in gioco ' + esc(cname(e.c)) };
@@ -621,7 +654,8 @@ html[data-mondo="gangster"] .tavolo .legno { stroke: #b8922a; stroke-width: .7; 
       case 'dying': return me ? 'Stai per morire!' : hn(s, pr.s) + ' sta per morire!';
       case 'store': return 'Mercato';
       case 'discard': return 'Troppe carte in mano';
-      case 'lesta': case 'raccatta': case 'veggente': return 'Si pesca';
+      case 'lesta': case 'raccatta': case 'veggente': case 'uncino': return 'Si pesca';
+      case 'camaleonte': return me ? 'Scegli un\'abilità' : 'La Camaleonte sceglie';
     }
     return '';
   }
@@ -700,18 +734,21 @@ html[data-mondo="gangster"] .tavolo .legno { stroke: #b8922a; stroke-width: .7; 
       attesa ? '<span class="tag dopo">sceglie</span>' : '';
     var eq = s.table[p].map(function (c) {
       var k = K.kindOf(c), T = K.typeOf(c);
-      return '<i class="' + k + '">' + icona(k) + (T.weapon ? '<b>' + T.weapon + '</b>' : '') + '</i>';
+      var fresca = T.green && s.verdi && s.verdi[c] != null && s.verdi[c] >= s.turnNo;
+      return '<i class="' + k + (T.green ? ' verde' + (fresca ? ' fresca' : '') : '') + '">' + icona(k) + (T.weapon ? '<b>' + T.weapon + '</b>' : '') + '</i>';
     }).join('');
+    var copia = s.char[p] === 'camaleonte' && s.copia && s.copia[p] ? K.CHAR[s.copia[p]] : null;
     var nc = s.hand[p].length;
     var label = (io ? 'Tu' : hn(s, p)) + ', ' + esc(ch.name) + (p === s.sheriff ? ', Sceriffo' : '') + ', ' +
       (sc ? (attesa ? 'sta ancora scegliendo' : 'ha scelto') : vivo ? Math.max(0, s.hp[p]) + ' punti vita su ' + s.max[p] + ', ' + nc + ' ' + plural(nc, 'carta', 'carte') + ' in mano' +
         (d != null ? ', a distanza ' + d + (ok ? ', a portata' : '') : '') + (galera ? ', in Galera' : '') : 'eliminato') +
-      (turno ? ', di turno' : chiede ? ', deve rispondere' : p === dopo ? ', gioca dopo' : '');
+      (copia ? ', ha l\'abilità di ' + esc(copia.name) : '') + (turno ? ', di turno' : chiede ? ', deve rispondere' : p === dopo ? ', gioca dopo' : '');
     var cls = 'posto' + (turno ? ' turno' : '') + (chiede ? ' chiede' : '') + (p === dopo ? ' dopo' : '') + (vivo ? '' : ' morto') + (io ? ' io' : '') + (galera ? ' galera' : '');
     var sotto = sc ? '' : vivo ? hpHTML(s, p) + (s.status === 'gameOver' ? roleHTML(s, P, p) : '') : roleHTML(s, P, p);
     return '<button type="button" class="' + cls + '" data-act="who" data-seat="' + p + '" style="left:' + n2(pt.x) + '%;top:' + n2(pt.y / TV.h * 100) + '%" aria-label="' + label + '">' +
       '<span class="disco"><span class="fac" aria-hidden="true">' + (vivo ? ch.art : '🪦') + '</span>' + tag +
       (p === s.sheriff ? '<span class="stella" aria-hidden="true">★</span>' : '') +
+      (copia && vivo ? '<span class="copia" aria-hidden="true">' + copia.art + '</span>' : '') +
       (d != null ? '<span class="mira' + (ok ? ' ok' : '') + '" aria-hidden="true">' + (ok ? MIRA : '') + d + '</span>' : '') +
       (vivo && !sc ? '<span class="mano" aria-hidden="true">' + nc + '</span>' : '') + '</span>' +
       '<span class="nome" aria-hidden="true">' + (isBot(s, p) ? '<i>🤖</i>' : '') + (io ? 'Tu' : hn(s, p)) + '</span>' +
@@ -740,14 +777,14 @@ html[data-mondo="gangster"] .tavolo .legno { stroke: #b8922a; stroke-width: .7; 
     }
     if (inScelta(s)) return sceltaHTML(s, P);
     var ch = K.CHAR[s.char[me]], alive = s.alive[me];
-    var sel = canAct(s, P) && (ui.mode === 'heal' || ui.mode === 'sid' || (s.prompt && s.prompt.kind === 'discard'));
+    var sel = canAct(s, P) && (ui.mode === 'heal' || ui.mode === 'sid' || ui.mode === 'doc' || ui.mode === 'baule' || (s.prompt && s.prompt.kind === 'discard'));
     var hand = s.hand[me].map(function (c) {
       return cardHTML(c, { btn: sel ? 'pick' : 'card', pressed: sel ? ui.sel.indexOf(c) >= 0 : null });
     }).join('');
     return '<section class="mine' + (isMine(s, P) ? ' turn' : '') + '" aria-label="La tua zona"><div class="hd"><span class="av" aria-hidden="true">' + (alive ? ch.art : '☠️') + '</span>' +
       '<span class="who"><b>' + (P.local ? hn(s, me) : 'Tu') + '</b>' + roleHTML(s, P, me) + '<span class="cn">' + esc(ch.name) + (alive ? '' : ' · eliminato') + '</span></span>' + hpHTML(s, me, true) + '</div>' +
       '<p class="ab">' + esc(ch.text) + (alive ? ' Arma: portata ' + K.reach(s, me) + '.' : '') + '</p>' +
-      (s.table[me].length ? '<div class="zone"><h3>In gioco</h3><div class="chips">' + s.table[me].map(chipHTML).join('') + '</div></div>' : '') +
+      (s.table[me].length ? '<div class="zone"><h3>In gioco</h3><div class="chips">' + s.table[me].map(function (x) { return verdeHTML(s, me, x) || chipHTML(x); }).join('') + '</div></div>' : '') +
       (alive ? '<div class="zone"><h3>In mano (' + s.hand[me].length + ')</h3><div class="hand">' + (hand || '<span class="muted small">Nessuna carta.</span>') + '</div></div>' : '') + '</section>';
   }
   function sceltaHTML(s, P) {
@@ -785,8 +822,18 @@ html[data-mondo="gangster"] .tavolo .legno { stroke: #b8922a; stroke-width: .7; 
       switch (pr.kind) {
         case 'dodge': {
           var dc = K.dodgeCards(s, me);
+          var rk = function (c) { return h.indexOf(c) < 0 ? 0 : K.kindOf(c) === 'schivata' ? 1 : K.kindOf(c) === 'capriola' ? 2 : 3; };
+          dc = dc.slice().sort(function (a, b) { return rk(a) - rk(b); });
+          var visti = {}, scelte = pr.need > 1 ? [] : dc.filter(function (c) {
+            var chiave = (h.indexOf(c) >= 0 ? 'm' : 't') + K.kindOf(c);
+            if (visti[chiave] || h.indexOf(c) >= 0 && visti.m3) return false;
+            visti[chiave] = 1; if (h.indexOf(c) >= 0 && ['schivata', 'capriola'].indexOf(K.kindOf(c)) < 0) visti.m3 = 1;
+            return true;
+          });
+          var sotto = function (c) { var k = K.kindOf(c); return (h.indexOf(c) < 0 ? 'in gioco' : 'dalla mano') + (k === 'capriola' || k === 'breviario' ? ' · +1 carta' : ''); };
           return '<p class="hint"><b>' + hn(s, pr.from) + '</b> ti spara' + (pr.why === 'raffica' ? ' con la Raffica' : '') + '. ' + (pr.need > 1 ? 'Servono <b>' + pr.need + ' Schivata!</b>.' : '') + '</p>' +
-            '<div class="btnrow"><button type="button" class="btn primary" data-act="dodge">Schiva <small>' + (pr.need > 1 ? pr.need + ' carte' : esc(cname(dc[0]))) + '</small></button>' +
+            '<div class="btnrow">' + (scelte.length > 1 ? scelte.map(function (c) { return '<button type="button" class="btn primary" data-act="dodge-c" data-c="' + c + '">' + esc(cname(c)) + ' <small>' + sotto(c) + '</small></button>'; }).join('') :
+              '<button type="button" class="btn primary" data-act="dodge">Schiva <small>' + (pr.need > 1 ? pr.need + ' carte' : esc(cname(dc[0])) + (dc[0] && h.indexOf(dc[0]) < 0 ? ' in gioco' : '')) + '</small></button>') +
             '<button type="button" class="btn danger" data-act="pass">Prendi il colpo</button></div>' + errHTML();
         }
         case 'bisonti': case 'duel':
@@ -812,15 +859,35 @@ html[data-mondo="gangster"] .tavolo .legno { stroke: #b8922a; stroke-width: .7; 
         case 'raccatta':
           return '<p class="hint"><b>Zio Raccatta</b>: prendi ' + esc(cfull(pr.c)) + ' dagli scarti?</p><div class="opts">' + cardHTML(pr.c) + '</div>' +
             '<div class="btnrow"><button type="button" class="btn primary" data-act="yes" data-v="1">Sì, la prendo</button><button type="button" class="btn" data-act="yes" data-v="0">No, dal mazzo</button></div>' + errHTML();
+        case 'uncino':
+          return '<p class="hint"><b>Pat Uncino</b>: prendi una carta in gioco davanti a un altro giocatore, oppure pesca 2 carte.</p><div class="btnrow">' +
+            pr.opts.map(function (c) { var q = K.aliveList(s).filter(function (x) { return s.table[x].indexOf(c) >= 0; })[0]; return '<button type="button" class="btn sm" data-act="uncino" data-c="' + c + '">' + icona(K.kindOf(c)) + ' ' + esc(cname(c)) + ' <small>di ' + hn(s, q) + '</small></button>'; }).join('') +
+            '<button type="button" class="btn sm" data-act="uncino">Pesca 2 carte</button></div>' + errHTML();
+        case 'camaleonte':
+          return '<p class="hint"><b>La Camaleonte</b>: di chi prendi l\'abilità fino al tuo prossimo turno?</p><div class="tgts">' +
+            pr.opts.map(function (id) { var c = K.CHAR[id]; return '<button type="button" class="tgt go" data-act="camaleonte" data-c="' + id + '"><span class="av" aria-hidden="true">' + c.art + '</span><span class="t"><b>' + esc(c.name) + '</b><small>' + esc(c.text) + '</small></span></button>'; }).join('') + '</div>' + errHTML();
         case 'veggente':
           return '<p class="hint"><b>Lina Veggente</b>: tieni 2 carte. Tocca quella da rimettere in cima al mazzo.</p><div class="opts">' + pr.opts.map(function (c) { return cardHTML(c, { btn: 'putback' }); }).join('') + '</div>' + errHTML();
       }
     }
+    if (ui.mode === 'doc') {
+      var bers = ui.sel.length === 2 ? K.aliveList(s).filter(function (q) { return q !== me; }).map(function (q) {
+        var e = K.docError(s, me, { cards: ui.sel, target: q });
+        return '<button type="button" class="btn sm" data-act="doc-go" data-t="' + q + '"' + (e ? ' disabled title="' + esc(e) + '"' : '') + '>' + hn(s, q) + ' <small>a ' + K.dist(s, me, q) + '</small></button>';
+      }).join('') : '';
+      return '<p class="hint"><b>Doc Polvere</b>: scegli 2 carte da scartare (' + ui.sel.length + '/2), poi a chi sparare.</p>' + (bers ? '<div class="btnrow">' + bers + '</div>' : '') +
+        '<div class="btnrow"><button type="button" class="btn" data-act="mode-off">Indietro</button></div>' + errHTML();
+    }
+    if (ui.mode === 'baule') return '<p class="hint"><b>Pepe Baule</b>: tocca una carta blu da scartare per pescarne 2.</p><div class="btnrow"><button type="button" class="btn" data-act="mode-off">Indietro</button></div>' + errHTML();
     if (ui.mode === 'heal') return '<p class="hint"><b>Doc Erbetta</b>: scegli 2 carte da scartare per recuperare 1 punto vita (' + ui.sel.length + '/2).</p>' +
       '<div class="btnrow"><button type="button" class="btn primary" data-act="heal-go"' + (ui.sel.length === 2 ? '' : ' disabled') + '>Scarta e curati</button><button type="button" class="btn" data-act="mode-off">Indietro</button></div>' + errHTML();
-    var healBtn = s.char[me] === 'erbetta' && s.hp[me] < s.max[me] && h.length >= 2 ? '<button type="button" class="btn" data-act="mode" data-mode="heal">Curati</button>' : '';
-    return '<p class="hint">Tocca una carta per giocarla. ' + (K.unlimited(s, me) ? 'Puoi sparare quanto vuoi.' : s.bangs ? 'Hai già sparato.' : 'Uno Sparo! per turno.') + '</p>' +
-      '<div class="btnrow">' + healBtn + '<button type="button" class="btn primary" data-act="end">Fine turno' + (h.length > s.hp[me] ? ' <small>(scarti ' + (h.length - s.hp[me]) + ')</small>' : '') + '</button></div>' + errHTML();
+    var cm = K.charOf(s, me), healBtn = cm === 'erbetta' && s.hp[me] < s.max[me] && h.length >= 2 ? '<button type="button" class="btn" data-act="mode" data-mode="heal">Curati</button>' : '';
+    if (!K.validate(s, me, { type: 'baratto' })) healBtn += '<button type="button" class="btn" data-act="baratto">Perdi 1 vita, peschi 2</button>';
+    if (cm === 'docpolvere' && !(s.usi && s.usi.doc) && h.length >= 2) healBtn += '<button type="button" class="btn" data-act="mode" data-mode="doc">Scarta 2 e spara</button>';
+    if (cm === 'baule' && ((s.usi && s.usi.baule) || 0) < 2 && h.some(function (c) { return K.typeOf(c).blue; })) healBtn += '<button type="button" class="btn" data-act="mode" data-mode="baule">Scarta una blu, peschi 2</button>';
+    var lim = K.limiteMano(s, me), verdi = s.table[me].some(function (c) { return K.verdeOk(s, me, c) && !K.typeOf(c).schiva; });
+    return '<p class="hint">Tocca una carta per giocarla' + (verdi ? ' (anche le verdi in gioco)' : '') + '. ' + (K.unlimited(s, me) ? 'Puoi sparare quanto vuoi.' : s.bangs ? 'Hai già sparato.' : 'Uno Sparo! per turno.') + '</p>' +
+      '<div class="btnrow">' + healBtn + '<button type="button" class="btn primary" data-act="end">Fine turno' + (h.length > lim ? ' <small>(scarti ' + (h.length - lim) + ')</small>' : '') + '</button></div>' + errHTML();
   }
   function boardHTML(s) {
     var P = persp(s);
@@ -887,10 +954,14 @@ html[data-mondo="gangster"] .tavolo .legno { stroke: #b8922a; stroke-width: .7; 
   }
   var LEVELS = [['facile', 'Facile'], ['medio', 'Medio'], ['difficile', 'Difficile']];
   var PG_SCELTA = [[0, 'A caso'], [1, 'Scegli tra 2']];
+  var ESP = [[0, 'Nessuna'], [1, 'Città di frontiera']];
+  function espHTML(v) { return '<div class="row-between"><span class="lab">Espansione</span>' + segHTML('pg-exp', v ? 1 : 0, ESP, 'Espansione') + '</div>'; }
+  function opzEsp() { return { scelta: ui.scelta, exp: { frontiera: ui.frontiera } }; }
   function botPanelHTML() {
     var saved = ui.bot && ui.bot.status === 'playing';
     return '<section class="panel"><h2 class="h2">Contro il computer</h2>' +
-      '<div class="row-between"><span class="lab">Avversari</span>' + segHTML('bot-n', ui.botN, [[3, '3'], [4, '4'], [5, '5'], [6, '6']], 'Numero di avversari') + '</div>' +
+      '<div class="row-between"><span class="lab">Avversari</span>' + segHTML('bot-n', ui.botN, [[3, '3'], [4, '4'], [5, '5'], [6, '6']].concat(ui.frontiera ? [[7, '7']] : []), 'Numero di avversari') + '</div>' +
+      espHTML(ui.frontiera) +
       '<div class="row-between"><span class="lab">Livello</span>' + segHTML('bot-lv', ui.botLv, LEVELS, 'Livello') + '</div>' +
       '<div class="row-between"><span class="lab">Velocità dei bot</span>' + segHTML('bot-fast', ui.botFast ? 1 : 0, [[0, 'Normale'], [1, 'Veloce']], 'Velocità') + '</div>' +
       '<div class="row-between"><span class="lab">Personaggi</span>' + segHTML('pg-scelta', ui.scelta ? 1 : 0, PG_SCELTA, 'Come arrivano i personaggi') + '</div>' +
@@ -937,16 +1008,18 @@ html[data-mondo="gangster"] .tavolo .legno { stroke: #b8922a; stroke-width: .7; 
       '<p class="note">Le mosse passano da due server pubblici gratuiti (HiveMQ ed EMQX), senza account: viaggiano solo i nomi e le carte. Ogni partita resta salvata anche sui vostri telefoni.</p>' +
       '<p class="foot"><button type="button" class="linkbtn accent" data-act="rules">Regole, carte e personaggi</button></p>' + (isWide() ? '</div></div>' : '');
   }
+  function maxLocale() { return ui.frontiera ? K.MAX_ESPANSIONE : K.MAX_PLAYERS; }
   function localSetupHTML() {
     var rows = ui.localNames.map(function (nm, i) {
       return '<div class="row"><input id="ln-' + i + '" class="field" maxlength="20" placeholder="Giocatore ' + (i + 1) + '" value="' + esc(nm) + '" aria-label="Nome del giocatore ' + (i + 1) + '">' +
         (ui.localNames.length > K.MIN_PLAYERS ? '<button type="button" class="icon-btn" data-act="ln-del" data-i="' + i + '" aria-label="Togli il giocatore ' + (i + 1) + '"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-trash"/></svg></button>' : '') + '</div>';
     }).join('');
     return '<header class="topbar"><button class="linkbtn" data-act="lobby">‹ Indietro</button><span class="round">Sullo stesso telefono</span><span class="right">' + TM.bottone() + S.bottone() + '</span></header>' +
-      '<section class="panel"><h2 class="h2">Chi gioca?</h2><p class="muted small" style="margin:0">Da 4 a 7 giocatori, nell\'ordine in cui siete seduti.</p><div class="names">' + rows + '</div>' +
-      (ui.localNames.length < K.MAX_PLAYERS ? '<button type="button" class="btn sm" data-act="ln-add">+ Aggiungi un giocatore</button>' : '') +
+      '<section class="panel"><h2 class="h2">Chi gioca?</h2><p class="muted small" style="margin:0">Da 4 a ' + maxLocale() + ' giocatori, nell\'ordine in cui siete seduti.</p><div class="names">' + rows + '</div>' +
+      (ui.localNames.length < maxLocale() ? '<button type="button" class="btn sm" data-act="ln-add">+ Aggiungi un giocatore</button>' : '') +
       '<div class="row-between"><span class="lab">Personaggi</span>' + segHTML('pg-scelta', ui.scelta ? 1 : 0, PG_SCELTA, 'Come arrivano i personaggi') + '</div>' +
-      '<button type="button" class="btn primary wide" data-act="local-start">Distribuisci ruoli e carte</button>' +
+      espHTML(ui.frontiera) +
+      '<button type="button" class="btn primary wide" data-act="local-start"' + (ui.localNames.length > maxLocale() ? ' disabled' : '') + '>Distribuisci ruoli e carte</button>' +
       '<p class="muted small" style="margin:0">' + (ui.scelta ? 'I ruoli li decide il caso; ognuno sceglie il suo personaggio tra due, in segreto.' : 'Ruoli e personaggi li decide il caso.') +
       ' Lo Sceriffo si scopre subito e comincia lui.</p></section>';
   }
@@ -966,7 +1039,7 @@ html[data-mondo="gangster"] .tavolo .legno { stroke: #b8922a; stroke-width: .7; 
     var share = codiceMostraHTML(ui.gameId) + '<input id="share-url" class="field share" readonly value="' + esc(url) + '" aria-label="Link della partita">' +
       '<div class="btnrow">' + (canShare ? '<button type="button" class="btn primary" data-act="share">Condividi…</button>' : '') +
       '<button type="button" class="btn' + (canShare ? '' : ' primary') + '" data-act="copy">' + (ui.copied ? 'Copiato!' : 'Copia link') + '</button></div>';
-    var body, full = s.seats.length >= K.MAX_PLAYERS, enough = s.seats.length >= K.MIN_PLAYERS;
+    var body, full = s.seats.length >= K.maxGiocatori(s), enough = s.seats.length >= K.MIN_PLAYERS, fr = K.espansione(s, 'frontiera');
     if (seat < 0) {
       body = full ? '<p style="margin:0">Il tavolo è pieno.</p>' :
         '<label class="lab" for="nm">Il tuo nome</label><input id="nm" class="field" maxlength="20" autocomplete="nickname" placeholder="Come ti chiamano?" value="' + esc(ui.name) + '">' +
@@ -974,15 +1047,17 @@ html[data-mondo="gangster"] .tavolo .legno { stroke: #b8922a; stroke-width: .7; 
     } else if (host) {
       body = '<p style="margin:0">Manda il link o il codice agli amici. Servono almeno 4 giocatori: se siete meno, aggiungi dei bot.</p>' + share +
         '<div class="row-between"><span class="lab">Personaggi</span>' + segHTML('pg-scelta', s.opz && s.opz.scelta ? 1 : 0, PG_SCELTA, 'Come arrivano i personaggi') + '</div>' +
+        espHTML(fr) +
         (full ? '' : '<div class="row-between"><span class="lab">Bot</span>' + segHTML('bot-lv', ui.botLv, LEVELS, 'Livello del bot') + '</div>' +
           '<button type="button" class="btn wide" data-act="bot-add"' + (ui.online === 'up' ? '' : ' disabled') + '>+ Aggiungi un bot</button>') +
         '<button type="button" class="btn primary wide" data-act="start"' + (enough && ui.online === 'up' ? '' : ' disabled') + '>' +
         (enough ? 'Inizia con ' + s.seats.length + ' giocatori' : 'Servono almeno ' + K.MIN_PLAYERS + ' giocatori') + '</button>';
     } else {
       body = '<p style="margin:0">Sei seduto. Aspetta che ' + hn(s, s.host) + ' inizi la partita; intanto puoi invitare altri amici.</p>' +
-        '<p class="muted small" style="margin:0">Personaggi: ' + (s.opz && s.opz.scelta ? 'ognuno ne riceve 2 e ne sceglie uno.' : 'a caso.') + '</p>' + share;
+        '<p class="muted small" style="margin:0">Personaggi: ' + (s.opz && s.opz.scelta ? 'ognuno ne riceve 2 e ne sceglie uno.' : 'a caso.') +
+        (fr ? ' Con l\'espansione Città di frontiera.' : '') + '</p>' + share;
     }
-    return top + '<section class="panel">' + fanHTML() + '<h2 class="h2">' + s.seats.length + ' di ' + K.MAX_PLAYERS + ' al tavolo</h2>' + list + body + errHTML() + '</section>';
+    return top + '<section class="panel">' + fanHTML() + '<h2 class="h2">' + s.seats.length + ' di ' + K.maxGiocatori(s) + ' al tavolo</h2>' + list + body + errHTML() + '</section>';
   }
   function onlineGameHTML() {
     if (!ui.game) {
@@ -999,41 +1074,72 @@ html[data-mondo="gangster"] .tavolo .legno { stroke: #b8922a; stroke-width: .7; 
       '<h2 id="sh-t">' + title + '</h2>' + body + (noClose ? '' : '<button type="button" class="btn wide" data-act="close">Chiudi</button>') + '</div></div>';
   }
   // La carta toccata: cosa fa e, se è il tuo turno, su chi giocarla.
+  var TIRI = ['cazzotto', 'colpolungo', 'coltello', 'tascabile', 'tamburo', 'doppietta'], PRESE = ['borseggio', 'lazo', 'pianola', 'ballerina', 'carovana'];
   function cardSheetHTML(s) {
     var P = persp(s), me = P.me, c = ui.card;
-    if (!c || me < 0 || s.hand[me].indexOf(c) < 0) return '';
+    if (!c || me < 0) return '';
     var T = K.typeOf(c), k = K.kindOf(c);
-    var body = '<div class="detail">' + cardHTML(c, { w: 104 }) + '<div><p class="eyebrow">' + (T.blue ? 'Carta blu: resta in gioco' : 'Si gioca e si scarta') + '</p><p class="txt">' + esc(T.text) + '</p>' +
+    if (!T) return '';
+    var inMano = s.hand[me].indexOf(c) >= 0, inGioco = !inMano && T.green && (s.table[me] || []).indexOf(c) >= 0;
+    if (!inMano && !inGioco) return '';
+    var act = inMano ? 'play' : 'usa', pronta = inGioco && K.verdeOk(s, me, c);
+    var tipo = T.green ? (inGioco ? (pronta ? 'Carta verde in gioco: si usa scartandola' : 'Carta verde: si usa dal tuo prossimo turno') : 'Carta verde: va in gioco e si usa dal turno dopo') :
+      T.blue ? 'Carta blu: resta in gioco' : T.extra ? 'Si gioca scartando anche un\'altra carta' : 'Si gioca e si scarta';
+    var body = '<div class="detail">' + cardHTML(c, { w: 104 }) + '<div><p class="eyebrow">' + tipo + '</p><p class="txt">' + esc(T.text) + '</p>' +
       (s.char[me] === 'rovescio' && (k === 'sparo' || k === 'schivata') ? '<p class="muted small">Gina Rovescio può usarla anche come ' + (k === 'sparo' ? 'Schivata!' : 'Sparo!') + '.</p>' : '') + '</div></div>';
     var myTurn = canAct(s, P) && !s.prompt && s.phase === 'play' && s.turn === me;
-    if (!myTurn) return sheetWrap(esc(cfull(c)), body + '<p class="muted small">' + (k === 'schivata' ? 'La usi quando ti sparano.' : 'La potrai giocare nel tuo turno.') + '</p>');
-    var opts = K.playOptions(s, me, c), list = '';
+    var difesa = k === 'schivata' || k === 'capriola' || (inGioco && T.schiva);
+    if (!myTurn || (inGioco && T.schiva)) return sheetWrap(esc(cfull(c)), body + '<p class="muted small">' + (difesa ? 'La usi quando ti sparano.' : inGioco ? 'La potrai usare nel tuo turno.' : 'La potrai giocare nel tuo turno.') + '</p>');
+    var extraHTML = '';
+    if (inMano && T.extra) {
+      var altre = s.hand[me].filter(function (x) { return x !== c; });
+      if (ui.extra && altre.indexOf(ui.extra) < 0) ui.extra = null;
+      extraHTML = '<h3>Scarta anche</h3>' + (altre.length ? '<div class="hand extra">' + altre.map(function (x) { return cardHTML(x, { btn: 'extra', pressed: ui.extra === x }); }).join('') + '</div>' : '<p class="muted small">Non hai altre carte da scartare.</p>');
+    }
+    var errOf = function (m) { if (inMano && T.extra) m.extra = ui.extra || ''; return inMano ? K.playError(s, me, m) : K.usaError(s, me, m); };
     var others = K.aliveList(s).filter(function (q) { return q !== me; });
-    var tgtBtn = function (q, extra, label, sub) {
-      var m = { type: 'play', c: c, target: q }; if (extra) m.pick = extra;
-      var err = K.playError(s, me, m), ch = K.CHAR[s.char[q]];
-      return '<button type="button" class="tgt' + (err ? '' : ' go') + '" data-act="play" data-c="' + c + '" data-t="' + q + '"' + (extra ? ' data-pick="' + extra + '"' : '') + (err ? ' disabled' : '') + '>' +
+    var tgtBtn = function (q, pick, label, sub) {
+      var m = { type: act, c: c, target: q }; if (pick) m.pick = pick;
+      var err = errOf(m), ch = K.CHAR[s.char[q]];
+      return '<button type="button" class="tgt' + (err ? '' : ' go') + '" data-act="' + act + '" data-c="' + c + '" data-t="' + q + '"' + (pick ? ' data-pick="' + pick + '"' : '') + (err ? ' disabled' : '') + '>' +
         '<span class="av" aria-hidden="true">' + ch.art + '</span><span class="t"><b>' + label + '</b><small>' + (err ? esc(err) : sub) + '</small></span></button>';
     };
-    if (K.asBang(s, me, c) || k === 'sfida' || k === 'galera') {
+    var titolo = esc(K.asBang(s, me, c) && inMano ? 'Sparo!' : cname(c)), list = '';
+    if ((inMano && K.asBang(s, me, c)) || k === 'sfida' || k === 'galera' || TIRI.indexOf(k) >= 0) {
       list = others.map(function (q) {
         var d = K.dist(s, me, q);
-        return tgtBtn(q, null, (k === 'sfida' ? 'Sfida ' : k === 'galera' ? 'In Galera ' : 'Spara a ') + hn(s, q), 'a distanza ' + d + ' · ' + Math.max(0, s.hp[q]) + ' punti vita · ' + s.hand[q].length + ' carte in mano');
+        return tgtBtn(q, null, (k === 'sfida' ? 'Sfida ' : k === 'galera' ? 'In Galera ' : K.asBang(s, me, c) && inMano ? 'Spara a ' : 'Colpisci ') + hn(s, q), 'a distanza ' + d + ' · ' + Math.max(0, s.hp[q]) + ' punti vita · ' + s.hand[q].length + ' carte in mano');
       }).join('');
-      return sheetWrap(esc(K.asBang(s, me, c) ? 'Sparo!' : cname(c)), body + '<div class="tgts">' + list + '</div>' + errHTML());
+      return sheetWrap(titolo, body + extraHTML + '<div class="tgts">' + list + '</div>' + errHTML());
     }
-    if (k === 'borseggio' || k === 'lazo') {
+    if (PRESE.indexOf(k) >= 0) {
       list = others.map(function (q) {
         var b = tgtBtn(q, 'hand', hn(s, q) + ': una carta a caso dalla mano', s.hand[q].length + ' carte in mano · a distanza ' + K.dist(s, me, q));
         s.table[q].forEach(function (x) { b += tgtBtn(q, x, hn(s, q) + ': ' + esc(cname(x)), 'in gioco · a distanza ' + K.dist(s, me, q)); });
         return b;
       }).join('');
-      return sheetWrap(esc(cname(c)), body + '<div class="tgts">' + list + '</div>' + errHTML());
+      return sheetWrap(titolo, body + extraHTML + '<div class="tgts">' + list + '</div>' + errHTML());
     }
-    var err = K.playError(s, me, { type: 'play', c: c });
-    var label = T.blue ? (T.weapon && K.weaponOf(s, me) ? 'Metti in gioco (al posto di ' + esc(cname(K.weaponOf(s, me))) + ')' : 'Metti in gioco') : k === 'borraccia' ? 'Bevi' : 'Gioca';
-    return sheetWrap(esc(cname(c)), body + (err ? '<p class="err small">' + esc(err) + '</p>' : '') +
-      '<button type="button" class="btn primary wide" data-act="play" data-c="' + c + '"' + (err || !opts.length ? ' disabled' : '') + '>' + label + '</button>' + errHTML());
+    if (k === 'grappa') {
+      list = K.aliveList(s).map(function (q) { return tgtBtn(q, null, (q === me ? 'Tu' : hn(s, q)) + ' recupera 1 punto vita', Math.max(0, s.hp[q]) + ' punti vita su ' + s.max[q]); }).join('');
+      return sheetWrap(titolo, body + extraHTML + '<div class="tgts">' + list + '</div>' + errHTML());
+    }
+    if (k === 'baruffa') {
+      ui.picks = ui.picks || {};
+      var righe = K.bersagliBaruffa(s, me).map(function (q) {
+        var opz = (s.hand[q].length ? [['hand', 'Dalla mano (' + s.hand[q].length + ')']] : []).concat(s.table[q].map(function (x) { return [x, cname(x)]; }));
+        return '<div class="bar-riga"><b>' + hn(s, q) + '</b><div class="seg" role="group" aria-label="Carta da far scartare a ' + hn(s, q) + '">' + opz.map(function (o) {
+          return '<button type="button" data-act="bpick" data-seat="' + q + '" data-pick="' + o[0] + '" aria-pressed="' + (String(ui.picks[q]) === String(o[0])) + '">' + esc(o[1]) + '</button>';
+        }).join('') + '</div></div>';
+      }).join('');
+      var eB = K.playError(s, me, { type: 'play', c: c, picks: ui.picks, extra: ui.extra || '' });
+      return sheetWrap(titolo, body + extraHTML + '<h3>Che cosa scarta ognuno</h3>' + righe + (eB ? '<p class="muted small">' + esc(eB) + '</p>' : '') +
+        '<button type="button" class="btn primary wide" data-act="baruffa-go" data-c="' + c + '"' + (eB ? ' disabled' : '') + '>Gioca la Baruffa</button>' + errHTML());
+    }
+    var err = errOf({ type: act, c: c });
+    var label = act === 'usa' ? 'Usala' : T.green ? 'Metti in gioco' : T.blue ? (T.weapon && K.weaponOf(s, me) ? 'Metti in gioco (al posto di ' + esc(cname(K.weaponOf(s, me))) + ')' : 'Metti in gioco') : k === 'borraccia' ? 'Bevi' : 'Gioca';
+    return sheetWrap(titolo, body + extraHTML + (err ? '<p class="err small">' + esc(err) + '</p>' : '') +
+      '<button type="button" class="btn primary wide" data-act="' + act + '" data-c="' + c + '"' + (err ? ' disabled' : '') + '>' + label + '</button>' + errHTML());
   }
   function whoSheetHTML(s) {
     var P = persp(s), p = ui.who;
@@ -1042,6 +1148,7 @@ html[data-mondo="gangster"] .tavolo .legno { stroke: #b8922a; stroke-width: .7; 
     var ch = K.CHAR[s.char[p]], me = P.me;
     var body = '<p>' + roleHTML(s, P, p) + ' ' + (s.alive[p] ? hpHTML(s, p, true) : '<b>eliminato</b>') + '</p>' +
       '<p><b>' + ch.art + ' ' + esc(ch.name) + '</b> · ' + esc(ch.text) + '</p>' +
+      (s.char[p] === 'camaleonte' && s.copia && s.copia[p] ? '<p class="muted">Fino al suo prossimo turno ha l\'abilità di <b>' + esc(K.CHAR[s.copia[p]].name) + '</b>: ' + esc(K.CHAR[s.copia[p]].text) + '</p>' : '') +
       (s.alive[p] && me >= 0 && s.alive[me] && me !== p ? '<p class="muted">Lo vedi a distanza ' + K.dist(s, me, p) + '; la tua arma arriva a ' + K.reach(s, me) + '. Ha ' + s.hand[p].length + ' carte in mano.</p>' : '') +
       (s.table[p].length ? '<h3>In gioco</h3><div class="catalog">' + s.table[p].map(function (c) { return '<div class="row">' + cardHTML(c, { w: 44 }) + '<div class="t"><b>' + esc(cname(c)) + '</b>' + esc(K.typeOf(c).text) + '</div></div>'; }).join('') + '</div>' : '');
     return sheetWrap(hn(s, p) + botTag(s, p), body);
@@ -1075,6 +1182,20 @@ html[data-mondo="gangster"] .tavolo .legno { stroke: #b8922a; stroke-width: .7; 
     }).join('');
     return sheetWrap('Storico', items ? '<ul class="log">' + items + '</ul>' : '<p class="muted">Ancora nessuna mossa.</p>');
   }
+  function regoleFrontiera() {
+    var counts = {}, firstOf = {};
+    K.FR.forEach(function (c) { var k = K.kindOf(c); counts[k] = (counts[k] || 0) + 1; if (!firstOf[k]) firstOf[k] = c; });
+    var nuove = Object.keys(K.TYPES).filter(function (k) { return K.TYPES[k].exp === 'frontiera'; }).map(function (k) {
+      return '<div class="row">' + cardHTML(firstOf[k], { w: 44 }) + '<div class="t"><b>' + esc(K.TYPES[k].name) + ' ×' + counts[k] + '</b>' + esc(K.TYPES[k].text) + '</div></div>';
+    }).join('');
+    var copie = Object.keys(counts).filter(function (k) { return !K.TYPES[k].exp; }).map(function (k) { return esc(K.TYPES[k].name) + ' ×' + counts[k]; }).join(', ');
+    var chars = K.CHARS_FR.map(function (c) { return '<div class="row"><span class="ch" aria-hidden="true">' + c.art + '</span><div class="t"><b>' + esc(c.name) + ' · ' + c.hp + ' punti vita</b>' + esc(c.text) + '</div></div>'; }).join('');
+    return '<h3>Espansione: Città di frontiera</h3><p>Si accende prima di cominciare. Aggiunge 40 carte e 15 personaggi e fa giocare fino a 8: in 8 ci sono 2 Vice, 3 Fuorilegge e 2 Rinnegati, e ogni Rinnegato vince solo se resta l\'ultimo.</p>' +
+      '<ul><li><b>Carte verdi</b>: si mettono in gioco come le blu e si usano scartandole, ma solo da un turno successivo. Quelle che schivano si usano anche fuori dal tuo turno, quando ti sparano. Mai due uguali davanti a te.</li>' +
+      '<li>Alcune carte si giocano <b>scartando anche un\'altra carta</b> dalla mano.</li><li>Cazzotto, Colpo lungo e le verdi che colpiscono non contano come Sparo!: si giocano anche dopo il tuo Sparo!.</li></ul>' +
+      '<div class="catalog">' + nuove + '</div><p class="muted small">Più altre copie di carte che ci sono già: ' + copie + '.</p>' +
+      '<h3>I personaggi della Città di frontiera</h3><div class="catalog">' + chars + '</div>';
+  }
   function rulesHTML() {
     var counts = {};
     K.ALL.forEach(function (c) { var k = K.kindOf(c); counts[k] = (counts[k] || 0) + 1; });
@@ -1095,7 +1216,7 @@ html[data-mondo="gangster"] .tavolo .legno { stroke: #b8922a; stroke-width: .7; 
       '<h3>Estrai!</h3><p>Si scopre la prima carta del mazzo e conta il seme: cuori per Botte e Galera, dal 2 al 9 di picche per far esplodere il Candelotto.</p>' +
       '<h3>Morire</h3><p>Chi arriva a 0 punti vita può bere una Borraccia per restare in piedi (non quando restano in 2). Altrimenti è eliminato, scopre il ruolo e scarta tutte le carte.</p>' +
       '<h3>Le carte (80)</h3><div class="catalog">' + cards + '</div>' +
-      '<h3>I personaggi</h3><div class="catalog">' + chars + '</div>');
+      '<h3>I personaggi</h3><div class="catalog">' + chars + '</div>' + regoleFrontiera());
   }
   function delHTML() {
     var g = net ? net.carica(ui.sheetId) : null;
@@ -1128,7 +1249,8 @@ html[data-mondo="gangster"] .tavolo .legno { stroke: #b8922a; stroke-width: .7; 
         var fx = null;
         if (e.t === 'play') fx = e.as === 'sparo' || K.kindOf(e.c) === 'raffica' ? 'fuoco' : K.kindOf(e.c) === 'mercato' ? 'mescola' : 'carta';
         else fx = { sceglie: 'carta', equip: 'compra', miss: 'scarta', hurt: 'errore', heal: 'anima', saved: 'anima', dead: 'evoca', boom: 'fuoco', steal: 'ruba', lazo: 'ruba', rancore: 'ruba', lesta: 'ruba',
-          pick: 'carta', reward: 'moneta', reshuffle: 'mescola', end: 'vittoria', estrai: 'carta', duelShot: 'fuoco', bisok: 'scarta' }[e.t] || null;
+          pick: 'carta', reward: 'moneta', reshuffle: 'mescola', end: 'vittoria', estrai: 'carta', duelShot: 'fuoco', bisok: 'scarta',
+          usa: 'carta', doc: 'fuoco', baratto: 'moneta', baule: 'carta', uncino: 'ruba', copia: 'anima', riflesso: 'carta', taglia: 'moneta' }[e.t] || null;
         if (fx) names.push(fx);
       });
       ui.seenI = lastI;
@@ -1212,7 +1334,8 @@ html[data-mondo="gangster"] .tavolo .legno { stroke: #b8922a; stroke-width: .7; 
     var ora = Date.now(), t = Math.max(ora, FX.libero), key = FX.key;
     if (t - ora > 2200) ms = Math.round(ms * 0.35);
     FX.libero = t + ms;
-    setTimeout(function () { if (FX.key === key) { try { fn(); } catch (e) { /* un effetto non deve mai fermare il gioco */ } } }, t - ora);
+    // niente effetti sopra un foglio aperto (una carta, lo storico, com'è finita)
+    setTimeout(function () { if (FX.key === key && !$layer.innerHTML) { try { fn(); } catch (e) { /* un effetto non deve mai fermare il gioco */ } } }, t - ora);
   }
   function fxCarte(da, a, n, html) {
     for (var j = 0; j < Math.min(n, 3); j++) (function (j) { setTimeout(function () { fxVola(da, a, html, 'carta', 430, 0.1); }, j * 110); })(j);
@@ -1226,11 +1349,29 @@ html[data-mondo="gangster"] .tavolo .legno { stroke: #b8922a; stroke-width: .7; 
         return;
       }
       case 'sceglie': fxPasso(260, function () { fxBotto(p, K.CHAR[e.c].art, 'piccolo'); }); return;
+      case 'usa': {
+        if (k === 'cannoncino') {
+          fxPasso(620, function () { K.aliveList(s).forEach(function (q) { if (q === p) return; fxVola(p, q, '', 'proiettile', 320); setTimeout(function () { fxBotto(q, '💥', 'piccolo'); }, 310); }); });
+          return;
+        }
+        if (e.to != null && ['coltello', 'tascabile', 'tamburo', 'doppietta'].indexOf(k) >= 0) {
+          fxPasso(420, function () { fxVola(p, e.to, k === 'coltello' ? icona('coltello') : '', k === 'coltello' ? 'icona' : 'proiettile', 300); setTimeout(function () { fxBotto(e.to, '💥'); }, 290); });
+          return;
+        }
+        if (e.to != null) { fxPasso(500, function () { fxVola(p, e.to, icona(k), 'icona', 480, 0.18); }); return; }
+        fxPasso(340, function () { fxBotto(p, icona(k), 'piccolo'); });
+        return;
+      }
+      case 'doc': fxPasso(420, function () { fxVola(p, e.to, '', 'proiettile', 300); setTimeout(function () { fxBotto(e.to, '💥'); }, 290); }); return;
+      case 'baratto': case 'riflesso': case 'taglia': if (e.n) fxPasso(300, function () { fxCarte('mazzo', p, e.n, dorso); }); return;
+      case 'baule': fxPasso(420, function () { fxVola(p, 'scarti', cardHTML(e.c, { w: 30 }), 'carta', 400, 0.1); setTimeout(function () { fxCarte('mazzo', p, e.n, dorso); }, 320); }); return;
+      case 'uncino': fxPasso(460, function () { fxVola(e.from, p, cardHTML(e.c, { w: 30 }), 'carta', 460, 0.12); }); return;
+      case 'copia': fxPasso(400, function () { fxBotto(p, K.CHAR[e.c].art); }); return;
       case 'draw': case 'reward': case 'cerotto': if (e.n) fxPasso(300, function () { fxCarte('mazzo', p, e.n, dorso); }); return;
       case 'vuote': fxPasso(300, function () { fxCarte('mazzo', p, 1, dorso); }); return;
       case 'play':
-        if (e.as === 'sparo') {
-          fxPasso(420, function () { fxVola(p, e.to, '', 'proiettile', 300); setTimeout(function () { fxBotto(e.to, '💥'); }, 290); });
+        if (e.as === 'sparo' || k === 'colpolungo' || k === 'cazzotto') {
+          fxPasso(420, function () { fxVola(p, e.to, k === 'cazzotto' ? icona('cazzotto') : '', k === 'cazzotto' ? 'icona' : 'proiettile', 300); setTimeout(function () { fxBotto(e.to, '💥'); }, 290); });
           return;
         }
         if (k === 'raffica' || k === 'bisonti') {
@@ -1380,7 +1521,7 @@ html[data-mondo="gangster"] .tavolo .legno { stroke: #b8922a; stroke-width: .7; 
   function checkJoin(id, s) {
     var j = ui.pendingJoin;
     if (!j || j.id !== id) return;
-    if (s.status !== 'waiting' || K.seatOf(s, ui.myKey) >= 0 || s.seats.length >= K.MAX_PLAYERS) { ui.pendingJoin = null; return; }
+    if (s.status !== 'waiting' || K.seatOf(s, ui.myKey) >= 0 || s.seats.length >= K.maxGiocatori(s)) { ui.pendingJoin = null; return; }
     setTimeout(function () {
       var c = net.carica(id);
       if (ui.pendingJoin !== j || !c || c.status !== 'waiting' || K.seatOf(c, ui.myKey) >= 0) return;
@@ -1416,7 +1557,7 @@ html[data-mondo="gangster"] .tavolo .legno { stroke: #b8922a; stroke-width: .7; 
     var name = (ui.name || '').trim() || 'Giocatore 1';
     LS.set('pp-name', name);
     var id = Stanze.codice();
-    var s = K.newGame({ key: ui.myKey, name: name, scelta: ui.scelta });
+    var s = K.newGame({ key: ui.myKey, name: name, scelta: ui.scelta, exp: { frontiera: ui.frontiera } });
     s.nonce = net.nonce();
     net.aggiungi(id); net.salva(id, s); net.guarda(id); net.pubblica(id, s);
     go('#partita-' + id);
@@ -1505,7 +1646,7 @@ html[data-mondo="gangster"] .tavolo .legno { stroke: #b8922a; stroke-width: .7; 
     rules: function () { ui.sheet = 'rules'; render(); },
     log: function () { ui.sheet = 'log'; render(); },
     who: function (el) { ui.who = +el.dataset.seat; ui.sheet = 'who'; render(); },
-    card: function (el) { ui.card = el.dataset.c; ui.sheet = 'card'; ui.error = ''; S.effetto('click'); render(); },
+    card: function (el) { ui.card = el.dataset.c; ui.sheet = 'card'; ui.error = ''; ui.extra = null; ui.picks = {}; S.effetto('click'); render(); },
     'hide-result': function () { ui.hideResultKey = resultKey(cur()); ui.error = ''; render(); },
     'show-result': function () { ui.hideResultKey = null; render(); },
     share: function () {
@@ -1552,16 +1693,19 @@ html[data-mondo="gangster"] .tavolo .legno { stroke: #b8922a; stroke-width: .7; 
     'bot-add': function () { var s = ui.game; if (s) writeGame(function (c) { return K.addBot(c, ui.botLv, freeBotName(c)); }, { expectV: s.v }); },
     'bot-del': function (el) { var s = ui.game, i = +el.dataset.seat; if (s) writeGame(function (c) { return K.removeBot(c, i); }, { expectV: s.v }); },
     play: function (el) {
-      var m = { type: 'play', c: el.dataset.c };
+      var m = { type: 'play', c: el.dataset.c }, T = K.typeOf(el.dataset.c);
       if (el.dataset.t != null) m.target = +el.dataset.t;
       if (el.dataset.pick) m.pick = el.dataset.pick;
+      if (T && T.extra) m.extra = ui.extra;
       if (play(m)) { ui.sheet = null; render(); }
     },
     end: function () { play({ type: 'end' }); },
     dodge: function () {
       var s = cur(), me = meNow(), pr = s && s.prompt;
       if (!pr) return;
-      var dc = K.dodgeCards(s, me).sort(function (a, b) { return (K.kindOf(a) === 'schivata' ? 0 : 1) - (K.kindOf(b) === 'schivata' ? 0 : 1); });
+      // prima le verdi in gioco, poi Schivata! e Capriola!, poi il resto (Gina Rovescio, Lola Fumo)
+      var rank = function (c) { return s.hand[me].indexOf(c) < 0 ? 0 : K.kindOf(c) === 'schivata' ? 1 : K.kindOf(c) === 'capriola' ? 2 : 3; };
+      var dc = K.dodgeCards(s, me).sort(function (a, b) { return rank(a) - rank(b); });
       play({ type: 'answer', cards: dc.slice(0, pr.need) });
     },
     bang: function () { var s = cur(), me = meNow(), bc = K.bangCards(s, me).sort(function (a, b) { return (K.kindOf(a) === 'sparo' ? 0 : 1) - (K.kindOf(b) === 'sparo' ? 0 : 1); }); play({ type: 'answer', cards: bc.slice(0, 1) }); },
@@ -1575,7 +1719,8 @@ html[data-mondo="gangster"] .tavolo .legno { stroke: #b8922a; stroke-width: .7; 
     'mode-off': function () { ui.mode = null; ui.sel = []; render(); },
     pick: function (el) {
       var c = el.dataset.c, i = ui.sel.indexOf(c), s = cur();
-      var max = ui.mode === 'heal' ? 2 : s && s.prompt && s.prompt.kind === 'discard' ? s.prompt.n : 99;
+      if (ui.mode === 'baule') { play({ type: 'baule', c: c }); return; }
+      var max = ui.mode === 'heal' || ui.mode === 'doc' ? 2 : s && s.prompt && s.prompt.kind === 'discard' ? s.prompt.n : 99;
       if (i >= 0) ui.sel.splice(i, 1); else { ui.sel.push(c); if (ui.sel.length > max) ui.sel.shift(); }
       render();
     },
@@ -1592,7 +1737,7 @@ html[data-mondo="gangster"] .tavolo .legno { stroke: #b8922a; stroke-width: .7; 
       if (ui.route === 'local') { var r = K.rematch(ui.local); if (r.ok) { ui.local = r.state; ui.hideResultKey = null; ui.handOpen = -1; saveLocal(); S.effetto('mescola'); render(); } return; }
       var s = ui.game; if (s && writeGame(function (c) { return K.rematch(c); }, { expectV: s.v })) S.effetto('mescola');
     },
-    'ln-add': function () { readNames(); if (ui.localNames.length < K.MAX_PLAYERS) ui.localNames.push(''); LS.set('pp-lnames', JSON.stringify(ui.localNames)); render(); },
+    'ln-add': function () { readNames(); if (ui.localNames.length < maxLocale()) ui.localNames.push(''); LS.set('pp-lnames', JSON.stringify(ui.localNames)); render(); },
     'ln-del': function (el) { readNames(); ui.localNames.splice(+el.dataset.i, 1); LS.set('pp-lnames', JSON.stringify(ui.localNames)); render(); },
     'bot-n': function (el) { ui.botN = +el.dataset.v; LS.set('pp-botn', String(ui.botN)); render(); },
     'bot-lv': function (el) { ui.botLv = el.dataset.v; LS.set('pp-botlv', ui.botLv); render(); },
@@ -1604,9 +1749,30 @@ html[data-mondo="gangster"] .tavolo .legno { stroke: #b8922a; stroke-width: .7; 
       else render();
     },
     'scegli-pg': function (el) { play({ type: 'personaggio', c: el.dataset.c }); },
+    'pg-exp': function (el) {
+      var v = el.dataset.v === '1', g = ui.route === 'game' ? ui.game : null;
+      ui.frontiera = v; LS.set('pp-frontiera', v ? '1' : '0');
+      if (!v && ui.botN > 6) { ui.botN = 6; LS.set('pp-botn', '6'); }
+      if (g && g.status === 'waiting' && K.seatOf(g, ui.myKey) === g.host) writeGame(function (c) { return K.opzioni(c, { exp: { frontiera: v } }); }, { expectV: g.v });
+      else { if (ui.route === 'local') readNames(); render(); }
+    },
+    usa: function (el) {
+      var m = { type: 'usa', c: el.dataset.c };
+      if (el.dataset.t != null) m.target = +el.dataset.t;
+      if (el.dataset.pick) m.pick = el.dataset.pick;
+      if (play(m)) { ui.sheet = null; render(); }
+    },
+    extra: function (el) { ui.extra = ui.extra === el.dataset.c ? null : el.dataset.c; render(); },
+    bpick: function (el) { ui.picks = ui.picks || {}; ui.picks[el.dataset.seat] = el.dataset.pick; render(); },
+    'baruffa-go': function (el) { if (play({ type: 'play', c: el.dataset.c, picks: ui.picks || {}, extra: ui.extra })) { ui.sheet = null; render(); } },
+    baratto: function () { play({ type: 'baratto' }); },
+    'doc-go': function (el) { play({ type: 'doc', cards: ui.sel.slice(), target: +el.dataset.t }); },
+    uncino: function (el) { play({ type: 'answer', pick: el.dataset.c || null }); },
+    camaleonte: function (el) { play({ type: 'answer', pick: el.dataset.c }); },
+    'dodge-c': function (el) { play({ type: 'answer', cards: [el.dataset.c] }); },
     'bot-start': function () {
       var me = (ui.name || '').trim() || 'Tu';
-      ui.bot = K.startBots([me].concat(BOT_NAMES.slice(0, ui.botN)), ui.botLv, { scelta: ui.scelta });
+      ui.bot = K.startBots([me].concat(BOT_NAMES.slice(0, ui.botN)), ui.botLv, opzEsp());
       ui.hideResultKey = null; saveBot(); S.effetto('mescola');
       go('#computer');
     },
@@ -1614,7 +1780,8 @@ html[data-mondo="gangster"] .tavolo .legno { stroke: #b8922a; stroke-width: .7; 
     'local-start': function () {
       readNames();
       var names = ui.localNames.map(function (nm, i) { return (nm || '').trim() || 'Giocatore ' + (i + 1); });
-      ui.local = K.startLocal(names, { scelta: ui.scelta }); ui.hideResultKey = null; ui.handOpen = -1; saveLocal(); S.effetto('mescola'); render();
+      if (names.length > maxLocale()) return;
+      ui.local = K.startLocal(names, opzEsp()); ui.hideResultKey = null; ui.handOpen = -1; saveLocal(); S.effetto('mescola'); render();
     },
     'local-reset': function () { ui.local = null; ui.handOpen = -1; saveLocal(); ui.hideResultKey = null; if (ui.route === 'local') render(); else go('#locale'); }
   };

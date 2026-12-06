@@ -6,13 +6,13 @@ var K = require('../motore.js');
 var B = require('../bot.js');
 
 function seeded(seed) { var x = seed >>> 0; return function () { x = (x * 1664525 + 1013904223) >>> 0; return x / 4294967296; }; }
-function play(levels, seed) {
+function play(levels, seed, opz) {
   K._setRng(seeded(seed));
   var rnd = seeded(seed * 13 + 1);
-  var s = K.startLocal(levels.map(function (l, i) { return l + i; }));
+  var s = K.startLocal(levels.map(function (l, i) { return l + i; }), opz);
   var guard = 0;
   while (s.status === 'playing' && guard++ < 8000) {
-    var a = K.nextActor(s);
+    var w = K.waitingFor(s), a = w[0];
     var m = B.mossa(s, a, levels[a], rnd);
     var r = K.act(s, a, m);
     if (!r.ok) throw new Error(levels[a] + ' (' + s.role[a] + '): ' + r.error + ' ' + JSON.stringify(m) + ' prompt ' + JSON.stringify(s.prompt));
@@ -48,6 +48,29 @@ for (var g = 0; g < N; g++) {
   var s = play(lv, 50000 + g);
   if (s.status === 'gameOver') { teams[s.result.team]++; turns += s.turnNo; ok++; }
 }
+// Città di frontiera: partite da 4 a 8 con tutti i livelli insieme, devono finire senza mosse rifiutate
+var fr = { S: 0, F: 0, R: 0 }, frOk = 0, frN = Math.round(N / 2), frT = 0, lvAll = ['facile', 'medio', 'difficile'];
+for (g = 0; g < frN; g++) {
+  var np8 = 4 + (g % 5), lv8 = [];
+  for (i = 0; i < np8; i++) lv8.push(lvAll[(i + g) % 3]);
+  var s8 = play(lv8, 70000 + g, { scelta: true, exp: { frontiera: true } });
+  if (s8.status === 'gameOver') { fr[s8.result.team]++; frOk++; frT += s8.turnNo; }
+}
+assert.ok(frOk >= frN * 0.97, 'le partite con Città di frontiera finiscono: ' + frOk + '/' + frN);
+// con l'espansione il difficile batte ancora il facile
+var cmpFr = (function () {
+  var st = { difficile: { seats: 0, wins: 0 }, facile: { seats: 0, wins: 0 } };
+  for (var g2 = 0; g2 < frN; g2++) {
+    var np2 = 4 + (g2 % 5), lv2 = [];
+    for (var i2 = 0; i2 < np2; i2++) lv2.push((i2 + g2) % 2 ? 'difficile' : 'facile');
+    var s2 = play(lv2, 90000 + g2, { exp: { frontiera: true } });
+    if (s2.status !== 'gameOver') continue;
+    lv2.forEach(function (l, p) { st[l].seats++; if (s2.result.winners.indexOf(p) >= 0) st[l].wins++; });
+  }
+  return { a: st.difficile.wins / st.difficile.seats, b: st.facile.wins / st.facile.seats };
+})();
+assert.ok(cmpFr.a > cmpFr.b, 'con Città di frontiera il difficile deve vincere più spesso del facile');
+out.push('Città di frontiera: ' + frOk + '/' + frN + ' partite finite (S ' + fr.S + ', F ' + fr.F + ', R ' + fr.R + ', turni medi ' + Math.round(frT / frOk) + '); difficile ' + Math.round(cmpFr.a * 100) + '% contro facile ' + Math.round(cmpFr.b * 100) + '%');
 K._setRng(null);
 console.log(out.join('\n'));
 console.log('tutti difficili: vincono Sceriffo e Vice ' + teams.S + ', Fuorilegge ' + teams.F + ', Rinnegato ' + teams.R + ' su ' + ok + '; turni medi ' + Math.round(turns / ok));
