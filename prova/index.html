@@ -50,8 +50,13 @@ h2 { font: 24px/1.1 var(--font-display); margin: 0; font-weight: 400; }
 .tondo svg { width: 21px; height: 21px; }
 #snd:empty { display: none; }
 .livello { display: flex; align-items: center; gap: 8px; height: 44px; padding: 0 13px 0 5px; border-radius: 999px; border: 1px solid var(--line); background: var(--panel); cursor: pointer; font-weight: 700; font-size: 14px; white-space: nowrap; }
-.anello { --p: 0%; width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center; background: conic-gradient(var(--saffron) var(--p), #3b4784 0); flex: none; }
-.anello span { width: 26px; height: 26px; border-radius: 50%; background: var(--panel); display: grid; place-items: center; font: 15px/1 var(--font-display); color: var(--saffron); }
+.anello { --p: 0%; width: 38px; height: 38px; border-radius: 50%; display: grid; place-items: center; background: conic-gradient(var(--saffron) var(--p), #3b4784 0); flex: none; }
+.anello .faccia { width: 32px; height: 32px; border-radius: 50%; background: #283161; display: grid; place-items: center; overflow: hidden; }
+.anello .faccia .av { width: 32px; height: 32px; margin-top: 3px; }
+.livello .num { position: absolute; right: -5px; bottom: -4px; min-width: 18px; height: 18px; padding: 0 4px; border-radius: 9px; background: var(--saffron); color: var(--on-saffron); font: 700 11px/18px var(--font-body); text-align: center; box-shadow: 0 0 0 2px var(--panel); }
+.evolve { display: grid; justify-items: center; gap: 10px; text-align: center; padding: 6px 0 4px; }
+.evolve .fig { width: 170px; height: 198px; border-radius: 22px; background: radial-gradient(circle at 50% 62%, #3a4590, #1b2246 72%); }
+.evolve p { margin: 0; color: #dcdcef; }
 .livello .sv { position: relative; }
 .livello .punto { position: absolute; top: -2px; right: -2px; width: 10px; height: 10px; border-radius: 50%; background: var(--saffron); box-shadow: 0 0 0 2px var(--panel); }
 
@@ -214,7 +219,7 @@ footer a { color: var(--muted); }
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg>
       </button>
       <span id="snd"></span>
-      <button type="button" class="livello" id="apri-profilo" aria-label="Il tuo profilo"><span class="sv"><span class="anello"><span>1</span></span></span><span class="lv">Livello 1</span></button>
+      <button type="button" class="livello" id="apri-profilo" aria-label="Il tuo profilo"><span class="sv"><span class="anello"><span class="faccia"></span></span><b class="num">1</b></span><span class="lv">Livello 1</span></button>
     </div>
   </div>
 </header>
@@ -244,6 +249,7 @@ footer a { color: var(--muted); }
 <div id="avviso" role="status" aria-live="polite"></div>
 <script src="lib/ambiente.js"></script>
 <script src="lib/profilo.js"></script>
+<script src="lib/avatar.js"></script>
 <script src="lib/conti.js"></script>
 <script src="lib/suoni.js"></script>
 <script src="lib/partite.js"></script>
@@ -389,7 +395,11 @@ var FILTRI = [['tutti', 'Tutti'], ['due', 'In due'], ['gruppo', 'In 3 o più'], 
     if (!window.Profilo) return;
     var r = Profilo.riepilogo(), b = $('apri-profilo');
     b.querySelector('.anello').style.setProperty('--p', Math.round(r.progresso * 100) + '%');
-    b.querySelector('.anello span').textContent = r.livello;
+    b.querySelector('.num').textContent = r.livello;
+    if (window.Avatar) {   // la faccia dell'avatar nell'anello (ridisegnata solo se cambia, così non si interrompe il respiro)
+      var cod = Avatar.codice(Avatar.mio(r)), f = b.querySelector('.faccia');
+      if (f.getAttribute('data-d') !== cod) { f.innerHTML = Avatar.svg(cod, { testa: true }); f.setAttribute('data-d', cod); }
+    }
     b.querySelector('.lv').textContent = 'Livello ' + r.livello;
     b.setAttribute('aria-label', 'Il tuo profilo: livello ' + r.livello + ', ' + r.titolo);
     var p = b.querySelector('.punto');
@@ -490,7 +500,26 @@ var FILTRI = [['tutti', 'Tutti'], ['due', 'In due'], ['gruppo', 'In 3 o più'], 
     var resto = $('lista-partite').querySelector('.via');
     if (resto) resto.focus(); else if ($('cestino').querySelector('button')) $('cestino').querySelector('button').focus();
   }
+  // annunci dell'avatar: è arrivato, si è evoluto, ha sbloccato qualcosa
+  function annuncia(testo, etichetta) {
+    annullo = null;
+    clearTimeout(timer);
+    $('avviso').innerHTML = '<div class="avviso"><span>' + esc(testo) + '</span><button type="button" data-c="avatar">' + esc(etichetta) + '</button></div>';
+    timer = setTimeout(function () { $('avviso').innerHTML = ''; }, 9000);
+  }
+  function festeggia() {
+    if (!window.Avatar || !window.Profilo || aperto === 'evoluzione') return;
+    var nv = Avatar.novita();
+    if (nv.primo) { Avatar.visto(); annuncia('Novità: hai un avatar! Cresce con i livelli e si veste con quello che sblocchi.', 'Guardalo'); return; }
+    if (nv.evoluzione != null) { Avatar.visto(); ui.nuoveAvatar = nv.nuove || []; apri('evoluzione'); return; }
+    if (nv.nuove && nv.nuove.length) {
+      Avatar.visto();
+      var nomi = nv.nuove.map(function (x) { return x.nome + (x.tipo === 'reazioni' ? ' (reazione)' : ''); });
+      annuncia('Sbloccato per il tuo avatar: ' + (nomi.length > 3 ? nomi.slice(0, 3).join(', ') + ' e altre ' + (nomi.length - 3) : nomi.join(', ')) + '.', 'Vedi');
+    }
+  }
   $('avviso').addEventListener('click', function (e) {
+    if (e.target.closest('[data-c="avatar"]')) { clearTimeout(timer); $('avviso').innerHTML = ''; apri('profilo'); return; }
     if (!e.target.closest('[data-c="annulla"]') || !annullo) return;
     Partite.rimetti(annullo); annullo = null; clearTimeout(timer); $('avviso').innerHTML = '';
   });
@@ -506,17 +535,25 @@ var FILTRI = [['tutti', 'Tutti'], ['due', 'In due'], ['gruppo', 'In 3 o più'], 
   if (window.Partite) Partite.avvia('', disegnaPartite);
 
   /* ---------- fogli: profilo e ricerca ---------- */
-  var strato = $('strato'), aperto = null, primaDi = null;
+  var strato = $('strato'), aperto = null, primaDi = null, ui = { nuoveAvatar: [] };
   function testa(t) { return '<div class="f-testa"><h2 id="f-tit">' + t + '</h2><button type="button" class="tondo" data-chiudi aria-label="Chiudi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>'; }
   function apri(quale, alConto) {
     if (!aperto) primaDi = document.activeElement;
     aperto = quale;
     if (quale === 'profilo') {
       strato.innerHTML = '<div class="velo" data-chiudi><div class="foglio" role="dialog" aria-modal="true" aria-labelledby="f-tit">' + testa('Il tuo profilo') +
-        '<div id="profilo-box"></div><div class="app-box" id="app-box" hidden></div></div></div>';
+        '<div id="avatar-box"></div><div id="profilo-box"></div><div class="app-box" id="app-box" hidden></div></div></div>';
       disegnaProfilo();
       disegnaApp();
       if (alConto) { var c = strato.querySelector('.pf-conto'); if (c) c.scrollIntoView({ block: 'center' }); }
+    } else if (quale === 'evoluzione') {
+      var r = Profilo.riepilogo(), k = Avatar.forma(r.livello), N = Avatar.FORME[k + 1];
+      strato.innerHTML = '<div class="velo" data-chiudi><div class="foglio" role="dialog" aria-modal="true" aria-labelledby="f-tit">' + testa('Il tuo avatar è cresciuto!') +
+        '<div class="evolve"><div class="fig">' + Avatar.svg(Avatar.mio(r), { anim: 'evolve', viso: 'ride' }) + '</div>' +
+        '<p>Al livello ' + r.livello + ' è diventato ' + Avatar.FORME[k].un + ' <b>' + esc(Avatar.FORME[k].nome) + '</b>.' + (N ? ' Al livello ' + N.da + ' cambierà ancora.' : ' È la sua forma più grande.') + '</p>' +
+        (ui.nuoveAvatar.length > 6 ? '<p>E hai sbloccato ' + ui.nuoveAvatar.length + ' cose nuove: colori, cappelli, accessori, oggetti e reazioni.</p>' :
+          ui.nuoveAvatar.length ? '<p>E hai sbloccato: ' + esc(ui.nuoveAvatar.map(function (x) { return x.nome; }).join(', ')) + '.</p>' : '') +
+        '<button type="button" class="btn pieno" data-c="personalizza">Personalizzalo</button></div></div></div>';
     } else {
       strato.innerHTML = '<div class="velo" data-chiudi><div class="foglio" role="dialog" aria-modal="true" aria-labelledby="f-tit">' + testa('Cerca un gioco') +
         '<label for="cerca" style="position:absolute;left:-9999px">Nome del gioco, o quanti siete</label><input id="cerca" class="cerca-campo" type="search" placeholder="Per esempio: Visioni, in due, carte" autocomplete="off" enterkeyhint="go">' +
@@ -533,7 +570,10 @@ var FILTRI = [['tutti', 'Tutti'], ['due', 'In due'], ['gruppo', 'In 3 o più'], 
     if (location.hash === '#profilo') history.replaceState(null, '', location.pathname + location.search);
     if (primaDi && primaDi.focus) primaDi.focus();
   }
-  strato.addEventListener('click', function (e) { if (e.target.classList.contains('velo') || e.target.closest('button[data-chiudi]')) chiudi(); });
+  strato.addEventListener('click', function (e) {
+    if (e.target.closest('[data-c="personalizza"]')) { apri('profilo'); return; }
+    if (e.target.classList.contains('velo') || e.target.closest('button[data-chiudi]')) chiudi();
+  });
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && aperto) chiudi(); });
   $('apri-profilo').addEventListener('click', function () { apri('profilo'); });
   $('apri-cerca').addEventListener('click', function () { apri('cerca'); });
@@ -542,6 +582,7 @@ var FILTRI = [['tutti', 'Tutti'], ['due', 'In due'], ['gruppo', 'In 3 o più'], 
     var el = $('profilo-box');
     if (!el || !window.Profilo) return;
     var vecchio = el.querySelector('.cn-email input'), scritto = vecchio ? vecchio.value : '', fuoco = vecchio && document.activeElement === vecchio;
+    if (window.Avatar) Avatar.editor($('avatar-box'));
     Profilo.disegna(el);
     if (window.Conti) Conti.disegna(el.querySelector('.pf-conto'));
     var nuovo = el.querySelector('.cn-email input');
@@ -590,10 +631,21 @@ var FILTRI = [['tutti', 'Tutti'], ['due', 'In due'], ['gruppo', 'In 3 o più'], 
     if (r.userChoice) r.userChoice.then(function (s) { if (s && s.outcome === 'accepted') { richiesta = null; disegnaApp(); } });
   });
 
+  // solo sul sito di prova: ?livello=100 porta il profilo a quel livello con tutto sbloccato (per provare l'avatar)
+  (function () {
+    var n = null;
+    try { n = new URLSearchParams(location.search).get('livello'); } catch (e) { n = null; }
+    if (!n || !window.SALA || !SALA.prova || !window.Profilo || !Profilo.livelloDiProva) return;
+    if (window.Avatar && Avatar.novita().primo) Avatar.visto(); // così dopo il salto si vede l'evoluzione
+    Profilo.livelloDiProva(n);
+    history.replaceState(null, '', location.pathname + location.hash);
+  })();
+
   /* ---------- tutto insieme, e quando si torna alla pagina ---------- */
   function aggiorna() {
     disegnaLivello(); disegnaSfide(); disegnaSalva();
     if (aperto === 'profilo') disegnaProfilo();
+    festeggia();
   }
   aggiorna();
   if (window.Conti) Conti.ascolta(aggiorna);
