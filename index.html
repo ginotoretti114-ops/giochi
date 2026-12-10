@@ -257,6 +257,8 @@ footer a { color: var(--muted); }
 // (i più nuovi in cima); per «Le tue partite» aggiungilo anche a DEF in lib/partite.js.
 // min e max: quanti giocatori; minuti: durata; bot: si gioca anche contro il computer; telefono: anche sullo stesso telefono.
 var GIOCHI = [
+  { cartella: 'ludo', nome: 'Ludo', min: 2, max: 4, minuti: '20–40', bot: true, telefono: true, nuovo: true,
+    descrizione: 'Il classico delle pedine e del dado: col 6 esci, chi ti raggiunge ti mangia. Vince chi porta per primo a casa tutte e quattro le pedine.' },
   { cartella: 'due-imperi', nome: 'Due Imperi', min: 2, max: 2, minuti: '30', bot: true, telefono: true, nuovo: true,
     descrizione: 'In tre ere costruisci la tua civiltà antica: risorse, scienza, eserciti e meraviglie. Vinci con la supremazia o ai punti.' },
   { cartella: 'cupole', nome: 'Cupole', min: 2, max: 2, minuti: '20', bot: true, telefono: true, nuovo: true,
@@ -282,10 +284,10 @@ var GIOCHI = [
 ];
 // le file di suggerimenti
 var FILE = [
-  { titolo: 'Testa a testa, in due', giochi: ['due-imperi', 'cupole', 'gran-bazar', 'sette-stelle', 'valanga'] },
-  { titolo: 'Per le serate in tanti', giochi: ['visioni', 'polvere-e-piombo', 'stalla-matta', 'piccante', 'sottozero', 'valanga'] },
+  { titolo: 'Testa a testa, in due', giochi: ['due-imperi', 'ludo', 'cupole', 'gran-bazar', 'sette-stelle', 'valanga'] },
+  { titolo: 'Per le serate in tanti', giochi: ['visioni', 'polvere-e-piombo', 'stalla-matta', 'piccante', 'sottozero', 'valanga', 'ludo'] },
   { titolo: 'Partite veloci', giochi: ['sette-stelle', 'cupole', 'valanga', 'sottozero', 'gran-bazar'] },
-  { titolo: 'Sfida il computer', giochi: ['due-imperi', 'diavolerie', 'stalla-matta', 'valanga', 'polvere-e-piombo', 'sette-stelle', 'cupole', 'visioni'] }
+  { titolo: 'Sfida il computer', giochi: ['ludo', 'due-imperi', 'diavolerie', 'stalla-matta', 'valanga', 'polvere-e-piombo', 'sette-stelle', 'cupole', 'visioni'] }
 ];
 var FILTRI = [['tutti', 'Tutti'], ['due', 'In due'], ['gruppo', 'In 3 o più'], ['bot', 'Contro il computer'], ['nuovi', 'Novità']];
 

@@ -45,6 +45,9 @@ https://ginotoretti114-ops.github.io/giochi/
 - **Due Imperi** (`due-imperi/`): per due, tre ere di carte a strati per costruire una civiltà antica: risorse e
   commercio, scienza, eserciti, 12 meraviglie e 10 gettoni progresso; vittoria militare, scientifica o ai punti.
   Online, sullo stesso telefono o contro il computer.
+- **Ludo** (`ludo/`): da 2 a 4 giocatori, il classico delle pedine e del dado: col 6 si esce dalla base, chi arriva
+  sulle pedine degli altri le rimanda a casa, vince chi porta per primo al centro tutte e quattro le sue. Online,
+  sullo stesso telefono o contro il computer (da 1 a 3 bot).
 
 Tutte le pagine hanno musica di sottofondo ed effetti sonori, con un pulsante per scegliere tra musica ed
 effetti, solo effetti o niente (la scelta vale per tutti i giochi).
@@ -99,13 +102,13 @@ Non c'è niente da compilare: quello che finisce sul ramo `main` va online da so
 2. Aggiungi una voce all'array `GIOCHI` in `index.html` (e, se serve, nelle file `FILE`) e una a `DEF` in `lib/partite.js`.
 3. Tutti i giochi stanno sullo stesso sito, quindi condividono la memoria del browser:
    - usa un prefisso tuo per `localStorage` (Gran Bazar usa `gb-…`, Sottozero `sz-…`, Piccante `pc-…`,
-     Diavolerie `dv-…`, Sette Stelle `ss-…`, Polvere e Piombo `pp-…`, Stalla Matta `sm-…`, Valanga `va-…`, Visioni `vi-…`, Cupole `cu-…`, Due Imperi `di-…`; la scelta dell'audio è `sala-audio`, comune a tutti);
+     Diavolerie `dv-…`, Sette Stelle `ss-…`, Polvere e Piombo `pp-…`, Stalla Matta `sm-…`, Valanga `va-…`, Visioni `vi-…`, Cupole `cu-…`, Due Imperi `di-…`, Ludo `lu-…`; la scelta dell'audio è `sala-audio`, comune a tutti);
    - per l'online usa argomenti MQTT tuoi (Gran Bazar usa `granbazar/v1/<partita>/state`, Sottozero `sottozero/v1/…`,
      Piccante `piccante/v1/…`, Diavolerie `diavolerie/v1/…`, Sette Stelle `settestelle/v1/…`, Polvere e Piombo `polvereepiombo/v1/…`,
-     Stalla Matta `stallamatta/v1/…`, Valanga `valanga/v1/…`, Visioni `visioni/v1/…`, Cupole `cupole/v1/…`, Due Imperi `dueimperi/v1/…`).
+     Stalla Matta `stallamatta/v1/…`, Valanga `valanga/v1/…`, Visioni `visioni/v1/…`, Cupole `cupole/v1/…`, Due Imperi `dueimperi/v1/…`, Ludo `ludo/v1/…`).
 4. Per un gioco online a turni conviene partire da `lib/stanze.js`, come fa Sottozero.
 5. Per i suoni includi `../lib/suoni.js`, scegli la musica con `Suoni.tema('nome')` (temi: `sala`, `bazar`,
-   `sottozero`, `piccante`, `diavolerie`, `settestelle`, `polvere`, `stalla`, `valanga`, `visioni`, `cupole`, `dueimperi`; per aggiungerne uno basta una voce in `THEMES`), metti il pulsante con
+   `sottozero`, `piccante`, `diavolerie`, `settestelle`, `polvere`, `stalla`, `valanga`, `visioni`, `cupole`, `dueimperi`, `ludo`; per aggiungerne uno basta una voce in `THEMES`), metti il pulsante con
    `Suoni.bottone()` e suona gli effetti con `Suoni.effetto('carta')` o `Suoni.sequenza([...])`
    (effetti: `click`, `carta`, `mescola`, `dadi`, `anima`, `moneta`, `compra`, `evoca`, `ruba`, `scarta`, `turno`,
    `vittoria`, `errore`, `punti`, `fuoco`). I browser fanno partire l'audio solo dopo il primo tocco sulla pagina.
@@ -188,7 +191,7 @@ con la classe `t-pannello`.
 Ogni gioco ha anche dei «mondi», temi solo suoi che cambiano ambientazione e nomi ma non le regole: Gran Bazar
 «Porto dei pirati» e «Mercatino di Natale», Sottozero «Vulcano» e «Acquario», Piccante «Laboratorio pazzo» e «Draghi»,
 Sette Stelle «Spazio» e «Luna park», Polvere e Piombo «Samurai», «Pirati» e «Gangster», Stalla Matta «Fondale» e
-«Peluche», Valanga «Caramelle» (Visioni, Cupole e Due Imperi per ora non ne hanno, e quindi non hanno la tavolozza). Stanno in `<gioco>/mondi.js` (nel `<head>` dopo `lib/temi.js`), che li dichiara con
+«Peluche», Valanga «Caramelle» (Visioni, Cupole, Due Imperi e Ludo per ora non ne hanno, e quindi non hanno la tavolozza). Stanno in `<gioco>/mondi.js` (nel `<head>` dopo `lib/temi.js`), che li dichiara con
 `Temi.mondi({ chiave: '<prefisso>mondo', lista })` e dà i nomi del mondo: il gioco li cambia nel testo già pronto
 (`parole()` attorno a `innerHTML`, in un solo passaggio e con parole dello stesso genere e della stessa iniziale, così
 le frasi restano giuste) e usa i disegni o le emoji del mondo. Un mondo veste l'interfaccia col suo tema base
@@ -298,6 +301,17 @@ stanno in `attesa`. I bot (`DueImperiBot` in `due-imperi/bot.js`) vedono solo `D
 se sono gilde): il medio dà un valore a ogni mossa (anche quello che toglie e apre all'avversario), il difficile prova le
 mosse migliori giocando più volte fino in fondo, con le carte coperte indovinate a caso.
 
+## Ludo
+
+Le regole classiche del gioco delle pedine (`ludo/motore.js`), con grafica nostra: tabellone 15×15 disegnato in SVG,
+52 caselle di giro, una colonna di casa di 5 caselle per colore e il triangolo al centro. In due si gioca rosso contro
+giallo, in tre rosso, verde e giallo. Col 6 si esce sulla partenza del proprio colore e si tira di nuovo (al terzo 6 di
+fila il turno passa); si ritira anche dopo aver mangiato o portato una pedina a casa, dove si entra solo col numero
+esatto. Sulle 4 partenze e sulle 4 stelle non si mangia. Se si può muovere una sola pedina, si muove da sola. Il
+tabellone gira in modo che il tuo colore stia in basso a sinistra (sullo stesso telefono resta fermo) e le pedine
+saltellano casella per casella. I bot (`LudoBot` in `ludo/bot.js`) danno un valore a ogni mossa: uscire, mangiare,
+mettersi al sicuro, scappare dalle pedine che stanno dietro; il facile muove a caso.
+
 ## Collaudo
 
 ```
@@ -322,6 +336,8 @@ node cupole/test/motore.test.js                # muovere, costruire, vittorie, i
 node cupole/test/bot.test.js                   # vittorie e blocchi, livelli in ordine di forza (con e senza poteri)
 node due-imperi/test/motore.test.js            # carte, disposizioni, costi, esercito, scienza, meraviglie, ere, punti + 400 partite
 node due-imperi/test/bot.test.js               # bot che non sbirciano, supremazie, livelli in ordine di forza
+node ludo/test/motore.test.js                  # uscire col 6, mangiare, caselle sicure, colonna di casa, tre 6 + 400 partite
+node ludo/test/bot.test.js                     # i bot dei tre livelli uno contro l'altro, in due e in quattro
 node lib/test/profilo.test.js                  # esperienza, medaglie, sfide del giorno e unione tra dispositivi
 node lib/test/stanze.test.js                   # codici delle partite online: come nascono, si leggono e si mostrano
 PARTITE=3000 node gran-bazar/test/motore.test.js
