@@ -130,6 +130,10 @@
     cupole: { bpm: 96, steps: 8, root: 62, scale: [0, 1, 4, 5, 7, 8, 10], prog: [[0, 4, 7], [-2, 1, 5], [-4, 0, 3], [-5, -1, 2]],
       bass: [1, 0, 0, 1, 0, 0, 5, 0], arp: [0, 1, 2, 1, 0, 2, 1, null], drums: ['k', '', 'h', '', 's', '', 'h', ''],
       lead: { type: 'triangle', gain: 0.2, decay: 0.35 }, arpI: { type: 'triangle', gain: 0.13, decay: 0.22 }, bassI: { type: 'triangle', gain: 0.42, decay: 0.4 }, mel: 0.42 },
+    // Ludo: giocoso e in maggiore, a passo di pedina, con un campanello.
+    ludo: { bpm: 112, steps: 8, root: 60, scale: [0, 2, 4, 5, 7, 9, 11], prog: [[0, 4, 7], [5, 9, 12], [-3, 0, 4], [7, 11, 14]],
+      bass: [1, 0, 5, 0, 1, 0, 5, 0], arp: [0, null, 1, 2, null, 1, 2, null], drums: ['k', '', 'h', '', 's', '', 'h', 'h'],
+      lead: { type: 'triangle', gain: 0.26, decay: 0.3 }, arpI: { type: 'sine', gain: 0.14, decay: 0.2 }, bassI: { type: 'triangle', gain: 0.42, decay: 0.28 }, mel: 0.5, bell: true },
     // Due Imperi: marcia antica, solenne (dorico), con tamburi bassi.
     dueimperi: { bpm: 84, steps: 8, root: 57, scale: [0, 2, 3, 5, 7, 9, 10], prog: [[0, 3, 7], [-2, 2, 5], [-4, 0, 3], [-5, -2, 2]],
       bass: [1, 0, 1, 0, 5, 0, 1, 0], arp: [0, null, 1, null, 2, null, 1, null], drums: ['k', '', 'd', 'k', 's', '', 'd', ''],
