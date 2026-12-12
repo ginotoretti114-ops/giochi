@@ -60,7 +60,9 @@
     // i giochi sulla TV (lib/tv.js): lo stato lo pubblica lo schermo, i telefoni lo ricordano come lib/stanze.js
     scarabocchi: { mem: 'sc-', topic: 'scarabocchi/v1', js: ['motore.js'], K: 'Scarabocchi',
       chi: function (K, g) { return K.waitingFor(g); }, fase: function (g) { return g.fase === 'spettacolo' ? 'Lo spettacolo' : 'Pagina ' + (g.giro + 1); },
-      mio: function (g) { return g.fase === 'spettacolo' ? 'Tocca a te sfogliare' : 'Tocca a te'; } }
+      mio: function (g) { return g.fase === 'spettacolo' ? 'Tocca a te sfogliare' : 'Tocca a te'; } },
+    sintonia: { mem: 'si-', topic: 'sintonia/v1', js: ['motore.js'], K: 'Sintonia',
+      chi: function (K, g) { return K.waitingFor(g); }, fase: function (g) { return g.spareggio ? 'Spareggio' : 'Turno ' + g.round; } }
   };
 
   /* il riassunto di una partita: modo 'online' | 'locale' | 'bot', io = il mio posto (-1 se non sono seduto) */

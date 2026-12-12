@@ -1,0 +1,349 @@
+<!DOCTYPE html>
+<html lang="it" data-stili="no">
+<head>
+<meta name="robots" content="noindex">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Sintonia</title>
+<meta name="description" content="Una manopola tra due opposti, sulla TV coi telefoni: il sensitivo dà un indizio, la squadra gira la manopola dal telefono e la TV scopre il bersaglio.">
+<meta name="theme-color" content="#131833">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M2 19a10 10 0 0 1 20 0z' fill='%23f6eedd'/%3E%3Cpath d='M12 19L8.5 9.6A10 10 0 0 1 15.5 9.6z' fill='%236b9fd8'/%3E%3Cpath d='M12 19l5-9' stroke='%23f5aa3e' stroke-width='2.4' stroke-linecap='round'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Rozha+One&display=swap">
+<script src="../lib/ambiente.js"></script>
+<script src="../lib/temi.js"></script>
+<link rel="stylesheet" href="../lib/temi.css">
+<link rel="stylesheet" href="../lib/tv.css">
+<style>
+/* Sintonia: una manopola color crema sotto un cielo indaco; le fasce del bersaglio giallo, arancio e azzurro. */
+:root { --gioco: #8fb8ea; --sq0: #f0a04b; --sq1: #6b9fd8; --alone2: rgba(143, 184, 234, .18); }
+.quad { display: block; width: 100%; height: auto; overflow: visible; }
+.quad .faccia { fill: #f6eedd; }
+.quad .tacca { stroke: #c9c0ad; stroke-width: 1.4; }
+.quad .fascia2 { fill: #f2cd5c; } .quad .fascia3 { fill: #e98f68; } .quad .fascia4 { fill: #6b9fd8; }
+.quad .numero { font: 700 15px var(--font-body); fill: #1f2340; text-anchor: middle; dominant-baseline: central; }
+.quad .sportello { fill: #232b5c; stroke: #3b4784; stroke-width: 2; transform-box: view-box; transform-origin: 200px 210px; }
+.quad .sportello.apri { animation: si-apri 1.6s cubic-bezier(.6, 0, .25, 1) both; }
+@keyframes si-apri { to { transform: rotate(-180deg); } }
+.quad .stellina { fill: #f6eedd; opacity: .55; }
+.quad .lancetta { transform-box: view-box; transform-origin: 200px 210px; transition: transform .14s linear; }
+.quad .lancetta line { stroke: #131833; stroke-width: 9; stroke-linecap: round; }
+.quad .lancetta .punta { stroke: #f5aa3e; stroke-width: 5; stroke-linecap: round; }
+.quad .perno { fill: #131833; stroke: #f5aa3e; stroke-width: 4; }
+.quad .base { fill: #131833; }
+.quad.tocca { touch-action: none; cursor: grab; }
+.estremi { display: flex; justify-content: space-between; align-items: flex-end; gap: 10px; }
+.estremi span { flex: 1; font: 20px/1.05 var(--font-display); }
+.estremi span:last-child { text-align: right; }
+.estremi i { font-style: normal; color: var(--muted); font: 700 13px/1 var(--font-body); display: block; margin-bottom: 3px; letter-spacing: .06em; text-transform: uppercase; }
+
+/* ---------- telefono ---------- */
+.si-ruolo { text-align: center; font: 26px/1.1 var(--font-display); margin: 6px 0 0; }
+.si-ruolo.acc { color: var(--saffron); }
+.carte2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.carta2 { border-radius: 14px; border: 2px solid var(--line); background: var(--panel); padding: 10px; display: grid; gap: 4px; text-align: center; cursor: pointer; font: 16px/1.15 var(--font-display); }
+.carta2 .vs { font: 700 12px var(--font-body); color: var(--muted); }
+.carta2[aria-pressed="true"] { border-color: var(--saffron); background: rgba(245, 170, 62, .12); }
+.si-ind { text-align: center; margin: 0; }
+.si-ind b { display: block; font: 28px/1.1 var(--font-display); color: var(--saffron); }
+.lati { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.lati .btn { min-height: 74px; font-size: 20px; }
+.squadra-io { display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-radius: 14px; border: 2px solid var(--sqc); background: var(--panel); }
+.squadra-io b { color: var(--sqc); }
+.squadra-io .btn { margin-left: auto; }
+.sq-lista { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.sq-lista div { border-radius: 12px; padding: 8px 10px; background: var(--panel); border-top: 4px solid var(--sqc); font-size: 14px; display: grid; gap: 3px; }
+.sq-lista b { color: var(--sqc); }
+
+/* ---------- TV ---------- */
+.si-tv { flex: 1; display: grid; grid-template-columns: 17em minmax(0, 1fr) 17em; gap: 2em; min-height: 0; align-items: center; }
+.si-tv.uno { grid-template-columns: minmax(0, 1fr) 19em; }
+.si-centro { display: flex; flex-direction: column; align-items: center; gap: .5em; min-height: 0; min-width: 0; }
+.si-dial { display: grid; gap: .1em; width: max-content; max-width: 100%; }
+.si-dial .quad { height: calc(100vh - 27em); max-height: 34em; width: auto; max-width: 100%; }
+.si-dial .estremi span { font-size: 2.4em; max-width: 10em; }
+.si-dial .estremi i { display: none; }
+.si-indizio { font: 3em/1.1 var(--font-display); text-align: center; min-height: 1.1em; margin: .2em 0 0; }
+.si-indizio span { color: var(--saffron); }
+.si-msg { font-size: 1.5em; color: var(--muted); text-align: center; margin: 0; max-width: 40em; }
+.si-msg b { color: var(--text); }
+.sq { border-radius: 1.6em; background: rgba(27, 34, 70, .85); border: .12em solid var(--line); padding: 1.2em; display: grid; gap: .8em; justify-items: center; text-align: center; transition: box-shadow .4s, transform .4s; }
+.sq.attiva { border-color: var(--sqc); box-shadow: 0 0 0 .2em var(--sqc), 0 1em 3em rgba(0, 0, 0, .35); transform: scale(1.03); }
+.sq h3 { margin: 0; font: 2.2em/1 var(--font-display); color: var(--sqc); }
+.sq .pt { font: 6em/1 var(--font-display); }
+.sq .pista { display: flex; gap: .35em; flex-wrap: wrap; justify-content: center; }
+.sq .pista i { width: .9em; height: .9em; border-radius: 50%; background: rgba(255, 255, 255, .12); }
+.sq .pista i.on { background: var(--sqc); }
+.sq .chi { display: flex; flex-wrap: wrap; gap: .5em; justify-content: center; }
+.sq .chi .tv-fig { width: 3.6em; height: 3.6em; box-shadow: none; }
+.sq .chi .tv-fig.psy { box-shadow: 0 0 0 .22em var(--saffron); }
+.sq .ruolo { font-size: 1.25em; color: var(--muted); }
+.si-esito { display: flex; align-items: center; justify-content: center; gap: 1em; flex-wrap: wrap; }
+.si-esito .bollo { font: 4.4em/1 var(--font-display); padding: .1em .45em; border-radius: .4em; background: var(--sqc, var(--saffron)); color: #131833; animation: tvpop .8s cubic-bezier(.2, 1.8, .4, 1) both; }
+.si-esito .lato { font-size: 1.7em; color: var(--muted); animation: tvpop .8s cubic-bezier(.2, 1.6, .4, 1) both; }
+.si-esito .lato b { color: var(--text); }
+.si-fine { flex: 1; display: grid; place-items: center; align-content: center; gap: 1em; text-align: center; }
+.si-fine .grande { font: 7em/1 var(--font-display); color: var(--sqc, var(--saffron)); animation: tvpop .9s cubic-bezier(.2, 1.6, .4, 1) both; }
+.si-fine .tv-bolle { justify-content: center; }
+.tv-sala .squadre-tv { display: grid; grid-template-columns: 1fr 1fr; gap: 1.6em; }
+.tv-sala .squadre-tv h3 { font: 2.2em/1 var(--font-display); color: var(--sqc); margin: 0 0 .5em; }
+.tv-sala .squadre-tv .tv-bolle { gap: 1.2em 1em; }
+.tv-sala .squadre-tv .tv-bolla { width: 8.6em; }
+.tv-sala .squadre-tv .tv-fig { width: 6em; height: 6em; }
+@media (prefers-reduced-motion: reduce) { .quad .sportello.apri { animation-duration: .01s; } .quad .lancetta { transition: none; } }
+</style>
+</head>
+<body>
+<div id="app"></div>
+<div id="layer"></div>
+<script src="../lib/profilo.js"></script>
+<script src="../lib/avatar.js"></script>
+<script src="../lib/conti.js"></script>
+<script src="motore.js"></script>
+<script src="../lib/mqtt.min.js"></script>
+<script src="../lib/stanze.js"></script>
+<script src="../lib/qrcode.min.js"></script>
+<script src="../lib/suoni.js"></script>
+<script src="../lib/tv.js"></script>
+<script>
+(function () {
+  'use strict';
+  var K = window.Sintonia, esc = TV.esc, SQ = K.SQUADRE;
+  var CX = 200, CY = 210, R = 190, R0 = 46;
+
+  /* ---------- il quadrante: faccia, bersaglio, sportello, lancetta ---------- */
+  function pt(a, r) { var t = a * Math.PI / 180; return (CX - r * Math.cos(t)).toFixed(2) + ' ' + (CY - r * Math.sin(t)).toFixed(2); }
+  function settore(a1, a2, r0, r1) {
+    a1 = Math.max(0, a1); a2 = Math.min(180, a2);
+    if (a2 <= a1) return '';
+    return 'M' + pt(a1, r1) + 'A' + r1 + ' ' + r1 + ' 0 0 1 ' + pt(a2, r1) + 'L' + pt(a2, r0) + 'A' + r0 + ' ' + r0 + ' 0 0 0 ' + pt(a1, r0) + 'Z';
+  }
+  var nq = 0;
+  // o: { dial, T (bersaglio o null), coperto, apri (chiave dell'animazione), tocca, c }
+  function quadrante(o) {
+    var id = 'q' + (++nq), h = '<svg class="quad' + (o.tocca ? ' tocca' : '') + '" viewBox="0 -6 400 228" role="img" aria-label="Manopola' + (o.dial != null ? ': ' + Math.round(o.dial / 1.8) + ' su 100' : '') + '"' + (o.tocca ? ' data-manopola="1"' : '') + '>' +
+      '<defs><clipPath id="' + id + '"><path d="M0 -10H400V' + CY + 'H0Z"/></clipPath></defs><g clip-path="url(#' + id + ')">' +
+      '<path class="faccia" d="' + settore(0, 180, 0, R) + '"/>';
+    for (var a = 0; a <= 180; a += 10) h += '<line class="tacca" x1="' + pt(a, R - 10).split(' ')[0] + '" y1="' + pt(a, R - 10).split(' ')[1] + '" x2="' + pt(a, R - 2).split(' ')[0] + '" y2="' + pt(a, R - 2).split(' ')[1] + '"/>';
+    if (o.T != null) {
+      var F = K.FASCIA, b = [[-2.5, -1.5, 2], [-1.5, -.5, 3], [-.5, .5, 4], [.5, 1.5, 3], [1.5, 2.5, 2]];
+      b.forEach(function (x) {
+        var d = settore(o.T + x[0] * F, o.T + x[1] * F, R0 + 8, R - 14);
+        if (!d) return;
+        h += '<path class="fascia' + x[2] + '" d="' + d + '"/>';
+        var mid = o.T + (x[0] + x[1]) / 2 * F;
+        if (mid > 2 && mid < 178) { var q = pt(mid, R - 34).split(' '); h += '<text class="numero" x="' + q[0] + '" y="' + q[1] + '">' + x[2] + '</text>'; }
+      });
+    }
+    if (o.coperto || o.apri) {
+      var stelle = '';
+      [[40, 160], [90, 120], [150, 70], [250, 90], [310, 150], [200, 40], [120, 180], [280, 185], [345, 110], [60, 110]].forEach(function (s, i) { stelle += '<circle class="stellina" cx="' + s[0] + '" cy="' + s[1] + '" r="' + (1.5 + (i % 3)) + '"/>'; });
+      h += '<g class="sportello' + (o.apri ? ' apri' : '') + '"' + (o.apri ? ' style="' + o.c.anim(o.apri, .25) + '"' : '') + '><path d="' + settore(0, 180, 0, R + 2) + '"/>' + stelle + '</g>';
+    }
+    h += '</g><path class="base" d="M' + (CX - R - 4) + ' ' + CY + 'h' + (2 * R + 8) + 'v6h-' + (2 * R + 8) + 'z"/>';
+    if (o.dial != null) h += '<g class="lancetta" style="transform:rotate(' + (o.dial - 90).toFixed(1) + 'deg)"><line x1="' + CX + '" y1="' + CY + '" x2="' + CX + '" y2="' + (CY - R + 18) + '"/><line class="punta" x1="' + CX + '" y1="' + (CY - 40) + '" x2="' + CX + '" y2="' + (CY - R + 18) + '"/></g>';
+    return h + '<circle class="perno" cx="' + CX + '" cy="' + CY + '" r="' + (R0 - 18) + '"/></svg>';
+  }
+  function estremi(s) {
+    var c = K.CARTE[s.carta] || ['?', '?'];
+    return '<div class="estremi"><span><i>◀</i>' + esc(c[0]) + '</span><span><i>▶</i>' + esc(c[1]) + '</span></div>';
+  }
+  // la lancetta che si vede adesso: quella che qualcuno sta girando, o quella confermata
+  function dialOra(s, c) { return s.fase === 'manopola' && c.ui.dialR === s.round && c.ui.dial != null ? c.ui.dial : s.fase === 'indizio' ? 90 : s.dial; }
+  function muoviLancette(a) { [].forEach.call(document.querySelectorAll('.lancetta'), function (el) { el.style.transform = 'rotate(' + (a - 90).toFixed(1) + 'deg)'; }); }
+  function nomeSq(i) { return SQ[i].nome; }
+  function laSq(i) { return i === 0 ? 'la squadra Arancio' : 'la squadra Azzurra'; }
+
+  /* ---------- TV ---------- */
+  function pannello(s, c, i) {
+    var att = s.turno === i && s.status === 'playing', m = K.membri(s, i), pista = '';
+    for (var k = 1; k <= K.META; k++) pista += '<i' + (s.punti[i] >= k ? ' class="on"' : '') + '></i>';
+    return '<div class="sq' + (att ? ' attiva' : '') + '" style="--sqc:' + SQ[i].col + '"><h3>' + nomeSq(i) + '</h3><div class="pt">' + s.punti[i] + '</div><div class="pista">' + pista + '</div>' +
+      '<div class="chi">' + m.map(function (p) { return c.fig(p, p === s.psy && att ? 'psy' : ''); }).join('') + '</div>' +
+      '<div class="ruolo">' + (att ? '🔮 ' + c.hn(s.psy) : s.status === 'playing' && s.fase === 'lato' ? 'sceglie il lato' : ' ') + '</div></div>';
+  }
+  function pannelloInsieme(s, c) {
+    return '<div class="sq attiva" style="--sqc:var(--gioco)"><h3>Tutti insieme</h3><div class="pt">' + s.coop.tot + '</div><div class="ruolo">punti · ' + s.coop.restano + ' ' + (s.coop.restano === 1 ? 'carta rimasta' : 'carte rimaste') + '</div>' +
+      '<div class="chi">' + s.seats.map(function (g, p) { return c.fig(p, p === s.psy ? 'psy' : ''); }).join('') + '</div><div class="ruolo">🔮 ' + c.hn(s.psy) + '</div></div>';
+  }
+  function messaggioTV(s, c) {
+    var e = s.esito;
+    if (s.fase === 'indizio') return '<p class="si-msg">🔮 <b>' + c.hn(s.psy) + '</b> guarda il bersaglio sul telefono e pensa a un indizio…</p>';
+    if (s.fase === 'manopola') return '<p class="si-msg">' + (K.insieme(s) ? 'Tutti' : 'Squadra <b>' + nomeSq(s.turno) + '</b>') + ': girate la manopola dal telefono, poi confermate!' + (c.ui.chiGira != null && c.ui.dialR === s.round ? ' <b>' + c.hn(c.ui.chiGira) + '</b> la sta girando.' : '') + '</p>';
+    if (s.fase === 'lato') return '<p class="si-msg">Squadra <b>' + nomeSq(1 - s.turno) + '</b>: il centro del bersaglio sta a <b>sinistra</b> o a <b>destra</b> della lancetta?</p>';
+    if (s.fase === 'svela' && e) {
+      var k = 'esito-' + s.createdAt + '-' + s.round, testo = e.punti ? '+' + e.punti : '0';
+      var lato = K.insieme(s) ? (e.extra ? '<span class="lato" style="' + c.anim(k, 2.1) + '">Centro! <b>Una carta in più</b></span>' : '') :
+        '<span class="lato" style="' + c.anim(k, 2.1) + '">' + nomeSq(1 - s.turno) + ': ' + (e.lato === 'sx' ? 'sinistra' : 'destra') + ' → <b>' + (e.punti === 4 ? 'niente, era il centro' : e.latoOk ? '+1' : 'sbagliato') + '</b></span>';
+      return '<div class="si-esito"><span class="bollo" style="--sqc:' + (K.insieme(s) ? 'var(--gioco)' : SQ[s.turno].col) + ';' + c.anim(k, 1.7) + '">' + testo + (e.punti === 4 ? ' 🎯' : '') + '</span>' + lato + '</div>';
+    }
+    return '';
+  }
+  function tvGioco(s, c) {
+    var svelato = s.fase === 'svela', chiave = 'apri-' + s.createdAt + '-' + s.round;
+    var centro = '<div class="si-centro"><div class="si-dial">' + quadrante({ dial: s.fase === 'indizio' ? null : dialOra(s, c), T: svelato ? s.bersaglio : null, coperto: !svelato, apri: svelato ? chiave : null, c: c }) + estremi(s) + '</div>' +
+      '<p class="si-indizio">' + (s.indizio ? '«<span>' + esc(s.indizio) + '</span>»' : s.fase !== 'indizio' ? '<span style="font-size:.6em;color:var(--muted)">indizio detto a voce</span>' : '') + '</p>' + messaggioTV(s, c) + '</div>';
+    if (K.insieme(s)) return '<div class="si-tv uno">' + centro + pannelloInsieme(s, c) + '</div>';
+    return '<div class="si-tv">' + pannello(s, c, 0) + centro + pannello(s, c, 1) + '</div>';
+  }
+  function tvFine(s, c) {
+    if (K.insieme(s)) {
+      return '<div class="si-fine"><p class="tv-sotto">Avete fatto</p><div class="grande" style="--sqc:var(--gioco)">' + s.coop.tot + ' punti</div><p class="tv-scritta">' + K.giudizio(s.coop.tot) + '</p>' +
+        '<div class="tv-bolle">' + s.seats.map(function (g, p) { return c.bolla(p); }).join('') + '</div><div class="tv-piede"><b>' + c.hn(s.host) + '</b> 👑 può fare la rivincita dal telefono</div></div>';
+    }
+    var w = (s.result && s.result.winners) || [], sq = w.length ? s.squadre[w[0]] : 0;
+    return '<div class="si-fine" style="--sqc:' + SQ[sq].col + '"><p class="tv-sotto">Vince la squadra</p><div class="grande">' + nomeSq(sq) + '!</div><p class="tv-sotto"><b>' + s.punti[sq] + '</b> a <b>' + s.punti[1 - sq] + '</b></p>' +
+      '<div class="tv-bolle">' + w.map(function (p) { return c.bolla(p, { badge: '<span class="badge">🏆</span>' }); }).join('') + '</div><div class="tv-piede"><b>' + c.hn(s.host) + '</b> 👑 può fare la rivincita dal telefono</div></div>';
+  }
+  function salaTV(s, c) {
+    if (K.modoEffettivo(s) !== 'squadre') return '<p class="tv-sotto" style="text-align:left;margin:0 0 1em">Tutti insieme: <b>7 carte</b> per entrare in sintonia.</p><div class="tv-bolle">' + s.seats.map(function (g, p) { return c.bolla(p, { badge: p === s.host ? '<span class="badge">👑</span>' : '' }); }).join('') + '</div>';
+    return '<div class="squadre-tv">' + [0, 1].map(function (i) {
+      return '<div style="--sqc:' + SQ[i].col + '"><h3>Squadra ' + nomeSq(i) + '</h3><div class="tv-bolle">' + K.membri(s, i).map(function (p) { return c.bolla(p, { badge: p === s.host ? '<span class="badge">👑</span>' : '' }); }).join('') + '</div></div>';
+    }).join('') + '</div>';
+  }
+
+  /* ---------- telefono ---------- */
+  function telGioco(s, c) {
+    var me = c.me, psy = me === s.psy, mia = K.insieme(s) || s.squadre[me] === s.turno, h = '';
+    var testa = K.insieme(s) ? '<p class="tel-sub">Tutti insieme · ' + s.coop.restano + ' ' + (s.coop.restano === 1 ? 'carta' : 'carte') + ' · ' + s.coop.tot + ' punti</p>' :
+      '<p class="tel-sub">Arancio <b>' + s.punti[0] + '</b> · Azzurra <b>' + s.punti[1] + '</b>' + (s.spareggio ? ' · spareggio!' : '') + '</p>';
+    if (s.fase === 'indizio') {
+      if (psy) {
+        h = '<p class="si-ruolo acc">Sei il sensitivo 🔮</p><p class="tel-sub">Scegli lo spettro, guarda dov\'è il bersaglio e di\' un indizio a voce (o scrivilo per la TV).</p>' +
+          '<div class="carte2">' + s.scelta.map(function (ci, i) { var x = K.CARTE[ci]; return '<button type="button" class="carta2" data-act="si-carta" data-i="' + i + '" aria-pressed="' + (s.carta === ci) + '">' + esc(x[0]) + '<span class="vs">↔</span>' + esc(x[1]) + '</button>'; }).join('') + '</div>' +
+          estremi(s) + quadrante({ dial: null, T: s.bersaglio }) +
+          '<input id="si-t" class="field" data-ui="indizio" data-invio="si-indizio" maxlength="60" autocomplete="off" enterkeyhint="send" placeholder="Il tuo indizio (facoltativo)" value="' + esc(c.ui.indizio || '') + '">' +
+          '<button type="button" class="btn primary big wide" data-act="si-indizio">Indizio dato!</button><button type="button" class="linkbtn" data-act="si-salta">Non ho idee: passo la mano</button>';
+        return testa + h;
+      }
+      return testa + '<div class="tel-guarda"><div class="tvico">🔮</div><p class="tel-big">' + c.hn(s.psy) + ' sta pensando…</p><p class="tel-sub">' + (mia ? 'Ascolta il suo indizio: poi girerete la manopola.' : 'Tocca a ' + laSq(s.turno) + '. Tu dopo sceglierai il lato.') + '</p></div>' +
+        (me === s.host ? '<button type="button" class="linkbtn" data-act="si-salta">Il sensitivo non c\'è? Passa la mano</button>' : '') + c.emo();
+    }
+    var ind = s.indizio ? '<p class="si-ind">Indizio <b>«' + esc(s.indizio) + '»</b></p>' : '';
+    if (s.fase === 'manopola') {
+      if (mia && !psy) return testa + ind + estremi(s) + quadrante({ dial: dialOra(s, c), tocca: true }) + '<p class="tel-sub">Trascina il dito sulla manopola. La vedono tutti, sulla TV.</p>' +
+        '<button type="button" class="btn primary big wide" data-act="si-conferma">Conferma qui</button>';
+      return testa + ind + '<p class="si-ruolo">' + (psy ? 'Acqua in bocca! 🤐' : laSq(s.turno).replace(/^la s/, 'La s') + ' gira la manopola') + '</p>' + estremi(s) +
+        quadrante({ dial: dialOra(s, c), T: psy ? s.bersaglio : null }) + c.emo(['😬', '🤞', '😂', '👀', '🔥', '🙈']);
+    }
+    if (s.fase === 'lato') {
+      if (!mia) return testa + ind + '<p class="si-ruolo acc">Sinistra o destra?</p><p class="tel-sub">Il centro del bersaglio sta a sinistra o a destra della lancetta? Se indovinate, 1 punto.</p>' + estremi(s) +
+        quadrante({ dial: s.dial }) + '<div class="lati"><button type="button" class="btn big" data-act="si-lato" data-v="sx">◀ Sinistra</button><button type="button" class="btn big" data-act="si-lato" data-v="dx">Destra ▶</button></div>';
+      return testa + ind + '<p class="si-ruolo">' + laSq(1 - s.turno).replace(/^la s/, 'La s') + ' sceglie il lato…</p>' + estremi(s) + quadrante({ dial: s.dial, T: psy ? s.bersaglio : null }) + c.emo(['😬', '🤞', '😂', '👀', '🔥', '🙈']);
+    }
+    // svela
+    var e = s.esito, chiAvanti = me === s.psy || me === s.host;
+    return testa + '<div class="tel-guarda" style="padding:10px"><div class="tvico">' + (e.punti === 4 ? '🎯' : e.punti ? '✨' : '🙈') + '</div><p class="tel-big">' + (e.punti ? '+' + e.punti + ' ' + (K.insieme(s) ? 'per tutti' : 'per ' + laSq(s.turno).replace('la squadra ', '')) : 'Fuori bersaglio!') + '</p>' +
+      (!K.insieme(s) && e.latoOk ? '<p class="tel-sub">+1 per ' + laSq(1 - s.turno) + ': lato indovinato</p>' : '') + '</div>' + estremi(s) + quadrante({ dial: s.dial, T: s.bersaglio }) +
+      (chiAvanti ? '<button type="button" class="btn primary big wide" data-act="si-avanti">Avanti ▶</button>' : '') + c.emo();
+  }
+  function telFine(s, c) {
+    var me = c.me, w = (s.result && s.result.winners) || [], io = w.indexOf(me) >= 0;
+    var h = K.insieme(s) ? '<div class="tel-guarda"><div class="tvico">' + (io ? '🧠' : '📻') + '</div><p class="tel-big">' + s.coop.tot + ' punti</p><p class="tel-sub">' + K.giudizio(s.coop.tot) + '</p></div>' :
+      '<div class="tel-guarda"><div class="tvico">' + (io ? '🏆' : '👏') + '</div><p class="tel-big">' + (io ? 'Avete vinto!' : 'Vince ' + laSq(s.squadre[w[0]] || 0)) + '</p><p class="tel-sub">' + s.punti[0] + ' a ' + s.punti[1] + '</p></div>';
+    return h + (me === s.host ? '<button type="button" class="btn primary big wide" data-act="tv-ancora">Rivincita</button>' : '<p class="tel-sub">Il capo può fare la rivincita.</p>') + c.emo();
+  }
+  function attesaTel(s, c) {
+    if (K.modoEffettivo(s) !== 'squadre') return '<p class="tel-sub">Si gioca tutti insieme' + (s.seats.length < 4 ? ' (in 4 o più si gioca a squadre)' : '') + '.</p>';
+    var i = s.squadre[c.me];
+    return '<div class="squadra-io" style="--sqc:' + SQ[i].col + '">Sei nella squadra <b>' + nomeSq(i) + '</b><button type="button" class="btn sm" data-act="si-squadra">Cambia</button></div>' +
+      '<div class="sq-lista">' + [0, 1].map(function (k) { return '<div style="--sqc:' + SQ[k].col + '"><b>' + nomeSq(k) + '</b>' + K.membri(s, k).map(function (p) { return '<span>' + c.hn(p) + '</span>'; }).join('') + '</div>'; }).join('') + '</div>';
+  }
+  function opzioniTel(s, c) {
+    return '<div class="row-between"><span class="lab">Come si gioca</span><div class="seg" role="group" aria-label="Modo">' +
+      [['auto', 'Automatico'], ['squadre', 'A squadre'], ['insieme', 'Insieme']].map(function (x) { return '<button type="button" data-act="si-modo" data-v="' + x[0] + '" aria-pressed="' + (s.opz.modo === x[0]) + '">' + x[1] + '</button>'; }).join('') + '</div></div>' +
+      '<p class="muted small" style="margin:0">' + (s.opz.modo === 'auto' ? 'Automatico: a squadre se siete almeno in 4, altrimenti tutti insieme.' : s.opz.modo === 'squadre' ? 'Due squadre, si vince a 10 punti.' : 'Tutti nella stessa squadra: 7 carte, punteggio comune.') + '</p>' +
+      (K.modoEffettivo(s) === 'squadre' ? '<button type="button" class="btn sm" data-act="si-mescola">🔀 Mescola le squadre</button>' : '');
+  }
+
+  /* ---------- la manopola sul telefono ---------- */
+  function preparaManopola(c) {
+    var sv = document.querySelector('svg[data-manopola]');
+    if (!sv || sv._ok) return;
+    sv._ok = true;
+    var su = false, ultimo = 0, scatto = null;
+    function angolo(e) {
+      var r = sv.getBoundingClientRect(), vb = sv.viewBox.baseVal, x = (e.clientX - r.left) / r.width * vb.width + vb.x, y = (e.clientY - r.top) / r.height * vb.height + vb.y;
+      var a = Math.atan2(CY - y, CX - x) * 180 / Math.PI;
+      if (a < 0) a = x < CX ? 0 : 180;
+      return Math.max(0, Math.min(180, a));
+    }
+    function muovi(e, fine) {
+      var a = Math.round(angolo(e) * 2) / 2, s = c.s;
+      c.ui.dial = a; c.ui.dialR = s.round;
+      muoviLancette(a);
+      var tacca = Math.round(a / 6);
+      if (tacca !== scatto) { if (scatto != null) c.vibra(4); scatto = tacca; }
+      var ora = Date.now();
+      if (fine || ora - ultimo > 70) { ultimo = ora; c.live({ t: 'dial', a: a, r: s.round }); }
+    }
+    sv.addEventListener('pointerdown', function (e) { e.preventDefault(); su = true; try { sv.setPointerCapture(e.pointerId); } catch (x) { /* ok */ } muovi(e); });
+    sv.addEventListener('pointermove', function (e) { if (su) { e.preventDefault(); muovi(e); } });
+    var stop = function (e) { if (su) { su = false; muovi(e, true); } };
+    sv.addEventListener('pointerup', stop);
+    sv.addEventListener('pointercancel', stop);
+  }
+
+  function regole() {
+    return '<p>Serve uno schermo grande (TV, tablet o computer) e un telefono a testa. Su ogni carta ci sono due opposti, per esempio <b>Freddo ↔ Caldo</b>: in mezzo c\'è tutto lo spettro.</p>' +
+      '<h3>Il turno</h3><ul>' +
+      '<li>Il <b>sensitivo</b> della squadra di turno sceglie uno dei due lati della carta e vede sul suo telefono dov\'è il bersaglio. Poi dà un indizio: una parola o un\'idea che stia in quel punto dello spettro (a voce, o scritta per la TV).</li>' +
+      '<li>La sua squadra discute e gira la <b>manopola</b> dal telefono (chiunque della squadra può girarla), poi conferma. Il sensitivo non parla più!</li>' +
+      '<li>L\'altra squadra dice se il centro del bersaglio sta a <b>sinistra o a destra</b> della lancetta.</li>' +
+      '<li>Lo sportello si apre: 4 punti nel centro, 3 o 2 nelle fasce intorno, 0 fuori. 1 punto all\'altra squadra se ha indovinato il lato, ma non se la lancetta è nel centro.</li></ul>' +
+      '<h3>La partita</h3><ul>' +
+      '<li>A squadre servono almeno 2 giocatori per squadra; il sensitivo cambia ogni volta. Chi gioca per prima parte da 0, l\'altra squadra da 1.</li>' +
+      '<li>Se una squadra fa 4 punti ed è ancora indietro, gioca subito un altro turno.</li>' +
+      '<li>Si vince arrivando a 10 col punteggio più alto. Se si arriva pari, un turno a testa di spareggio, finché una squadra fa più punti.</li>' +
+      '<li><b>Tutti insieme</b> (anche in 2 o 3): 7 carte, niente sinistra/destra; il centro vale 3 punti ma fa giocare una carta in più. Alla fine il punteggio dice quanto siete in sintonia.</li></ul>';
+  }
+
+  TV.app({
+    cartella: 'sintonia', nome: 'Sintonia', titoloHTML: 'Sin<span>tonia</span>', argomento: 'sintonia/v1', memoria: 'si-', motore: K, tema: 'sintonia',
+    sotto: 'Una manopola tra due opposti, sulla TV coi telefoni. Il sensitivo vede il bersaglio e dà un indizio, la squadra gira la manopola dal telefono, poi la TV apre lo sportello.',
+    regole: regole, salaTV: salaTV, attesaTel: attesaTel, opzioniTel: opzioniTel,
+    pronti: function (s) { return K.modoEffettivo(s) !== 'squadre' || (K.membri(s, 0).length >= 2 && K.membri(s, 1).length >= 2); },
+    nonPronti: function () { return 'Servono 2 giocatori per squadra'; },
+    fase: function (s) { return s.status === 'gameOver' ? 'Fine' : K.insieme(s) ? 'Carta ' + (s.coop.extra + K.CARTE_INSIEME - s.coop.restano + (s.fase === 'svela' ? 0 : 1)) : s.spareggio ? 'Spareggio' : 'Turno ' + s.round; },
+    tv: function (s, c) { return s.status === 'gameOver' ? tvFine(s, c) : tvGioco(s, c); },
+    tel: function (s, c) { return s.status === 'gameOver' ? telFine(s, c) : telGioco(s, c); },
+    dopo: function (c) { if (c.modo === 'tel') preparaManopola(c); },
+    live: function (d, c) {
+      if (d.t !== 'dial' || !c.s || d.r !== c.s.round || c.s.fase !== 'manopola' || typeof d.a !== 'number') return;
+      c.ui.dial = Math.max(0, Math.min(180, d.a)); c.ui.dialR = d.r;
+      var cambia = c.ui.chiGira !== d.p;
+      c.ui.chiGira = d.p;
+      muoviLancette(c.ui.dial);
+      if (c.modo === 'tv' && cambia) c.render();
+    },
+    profilo: function (s, me) { var w = (s.result && s.result.winners) || []; return { vinto: w.indexOf(me) >= 0 }; },
+    suoni: function (prima, s, c) {
+      if (s.status === 'waiting' && prima.status === 'waiting' && s.seats.length > prima.seats.length) c.effetto('click');
+      if (s.status !== 'playing' && s.status !== 'gameOver') return;
+      if (s.status === 'playing' && s.round !== prima.round) { c.effetto('turno'); if (c.modo === 'tel' && c.me === s.psy) c.vibra([60, 60, 60]); }
+      if (s.fase === 'manopola' && prima.fase === 'indizio') { c.effetto('anima'); if (c.modo === 'tel') c.vibra(40); }
+      if (s.fase === 'lato' && prima.fase === 'manopola') c.effetto('carta');
+      if (s.fase === 'svela' && prima.fase !== 'svela') {
+        c.effetto('mescola');
+        var e = s.esito;
+        setTimeout(function () { c.effetto(e.punti === 4 ? 'vittoria' : e.punti ? 'punti' : 'errore'); if (e.punti === 4 && c.modo === 'tv') c.festa(['🎯', '✨', '🔮']); }, 1700);
+      }
+      if (s.status === 'gameOver' && prima.status !== 'gameOver') { c.effetto('vittoria'); if (c.modo === 'tv') c.festa(['🎉', '✨', '🔮', '⭐']); }
+    },
+    azioni: {
+      'si-modo': function (el, c) { c.manda({ type: 'opz', modo: el.getAttribute('data-v') }); },
+      'si-squadra': function (el, c) { c.manda({ type: 'squadra' }); },
+      'si-mescola': function (el, c) { c.manda({ type: 'mescola' }); },
+      'si-carta': function (el, c) { c.manda({ type: 'carta', i: +el.getAttribute('data-i') }); },
+      'si-indizio': function (el, c) { var t = document.getElementById('si-t'); c.manda({ type: 'indizio', testo: t ? t.value : '' }); c.ui.indizio = ''; c.vibra(30); },
+      'si-salta': function (el, c) { c.manda({ type: 'salta' }); },
+      'si-conferma': function (el, c) { var s = c.s; c.manda({ type: 'manopola', a: c.ui.dialR === s.round && c.ui.dial != null ? c.ui.dial : s.dial }); c.vibra(40); },
+      'si-lato': function (el, c) { c.manda({ type: 'lato', v: el.getAttribute('data-v') }); c.vibra(30); },
+      'si-avanti': function (el, c) { c.manda({ type: 'avanti' }); }
+    }
+  });
+})();
+</script>
+</body>
+</html>
