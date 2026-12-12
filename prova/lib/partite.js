@@ -56,7 +56,11 @@
       chi: function (K, g) { return [K.nextActor(g)]; },
       fase: function (g) { return g.fase === 'meraviglie' ? 'Meraviglie' : 'Era ' + ROMANI[g.eta]; } },
     ludo: { mem: 'lu-', topic: 'ludo/v1', js: ['motore.js'], K: 'Ludo',
-      chi: function (K, g) { return [K.nextActor(g)]; } }
+      chi: function (K, g) { return [K.nextActor(g)]; } },
+    // i giochi sulla TV (lib/tv.js): lo stato lo pubblica lo schermo, i telefoni lo ricordano come lib/stanze.js
+    scarabocchi: { mem: 'sc-', topic: 'scarabocchi/v1', js: ['motore.js'], K: 'Scarabocchi',
+      chi: function (K, g) { return K.waitingFor(g); }, fase: function (g) { return g.fase === 'spettacolo' ? 'Lo spettacolo' : 'Pagina ' + (g.giro + 1); },
+      mio: function (g) { return g.fase === 'spettacolo' ? 'Tocca a te sfogliare' : 'Tocca a te'; } }
   };
 
   /* il riassunto di una partita: modo 'online' | 'locale' | 'bot', io = il mio posto (-1 se non sono seduto) */

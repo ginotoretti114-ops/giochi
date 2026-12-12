@@ -134,6 +134,22 @@
     ludo: { bpm: 112, steps: 8, root: 60, scale: [0, 2, 4, 5, 7, 9, 11], prog: [[0, 4, 7], [5, 9, 12], [-3, 0, 4], [7, 11, 14]],
       bass: [1, 0, 5, 0, 1, 0, 5, 0], arp: [0, null, 1, 2, null, 1, 2, null], drums: ['k', '', 'h', '', 's', '', 'h', 'h'],
       lead: { type: 'triangle', gain: 0.26, decay: 0.3 }, arpI: { type: 'sine', gain: 0.14, decay: 0.2 }, bassI: { type: 'triangle', gain: 0.42, decay: 0.28 }, mel: 0.5, bell: true },
+    // Scarabocchi: allegro e saltellante, come una matita che corre sul foglio.
+    scarabocchi: { bpm: 118, steps: 8, root: 62, scale: [0, 2, 4, 7, 9], prog: [[0, 4, 7], [-3, 0, 4], [5, 9, 12], [7, 11, 14]],
+      bass: [1, 0, 0, 5, 1, 0, 5, 0], arp: [0, 2, 1, null, 2, 0, null, 1], drums: ['k', '', 'c', 'h', 's', '', 'c', 'h'],
+      lead: { type: 'triangle', gain: 0.24, decay: 0.22 }, arpI: { type: 'sine', gain: 0.13, decay: 0.16 }, bassI: { type: 'triangle', gain: 0.4, decay: 0.22 }, mel: 0.55, bell: true },
+    // Sintonia: sognante (lidio), lento, con la campanella: si sta in ascolto.
+    sintonia: { bpm: 74, steps: 8, root: 60, scale: [0, 2, 4, 6, 7, 9, 11], prog: [[0, 4, 7, 11], [2, 6, 9, 14], [-3, 0, 4, 7], [-5, -1, 2, 6]],
+      bass: [1, 0, 0, 0, 5, 0, 0, 0], arp: [0, null, 2, null, 1, null, 3, null], drums: ['k', '', '', 'h', '', '', 's', ''],
+      lead: { type: 'sine', gain: 0.24, decay: 0.6 }, arpI: { type: 'triangle', gain: 0.1, decay: 0.5 }, bassI: { type: 'sine', gain: 0.4, decay: 0.6 }, mel: 0.3, bell: true },
+    // Agenti: spionaggio, minore col semitono scuro, contrabbasso e spazzole.
+    agenti: { bpm: 100, steps: 8, root: 57, scale: [0, 1, 3, 5, 7, 8, 10], prog: [[0, 3, 7], [1, 5, 8], [0, 3, 7], [-2, 2, 5]],
+      bass: [1, 0, 3, 0, 5, 0, 3, 0], arp: [0, null, null, 1, null, 2, null, null], drums: ['k', 'h', 'h', 's', 'k', 'h', 's', 'h'],
+      lead: { type: 'sawtooth', gain: 0.08, decay: 0.35, filter: 1600 }, arpI: { type: 'triangle', gain: 0.11, decay: 0.2 }, bassI: { type: 'triangle', gain: 0.48, decay: 0.3 }, mel: 0.35 },
+    // Quizzone: da studio televisivo, veloce e luminoso, con la cassa dritta.
+    quizzone: { bpm: 128, steps: 8, root: 64, scale: [0, 2, 4, 5, 7, 9, 11], prog: [[0, 4, 7], [-3, 0, 4], [-7, -3, 0], [-5, -1, 2]],
+      bass: [1, 0, 1, 0, 1, 0, 5, 0], arp: [0, 1, 2, 1, 0, 1, 2, 3], drums: ['k', 'h', 's', 'h', 'k', 'h', 's', 'h'],
+      lead: { type: 'square', gain: 0.1, decay: 0.2, filter: 3200 }, arpI: { type: 'triangle', gain: 0.1, decay: 0.14 }, bassI: { type: 'triangle', gain: 0.44, decay: 0.2 }, mel: 0.5 },
     // Due Imperi: marcia antica, solenne (dorico), con tamburi bassi.
     dueimperi: { bpm: 84, steps: 8, root: 57, scale: [0, 2, 3, 5, 7, 9, 10], prog: [[0, 3, 7], [-2, 2, 5], [-4, 0, 3], [-5, -2, 2]],
       bass: [1, 0, 1, 0, 5, 0, 1, 0], arp: [0, null, 1, null, 2, null, 1, null], drums: ['k', '', 'd', 'k', 's', '', 'd', ''],
