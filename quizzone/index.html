@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="it" data-stili="no">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Quizzone</title>
+<meta name="description" content="Il quiz a tempo sulla TV coi telefoni: la domanda sulla TV, i telefoni diventano quattro pulsanti, chi risponde prima fa più punti. Classifica dopo ogni domanda e podio finale.">
+<meta name="theme-color" content="#131833">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect x='1' y='1' width='10' height='10' rx='2.5' fill='%23f0a04b'/%3E%3Crect x='13' y='1' width='10' height='10' rx='2.5' fill='%23e07a68'/%3E%3Crect x='1' y='13' width='10' height='10' rx='2.5' fill='%236b9fd8'/%3E%3Crect x='13' y='13' width='10' height='10' rx='2.5' fill='%235fb88c'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Rozha+One&display=swap">
+<script src="../lib/ambiente.js"></script>
+<script src="../lib/temi.js"></script>
+<link rel="stylesheet" href="../lib/temi.css">
+<link rel="stylesheet" href="../lib/tv.css">
+<style>
+/* Quizzone: studio televisivo di notte; quattro colori tenui per stella, cuore, luna e goccia. */
+:root { --gioco: #f5aa3e; --r0: #f0a04b; --r1: #e07a68; --r2: #6b9fd8; --r3: #5fb88c; --alone2: rgba(224, 122, 104, .16); }
+.qz-ico { display: inline-block; width: 1em; height: 1em; fill: currentColor; flex: none; }
+
+/* ---------- telefono ---------- */
+.qz-tasti { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.qz-tasto { min-height: 150px; min-height: max(150px, calc((100svh - 200px) / 2)); border-radius: 18px; border: 0; background: var(--rc); color: #131833; display: grid; place-items: center; align-content: center; gap: 8px; padding: 10px; cursor: pointer; touch-action: manipulation; box-shadow: inset 0 -6px 0 rgba(0, 0, 0, .16); transition: transform .1s; }
+.qz-tasto:active { transform: scale(.95); }
+.qz-tasto .qz-ico { width: 54px; height: 54px; fill: #131833; opacity: .85; }
+.qz-tasto span { font: 700 15px/1.15 var(--font-body); text-align: center; }
+.qz-tasto:focus-visible { outline: 4px solid #fff; outline-offset: 3px; }
+.qz-numero { text-align: center; font: 64px/1 var(--font-display); color: var(--saffron); margin: 6px 0 0; }
+.qz-numero small { font: 700 16px var(--font-body); color: var(--muted); margin-left: 6px; }
+.qz-cursore { width: 100%; accent-color: var(--saffron); height: 36px; }
+.qz-piumeno { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+.qz-esito { border-radius: 18px; padding: 22px 16px; text-align: center; display: grid; gap: 6px; background: var(--panel); border: 2px solid var(--ec, var(--line)); }
+.qz-esito.si { --ec: var(--r3); background: rgba(95, 184, 140, .16); }
+.qz-esito.no { --ec: var(--r1); background: rgba(224, 122, 104, .14); }
+.qz-esito b { font: 34px/1.05 var(--font-display); }
+.qz-esito .pt { font: 46px/1 var(--font-display); color: var(--saffron); animation: tvpop .6s cubic-bezier(.2, 1.8, .4, 1) both; }
+.qz-mio { text-align: center; color: var(--muted); margin: 0; }
+.qz-mio b { color: var(--text); }
+
+/* ---------- TV ---------- */
+.qz { flex: 1; display: grid; grid-template-rows: auto auto 1fr auto; gap: 1em; min-height: 0; }
+.qz-testa { display: flex; align-items: center; justify-content: center; gap: 1em; font-size: 1.4em; }
+.qz-cat { padding: .25em .8em; border-radius: 1em; background: var(--raise); border: .08em solid var(--line); font-weight: 700; }
+.qz-dom { font: 4.2em/1.08 var(--font-display); text-align: center; margin: 0 auto; max-width: 22em; animation: tvpop .7s cubic-bezier(.2, 1.3, .4, 1) both; }
+.qz-mezzo { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 2em; align-items: center; min-height: 0; }
+.qz-mezzo.solo { grid-template-columns: 1fr; justify-items: center; align-content: center; }
+.qz-risp { display: grid; grid-template-columns: 1fr 1fr; gap: 1em; }
+.qz-r { position: relative; display: flex; align-items: center; gap: .7em; min-height: 5.2em; border-radius: 1em; padding: .8em 1.2em; background: var(--rc); color: #131833; font: 700 2.1em/1.1 var(--font-body);
+  box-shadow: inset 0 -.25em 0 rgba(0, 0, 0, .16); animation: tvpop .6s cubic-bezier(.2, 1.4, .4, 1) both; transition: opacity .5s, transform .5s, filter .5s; }
+.qz-r .qz-ico { width: 1.6em; height: 1.6em; fill: #131833; opacity: .8; }
+.qz-r.spenta { opacity: .3; filter: grayscale(.6); transform: scale(.97); }
+.qz-r.giusta { box-shadow: 0 0 0 .18em #f6eedd, 0 0 2em rgba(246, 238, 221, .45); transform: scale(1.03); }
+.qz-r .ok { margin-left: auto; font: 1.2em/1 var(--emoji); }
+.qz-r .chi { position: absolute; right: .6em; bottom: -.7em; display: flex; }
+.qz-r .chi .tv-fig { width: 2.2em; height: 2.2em; margin-left: -.5em; box-shadow: 0 0 0 .12em var(--table); font-size: .5em; }
+.qz-r .quanti { margin-left: auto; font: 1.1em/1 var(--font-display); }
+.qz-lato { display: grid; justify-items: center; gap: .6em; font-size: 1.3em; color: var(--muted); text-align: center; }
+.qz-lato b { color: var(--text); font-size: 1.3em; }
+.qz-hanno { display: flex; flex-wrap: wrap; gap: .5em; justify-content: center; min-height: 3.6em; }
+.qz-hanno .tv-fig { width: 3.4em; height: 3.4em; box-shadow: none; animation: tvpop .5s cubic-bezier(.2, 1.8, .4, 1) both; }
+.qz-pronti { display: grid; justify-items: center; gap: 1em; font-size: 2.2em; color: var(--muted); }
+.qz-pronti .tv-anello { font-size: .6em; }
+.qz-linea { width: min(100%, 70em); position: relative; height: 12em; margin: 0 auto; }
+.qz-linea .asse { position: absolute; left: 0; right: 0; top: 7em; height: .5em; border-radius: .5em; background: linear-gradient(90deg, var(--r2), var(--r0)); }
+.qz-linea .est { position: absolute; top: 8.4em; font: 700 1.6em/1 var(--font-body); color: var(--muted); }
+.qz-linea .pin { position: absolute; top: 3.6em; transform: translateX(-50%); display: grid; justify-items: center; gap: .1em; animation: tvpop .6s cubic-bezier(.2, 1.6, .4, 1) both; }
+.qz-linea .pin .tv-fig { width: 3em; height: 3em; box-shadow: none; }
+.qz-linea .pin b { font-size: 1.1em; }
+.qz-linea .vero { position: absolute; top: 0; transform: translateX(-50%); display: grid; justify-items: center; animation: qz-cade .9s cubic-bezier(.3, 1.6, .5, 1) both; }
+.qz-linea .vero b { font: 2.6em/1 var(--font-display); color: #131833; background: #f6eedd; padding: .1em .4em; border-radius: .3em; }
+.qz-linea .vero i { width: .3em; height: 6em; background: #f6eedd; border-radius: .2em; }
+@keyframes qz-cade { from { transform: translate(-50%, -4em); opacity: 0; } }
+.qz-punti { display: flex; flex-wrap: wrap; gap: .8em 1.4em; justify-content: center; font-size: 1.3em; }
+.qz-punti span { display: inline-flex; align-items: center; gap: .4em; animation: tvpop .6s cubic-bezier(.2, 1.6, .4, 1) both; }
+.qz-punti .tv-fig { width: 2.4em; height: 2.4em; box-shadow: none; font-size: .7em; }
+.qz-punti b { color: var(--saffron); }
+.qz-punti .zero b { color: var(--muted); }
+.qz-class { display: grid; gap: .55em; width: min(100%, 64em); margin: 0 auto; align-content: center; }
+.qz-riga { display: grid; grid-template-columns: 2.4em 3.4em 9em minmax(0, 1fr) 6em 3em; align-items: center; gap: .8em; font-size: 1.5em; animation: tvpop .6s cubic-bezier(.2, 1.4, .4, 1) both; }
+.qz-riga .pos { font: 1.6em/1 var(--font-display); color: var(--muted); text-align: right; }
+.qz-riga .tv-fig { width: 2.6em; height: 2.6em; box-shadow: none; font-size: .9em; }
+.qz-riga .barra { position: relative; height: 2.4em; border-radius: .6em; background: rgba(255, 255, 255, .06); overflow: hidden; }
+.qz-riga .barra i { position: absolute; inset: 0 auto 0 0; border-radius: .6em; background: var(--pc); animation: qz-cresce 1.4s cubic-bezier(.3, .9, .3, 1) both; }
+.qz-riga .nm { font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+@keyframes qz-cresce { from { width: var(--da); } to { width: var(--a); } }
+.qz-riga .tot { font: 1.3em/1 var(--font-display); text-align: right; }
+.qz-riga .su { color: var(--r3); font-weight: 700; } .qz-riga .giu { color: var(--r1); font-weight: 700; }
+.qz-riga.primo .pos { color: var(--saffron); }
+</style>
+</head>
+<body>
+<div id="app"></div>
+<div id="layer"></div>
+<script src="../lib/profilo.js"></script>
+<script src="../lib/avatar.js"></script>
+<script src="../lib/conti.js"></script>
+<script src="domande.js"></script>
+<script src="motore.js"></script>
+<script src="../lib/mqtt.min.js"></script>
+<script src="../lib/stanze.js"></script>
+<script src="../lib/qrcode.min.js"></script>
+<script src="../lib/suoni.js"></script>
+<script src="../lib/tv.js"></script>
+<script>
+(function () {
+  'use strict';
+  var K = window.Quizzone, esc = TV.esc;
+  var FORME = [
+    { nome: 'stella', d: 'M12 2.5l2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.4 6.1 20.5l1.2-6.5L2.5 9.4l6.6-.9z' },
+    { nome: 'cuore', d: 'M12 21s-8-5.3-8-11a4.6 4.6 0 0 1 8-3.1A4.6 4.6 0 0 1 20 10c0 5.7-8 11-8 11z' },
+    { nome: 'luna', d: 'M15.5 2.5a9.5 9.5 0 1 0 6 16.8A8 8 0 0 1 15.5 2.5z' },
+    { nome: 'goccia', d: 'M12 2.5s-7 8-7 12.5a7 7 0 0 0 14 0C19 10.5 12 2.5 12 2.5z' }
+  ];
+  function ico(i) { return '<svg class="qz-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="' + FORME[i].d + '"/></svg>'; }
+  function testoRisp(s, j) { var x = s.lista[s.k], q = K.attuale(s); return q.r[x.o[j]]; }
+  function aperta(s, c) { return c.ora() >= s.inizio; }
+  function numero(n, q) { return (q && q.num.u === 'a.C.') ? n + ' a.C.' : String(n) + (q && q.num.u && q.num.u !== 'a.C.' ? ' ' + q.num.u : ''); }
+  function hannoRisposto(s) { return s.seats.map(function (g, p) { return p; }).filter(function (p) { return s.risposte[p]; }); }
+
+  /* ---------- TV ---------- */
+  function testaTV(s) {
+    var q = K.attuale(s);
+    return '<div class="qz-testa"><span class="qz-cat">' + esc(q.c) + '</span>' + (q.num ? '<span class="qz-cat">🎯 Più vicino vince</span>' : '') + '</div>';
+  }
+  function tvDomanda(s, c) {
+    var q = K.attuale(s), k = 'dom-' + s.createdAt + '-' + s.k, h = testaTV(s) + '<h2 class="qz-dom" style="' + c.anim(k) + '">' + esc(q.d) + '</h2>';
+    if (!aperta(s, c)) return '<div class="qz">' + h + '<div class="qz-mezzo solo"><div class="qz-pronti">' + c.anello(s.inizio, K.LETTURA) + 'Preparatevi…</div></div><div></div></div>';
+    var hanno = hannoRisposto(s), centro;
+    if (q.num) centro = '<div class="qz-linea"><div class="asse"></div><span class="est" style="left:0">' + numero(q.num.da, q) + '</span><span class="est" style="right:0">' + numero(q.num.a, q) + '</span></div>' +
+      '<p class="tv-sotto">Scegliete il numero col cursore sul telefono</p>';
+    else centro = '<div class="qz-risp">' + [0, 1, 2, 3].map(function (j) { return '<div class="qz-r" style="--rc:var(--r' + j + ');' + c.anim(k, .15 * j) + '">' + ico(j) + esc(testoRisp(s, j)) + '</div>'; }).join('') + '</div>';
+    return '<div class="qz">' + h + '<div class="qz-mezzo"><div>' + centro + '</div><div class="qz-lato">' + c.anello(s.scade, s.dur) + '<span><b>' + hanno.length + '</b> di ' + s.seats.length + '<br>hanno risposto</span></div></div>' +
+      '<div class="qz-hanno">' + hanno.map(function (p) { return c.fig(p); }).join('') + '</div></div>';
+  }
+  function puntiRiga(s, c) {
+    return '<div class="qz-punti">' + s.seats.map(function (g, p) {
+      var u = s.ultimi[p] || { punti: 0 };
+      return '<span class="' + (u.punti ? '' : 'zero') + '" style="' + c.anim('pt-' + s.createdAt + '-' + s.k + '-' + p, 1 + p * .08) + '">' + c.fig(p) + c.hn(p) + ' <b>' + (u.punti ? '+' + u.punti : '0') + '</b>' + (u.serie > 1 ? ' 🔥' + u.serie : '') + '</span>';
+    }).join('') + '</div>';
+  }
+  function tvSvela(s, c) {
+    var q = K.attuale(s), g = K.giusta(s), centro;
+    if (q.num) {
+      var span = q.num.a - q.num.da, x = function (n) { return ((n - q.num.da) / span * 100).toFixed(2) + '%'; };
+      centro = '<div class="qz-linea"><div class="asse"></div><span class="est" style="left:0">' + numero(q.num.da, q) + '</span><span class="est" style="right:0">' + numero(q.num.a, q) + '</span>' +
+        hannoRisposto(s).map(function (p, i) { return '<div class="pin" style="left:' + x(s.risposte[p].a) + ';' + c.anim('pin-' + s.createdAt + '-' + s.k + '-' + p, .1 * i) + '">' + c.fig(p) + '<b>' + s.risposte[p].a + '</b></div>'; }).join('') +
+        '<div class="vero" style="left:' + x(q.num.n) + ';' + c.anim('vero-' + s.createdAt + '-' + s.k, .9) + '"><b>' + numero(q.num.n, q) + '</b><i></i></div></div>';
+    } else {
+      centro = '<div class="qz-risp">' + [0, 1, 2, 3].map(function (j) {
+        var chi = hannoRisposto(s).filter(function (p) { return s.risposte[p].a === j; });
+        return '<div class="qz-r ' + (j === g ? 'giusta' : 'spenta') + '" style="--rc:var(--r' + j + ')">' + ico(j) + esc(testoRisp(s, j)) + (j === g ? '<span class="ok">✅</span>' : '<span class="quanti">' + (chi.length || '') + '</span>') +
+          '<span class="chi">' + chi.map(function (p) { return c.fig(p); }).join('') + '</span></div>';
+      }).join('') + '</div>';
+    }
+    return '<div class="qz">' + testaTV(s) + '<h2 class="qz-dom" style="font-size:3.2em;animation:none">' + esc(q.d) + '</h2><div class="qz-mezzo solo" style="width:100%">' + centro + '</div>' + puntiRiga(s, c) + '</div>';
+  }
+  function tvClassifica(s, c) {
+    var ord = K.classifica(s), prima = s.rangoPrima || [], max = Math.max(1, s.punti[ord[0]]), k = 'cl-' + s.createdAt + '-' + s.k;
+    var righe = ord.slice(0, 8).map(function (p, i) {
+      var era = prima.indexOf(p), u = s.ultimi[p] || { punti: 0 }, da = ((s.punti[p] - u.punti) / max * 100).toFixed(1), a = (s.punti[p] / max * 100).toFixed(1);
+      var mossa = era < 0 ? '' : era > i ? '<span class="su">▲' + (era - i) + '</span>' : era < i ? '<span class="giu">▼' + (i - era) + '</span>' : '';
+      return '<div class="qz-riga' + (i === 0 ? ' primo' : '') + '" style="' + c.anim(k, i * .08) + '"><span class="pos">' + (i + 1) + '</span>' + c.fig(p) +
+        '<span class="nm">' + c.hn(p) + '</span><div class="barra"><i style="--pc:' + c.colore(p) + ';--da:' + da + '%;--a:' + a + '%;' + c.anim(k, .3) + '"></i></div><span class="tot">' + s.punti[p] + '</span><span>' + mossa + '</span></div>';
+    }).join('');
+    return '<div class="qz" style="grid-template-rows:auto 1fr"><p class="tv-scritta">La <span>classifica</span></p><div class="qz-class">' + righe + '</div></div>';
+  }
+  function tvFine(s, c) {
+    var ord = K.classifica(s);
+    return '<p class="tv-scritta">Il <span>podio</span>!</p>' + c.podio(ord.map(function (p) { return { p: p, punti: s.punti[p] }; }), function (x) { return x.punti + ' punti'; }) +
+      '<div class="tv-piede"><b>' + c.hn(s.host) + '</b> 👑 può fare la rivincita dal telefono</div>';
+  }
+
+  /* ---------- telefono ---------- */
+  function posizione(s, me) { return K.classifica(s).indexOf(me) + 1; }
+  function testaTel(s, c) { return '<p class="tel-sub">Domanda ' + (s.k + 1) + ' di ' + s.lista.length + ' · <b>' + s.punti[c.me] + '</b> punti · ' + posizione(s, c.me) + '° su ' + s.seats.length + '</p>'; }
+  function telDomanda(s, c) {
+    var me = c.me, q = K.attuale(s), r = s.risposte[me], key = s.createdAt + '-' + s.k;
+    if (r || c.ui.mandata === key) {
+      var manca = K.waitingFor(s).filter(function (p) { return p !== me; }).length;
+      return testaTel(s, c) + '<div class="tel-guarda"><div class="tvico">⏱️</div><p class="tel-big acc">Risposta mandata!</p><p class="tel-sub">' +
+        (r ? 'In ' + (r.t / 1000).toFixed(1).replace('.', ',') + ' secondi. ' : '') + (manca ? 'Ne mancano ' + manca + '.' : '') + '</p></div>' + c.emo(['🤞', '😬', '😎', '🤔', '🔥', '😂']);
+    }
+    if (!aperta(s, c)) return testaTel(s, c) + '<div class="tel-guarda"><div class="tvico">👀</div><p class="tel-big">Leggi la domanda sulla TV</p><p class="tel-sub">Le risposte tra ' + c.secondi(s.inizio) + ' secondi…</p></div>';
+    if (q.num) {
+      if (c.ui.numK !== key) { c.ui.numK = key; c.ui.num = Math.round((q.num.da + q.num.a) / 2); }
+      return testaTel(s, c) + c.barra(s.scade, s.dur) + '<p class="tel-sub">' + esc(q.d) + '</p><p class="qz-numero" id="qz-n">' + c.ui.num + '<small>' + esc(q.num.u || '') + '</small></p>' +
+        '<input type="range" class="qz-cursore" id="qz-c" min="' + q.num.da + '" max="' + q.num.a + '" step="1" value="' + c.ui.num + '" aria-label="Il tuo numero">' +
+        '<div class="qz-piumeno">' + [-10, -1, 1, 10].map(function (d) { return '<button type="button" class="btn" data-act="qz-piu" data-v="' + d + '">' + (d > 0 ? '+' : '') + d + '</button>'; }).join('') + '</div>' +
+        '<button type="button" class="btn primary big wide" data-act="qz-num">Conferma ' + '</button>';
+    }
+    return testaTel(s, c) + c.barra(s.scade, s.dur) + '<div class="qz-tasti">' + [0, 1, 2, 3].map(function (j) {
+      return '<button type="button" class="qz-tasto" style="--rc:var(--r' + j + ')" data-act="qz-r" data-v="' + j + '" aria-label="' + FORME[j].nome + ': ' + esc(testoRisp(s, j)) + '">' + ico(j) + '<span>' + esc(testoRisp(s, j)) + '</span></button>';
+    }).join('') + '</div>';
+  }
+  function telSvela(s, c) {
+    var me = c.me, u = s.ultimi[me] || { punti: 0 }, q = K.attuale(s), h;
+    if (u.niente) h = '<div class="qz-esito no"><b>Tempo scaduto!</b><span>Niente risposta, niente punti.</span></div>';
+    else if (q.num) h = '<div class="qz-esito ' + (u.punti ? 'si' : 'no') + '"><b>' + (u.esatta ? 'Esatto!' : u.punti ? 'Vicino!' : 'Troppo lontano') + '</b><span>Era ' + esc(numero(q.num.n, q)) + '</span>' + (u.punti ? '<span class="pt">+' + u.punti + '</span>' : '') + '</div>';
+    else h = '<div class="qz-esito ' + (u.giusta ? 'si' : 'no') + '"><b>' + (u.giusta ? 'Giusto!' : 'Sbagliato') + '</b>' + (u.giusta ? '<span class="pt">+' + u.punti + '</span>' + (u.serie > 1 ? '<span>🔥 ' + u.serie + ' di fila (+' + u.bonus + ')</span>' : '') : '<span>Era: ' + esc(q.r[0]) + '</span>') + '</div>';
+    return testaTel(s, c) + h + (me === s.host ? '<button type="button" class="btn wide" data-act="qz-avanti">Avanti ▶</button>' : '') + c.emo();
+  }
+  function telClassifica(s, c) {
+    var pos = posizione(s, c.me);
+    return testaTel(s, c) + '<div class="tel-guarda"><div class="tvico">' + (pos === 1 ? '🥇' : pos === 2 ? '🥈' : pos === 3 ? '🥉' : '📊') + '</div><p class="tel-big">Sei ' + pos + '°</p><p class="qz-mio"><b>' + s.punti[c.me] + '</b> punti</p></div>' +
+      (c.me === s.host ? '<button type="button" class="btn wide" data-act="qz-avanti">Prossima domanda ▶</button>' : '') + c.emo();
+  }
+  function telFine(s, c) {
+    var pos = posizione(s, c.me);
+    return '<div class="tel-guarda"><div class="tvico">' + (pos === 1 ? '🏆' : pos <= 3 ? '🎉' : '👏') + '</div><p class="tel-big">Sei arrivato ' + pos + '°</p><p class="qz-mio"><b>' + s.punti[c.me] + '</b> punti</p></div>' +
+      (c.me === s.host ? '<button type="button" class="btn primary big wide" data-act="tv-ancora">Rivincita</button>' : '<p class="tel-sub">Il capo può fare la rivincita.</p>') + c.emo();
+  }
+  function opzioniTel(s) {
+    var o = s.opz;
+    return '<div class="row-between"><span class="lab">Domande</span><div class="seg" role="group" aria-label="Quante domande">' + K.QUANTE.map(function (n) { return '<button type="button" data-act="qz-opz" data-k="quante" data-v="' + n + '" aria-pressed="' + (o.quante === n) + '">' + n + '</button>'; }).join('') + '</div></div>' +
+      '<div class="row-between"><span class="lab">Secondi per rispondere</span><div class="seg" role="group" aria-label="Tempo">' + K.TEMPI.map(function (n) { return '<button type="button" data-act="qz-opz" data-k="tempo" data-v="' + n + '" aria-pressed="' + (o.tempo === n) + '">' + n + '</button>'; }).join('') + '</div></div>' +
+      '<div class="row-between"><label class="lab" for="qz-cat">Argomento</label><select id="qz-cat" class="field" style="width:auto;padding:8px 10px;font-size:15px">' +
+      ['tutte'].concat(K.CATEGORIE).map(function (x) { return '<option value="' + esc(x) + '"' + (o.categoria === x ? ' selected' : '') + '>' + (x === 'tutte' ? 'Un po\' di tutto' : esc(x)) + '</option>'; }).join('') + '</select></div>';
+  }
+
+  function regole() {
+    return '<p>Il quiz a tempo per tutta la casa: serve uno schermo grande e un telefono a testa, da ' + K.MIN + ' a ' + K.MAX + ' giocatori. Si può entrare anche a partita cominciata.</p>' +
+      '<h3>Come si gioca</h3><ul>' +
+      '<li>La domanda compare sulla TV; dopo qualche secondo di lettura, le quattro risposte, ognuna col suo simbolo: stella, cuore, luna, goccia.</li>' +
+      '<li>Sul telefono tocchi il simbolo della risposta che credi giusta. Una risposta sola, e c\'è un tempo limite.</li>' +
+      '<li>Risposta giusta: da 500 a 1000 punti, di più se rispondi prima. Ogni risposta giusta di fila dà 100 punti in più (fino a 500).</li>' +
+      '<li>Nelle domande <b>«più vicino vince»</b> scegli un numero col cursore: fino a 1000 punti, secondo quanto ti avvicini.</li>' +
+      '<li>Dopo ogni domanda la TV mostra chi ha risposto cosa e la classifica; alla fine il podio.</li></ul>' +
+      '<p class="muted small">Il capo sceglie quante domande, quanti secondi e l\'argomento, e può andare avanti senza aspettare.</p>';
+  }
+
+  TV.app({
+    cartella: 'quizzone', nome: 'Quizzone', titoloHTML: 'Quiz<span>zone</span>', argomento: 'quizzone/v1', memoria: 'qz-', motore: K, tema: 'quizzone', entraDopo: true,
+    sotto: 'Il quiz a tempo sulla TV coi telefoni: la domanda sulla TV, i telefoni diventano quattro pulsanti, chi risponde prima fa più punti. Classifica dopo ogni domanda e podio finale.',
+    regole: regole, opzioniTel: opzioniTel,
+    fase: function (s) { return s.status === 'gameOver' ? 'Fine' : 'Domanda ' + (s.k + 1) + ' di ' + s.lista.length; },
+    tv: function (s, c) { return s.status === 'gameOver' ? tvFine(s, c) : s.fase === 'svela' ? tvSvela(s, c) : s.fase === 'classifica' ? tvClassifica(s, c) : tvDomanda(s, c); },
+    tel: function (s, c) { return s.status === 'gameOver' ? telFine(s, c) : s.fase === 'svela' ? telSvela(s, c) : s.fase === 'classifica' ? telClassifica(s, c) : telDomanda(s, c); },
+    // quando si aprono le risposte bisogna ridisegnare (lo stato non cambia: passa solo il tempo)
+    ogniTick: function (c) {
+      var s = c.s;
+      if (s.status !== 'playing' || s.fase !== 'domanda') return;
+      var k = s.createdAt + '-' + s.k + '-' + aperta(s, c);
+      if (c.ui.tick !== k) { c.ui.tick = k; c.render(); if (aperta(s, c)) { c.effetto('carta'); c.vibra(40); } }
+    },
+    dopo: function (c) {
+      var r = document.getElementById('qz-c');
+      if (r && !r._ok) {
+        r._ok = true;
+        r.addEventListener('input', function () { c.ui.num = +r.value; var n = document.getElementById('qz-n'); if (n) n.firstChild.textContent = r.value; c.vibra(3); });
+      }
+      var sel = document.getElementById('qz-cat');
+      if (sel && !sel._ok) { sel._ok = true; sel.addEventListener('change', function () { c.manda({ type: 'opz', categoria: sel.value }); }); }
+    },
+    profilo: function (s, me) { var w = (s.result && s.result.winners) || []; return { vinto: w.length === 1 && w[0] === me }; },
+    suoni: function (prima, s, c) {
+      if (s.status === 'waiting' && prima.status === 'waiting' && s.seats.length > prima.seats.length) c.effetto('click');
+      if (s.status === 'playing' && s.fase === 'domanda' && (prima.fase !== 'domanda' || prima.k !== s.k)) c.effetto('turno');
+      if (c.modo === 'tv' && s.fase === 'domanda' && prima.fase === 'domanda' && prima.k === s.k && Object.keys(s.risposte).length > Object.keys(prima.risposte).length) c.effetto('click');
+      if (s.fase === 'svela' && prima.fase !== 'svela') {
+        if (c.modo === 'tv') c.effetto('compra');
+        else { var u = s.ultimi[c.me] || {}; c.effetto(u.punti ? 'punti' : 'errore'); c.vibra(u.punti ? [40, 40, 80] : 120); }
+      }
+      if (s.fase === 'classifica' && prima.fase !== 'classifica') c.effetto('punti');
+      if (s.status === 'gameOver' && prima.status !== 'gameOver') { c.effetto('vittoria'); if (c.modo === 'tv') c.festa(['🏆', '⭐', '🎉', '✨']); }
+    },
+    azioni: {
+      'qz-opz': function (el, c) { var m = { type: 'opz' }; m[el.getAttribute('data-k')] = +el.getAttribute('data-v'); c.manda(m); },
+      'qz-r': function (el, c) { var s = c.s; c.ui.mandata = s.createdAt + '-' + s.k; c.manda({ type: 'risposta', a: +el.getAttribute('data-v'), t: Math.max(0, Math.round(c.ora() - s.inizio)) }); c.vibra(30); c.render(); },
+      'qz-piu': function (el, c) {
+        var q = K.attuale(c.s); c.ui.num = Math.max(q.num.da, Math.min(q.num.a, (c.ui.num || 0) + +el.getAttribute('data-v')));
+        var r = document.getElementById('qz-c'), n = document.getElementById('qz-n');
+        if (r) r.value = c.ui.num; if (n) n.firstChild.textContent = c.ui.num; c.vibra(5);
+      },
+      'qz-num': function (el, c) { var s = c.s; c.ui.mandata = s.createdAt + '-' + s.k; c.manda({ type: 'risposta', a: c.ui.num, t: Math.max(0, Math.round(c.ora() - s.inizio)) }); c.vibra(30); c.render(); },
+      'qz-avanti': function (el, c) { c.manda({ type: 'avanti' }); }
+    }
+  });
+})();
+</script>
+</body>
+</html>
