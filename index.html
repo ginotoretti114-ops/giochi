@@ -258,6 +258,8 @@ footer a { color: var(--muted); }
 // min e max: quanti giocatori; minuti: durata; bot: si gioca anche contro il computer; telefono: anche sullo stesso telefono;
 // tv: si gioca sullo schermo grande coi telefoni come telecomandi (lib/tv.js).
 var GIOCHI = [
+  { cartella: 'agenti', nome: 'Agenti', min: 4, max: 12, minuti: '15–30', bot: false, telefono: false, tv: true, nuovo: true,
+    descrizione: 'Parole in codice sulla TV coi telefoni: Volpi contro Gufi. Il capo vede la mappa segreta sul telefono e dà un indizio, la squadra tocca le parole e le carte si girano. Attenti alla talpa!' },
   { cartella: 'sintonia', nome: 'Sintonia', min: 2, max: 12, minuti: '20–40', bot: false, telefono: false, tv: true, nuovo: true,
     descrizione: 'Una manopola tra due opposti, sulla TV coi telefoni: il sensitivo vede il bersaglio e dà un indizio, la squadra gira la manopola dal telefono e la TV apre lo sportello.' },
   { cartella: 'scarabocchi', nome: 'Scarabocchi', min: 3, max: 12, minuti: '15–30', bot: false, telefono: false, tv: true, nuovo: true,
@@ -289,7 +291,7 @@ var GIOCHI = [
 ];
 // le file di suggerimenti
 var FILE = [
-  { titolo: 'Sulla TV, coi telefoni', giochi: ['scarabocchi', 'sintonia'] },
+  { titolo: 'Sulla TV, coi telefoni', giochi: ['scarabocchi', 'sintonia', 'agenti'] },
   { titolo: 'Testa a testa, in due', giochi: ['due-imperi', 'ludo', 'cupole', 'gran-bazar', 'sette-stelle', 'valanga'] },
   { titolo: 'Per le serate in tanti', giochi: ['visioni', 'polvere-e-piombo', 'stalla-matta', 'piccante', 'sottozero', 'valanga', 'ludo'] },
   { titolo: 'Partite veloci', giochi: ['sette-stelle', 'cupole', 'valanga', 'sottozero', 'gran-bazar'] },

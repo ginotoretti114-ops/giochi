@@ -1,0 +1,296 @@
+<!DOCTYPE html>
+<html lang="it" data-stili="no">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Agenti</title>
+<meta name="description" content="Parole in codice sulla TV coi telefoni: Volpi contro Gufi. Il capo vede la mappa segreta sul telefono e dà un indizio, la squadra tocca le parole e le carte si girano sulla TV. Attenti alla talpa!">
+<meta name="theme-color" content="#131833">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect x='2' y='4' width='20' height='16' rx='3' fill='%23f6eedd'/%3E%3Cpath d='M6 9h12M6 13h8' stroke='%23131833' stroke-width='2' stroke-linecap='round'/%3E%3Ccircle cx='18' cy='16' r='3' fill='%23e68a5c'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Rozha+One&display=swap">
+<script src="../lib/ambiente.js"></script>
+<script src="../lib/temi.js"></script>
+<link rel="stylesheet" href="../lib/temi.css">
+<link rel="stylesheet" href="../lib/tv.css">
+<style>
+/* Agenti: dossier color crema, Volpi arancio e Gufi turchese, passanti piccioni, la talpa scura. */
+:root { --gioco: #e68a5c; --sq0: #e68a5c; --sq1: #4fb3b3; --pas: #d9cfb8; --talpa: #3a3550; --carta: #f6eedd; --alone2: rgba(79, 179, 179, .16); }
+.griglia { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; }
+.cella { position: relative; aspect-ratio: 3 / 2; perspective: 600px; border: 0; padding: 0; background: none; font: inherit; color: inherit; container-type: inline-size; }
+.cella .gira { position: absolute; inset: 0; transform-style: preserve-3d; transition: transform .5s; }
+.cella .fronte, .cella .retro { position: absolute; inset: 0; backface-visibility: hidden; -webkit-backface-visibility: hidden; border-radius: 9px; display: grid; place-items: center; overflow: hidden; }
+.cella .fronte { background: var(--carta); color: #1f2340; box-shadow: inset 0 -3px 0 rgba(0, 0, 0, .12); }
+/* la parola sta sempre su una riga: il carattere si stringe con la larghezza della carta (unità cqw) */
+.cella .fronte b { font: 700 11px/1.05 var(--font-body); font-size: min(15px, calc(122cqw / var(--n, 6))); letter-spacing: .01em; padding: 0 2px; text-align: center; white-space: nowrap; }
+.cella .retro { transform: rotateY(180deg); background: var(--bg); }
+.cella .retro svg { width: 62%; height: auto; }
+.cella .retro small { position: absolute; bottom: 2px; left: 0; right: 0; text-align: center; font: 700 8px/1 var(--font-body); color: rgba(19, 24, 51, .65); text-transform: uppercase; }
+.cella.su .gira { transform: rotateY(180deg); }
+.cella.su .gira.anim { animation: ag-gira .9s cubic-bezier(.3, 1.4, .5, 1) both; }
+@keyframes ag-gira { from { transform: rotateY(0); } to { transform: rotateY(180deg); } }
+/* la mappa del capo: i colori sotto le parole */
+.cella.k0 .fronte { background: #f3c9ad; box-shadow: inset 0 0 0 3px var(--sq0); }
+.cella.k1 .fronte { background: #bfe3e1; box-shadow: inset 0 0 0 3px var(--sq1); }
+.cella.k2 .fronte { background: #ece4d2; }
+.cella.k3 .fronte { background: #4a4562; color: #f6eedd; }
+.cella.su.mappa .gira { transform: none; }
+.cella.su.mappa .fronte { opacity: .35; }
+.cella.su.mappa .fronte::after { content: '✓'; position: absolute; right: 4px; top: 2px; font: 700 12px var(--font-body); }
+.cella.prop .fronte { box-shadow: 0 0 0 3px var(--pc), inset 0 -3px 0 rgba(0, 0, 0, .12); }
+.cella .segni { position: absolute; top: -5px; right: -4px; display: flex; gap: 2px; z-index: 2; }
+.cella .segni i { width: 14px; height: 14px; border-radius: 50%; background: var(--pc); border: 2px solid var(--table); }
+button.cella { cursor: pointer; }
+button.cella:focus-visible { outline: 3px solid var(--saffron); outline-offset: 2px; border-radius: 10px; }
+.ag-ind { text-align: center; margin: 0; }
+.ag-ind b { font: 26px/1.1 var(--font-display); color: var(--sqc); }
+.ag-ind span { color: var(--muted); }
+.ag-barra { position: sticky; bottom: 0; display: grid; gap: 8px; padding: 10px 0 calc(10px + env(safe-area-inset-bottom)); background: var(--table); }
+.ag-num { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; }
+.ag-num button { width: 44px; height: 44px; border-radius: 12px; border: 1.5px solid var(--line); background: var(--panel); font: 700 18px var(--font-body); cursor: pointer; }
+.ag-num button[aria-pressed="true"] { background: var(--saffron); color: var(--on-saffron); border-color: var(--saffron); }
+.squadra-io { display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-radius: 14px; border: 2px solid var(--sqc); background: var(--panel); flex-wrap: wrap; }
+.squadra-io b { color: var(--sqc); }
+.squadra-io .btnrow { margin-left: auto; }
+.sq-lista { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.sq-lista div { border-radius: 12px; padding: 8px 10px; background: var(--panel); border-top: 4px solid var(--sqc); font-size: 14px; display: grid; gap: 3px; }
+.sq-lista b { color: var(--sqc); }
+.ag-chi { text-align: center; font: 24px/1.15 var(--font-display); margin: 4px 0 0; }
+
+/* ---------- TV ---------- */
+.ag-tv { flex: 1; display: grid; grid-template-columns: 15em minmax(0, 1fr) 15em; gap: 1.8em; min-height: 0; align-items: center; }
+.ag-centro { display: grid; gap: .8em; min-height: 0; justify-items: center; }
+.ag-tv .griglia { gap: .7em; width: min(100%, calc((100vh - 19em) * 1.5 * 5 / 5.2 * 1.0)); }
+.ag-tv .cella { perspective: 60em; }
+.ag-tv .cella .fronte, .ag-tv .cella .retro { border-radius: .7em; }
+.ag-tv .cella .fronte b { font-size: 1.3em; font-size: min(2.1em, calc(122cqw / var(--n, 6))); letter-spacing: .02em; }
+.ag-tv .cella .retro small { font-size: .95em; bottom: .3em; }
+.ag-tv .cella .segni { top: -.6em; right: -.5em; gap: .2em; }
+.ag-tv .cella .segni i { width: 1.6em; height: 1.6em; border-width: .2em; }
+.ag-tv .cella.prop .fronte { box-shadow: 0 0 0 .25em var(--pc), inset 0 -.25em 0 rgba(0, 0, 0, .12); }
+.ag-banner { display: flex; align-items: center; justify-content: center; gap: .6em; font-size: 1.6em; min-height: 2.2em; white-space: nowrap; }
+.ag-banner svg { width: 2em; height: 2em; }
+.ag-banner.attesa { white-space: normal; display: block; text-align: center; }
+.ag-banner .ind { font: 1.9em/1 var(--font-display); color: var(--sqc); }
+.ag-banner .num { font: 700 1.3em/1 var(--font-body); padding: .1em .5em; border-radius: .5em; background: var(--sqc); color: #131833; }
+.ag-banner .tent { color: var(--muted); }
+.ag-banner.attesa { color: var(--muted); }
+.ag-banner.attesa b { color: var(--text); }
+.sq { border-radius: 1.6em; background: rgba(27, 34, 70, .85); border: .12em solid var(--line); padding: 1.2em 1em; display: grid; gap: .7em; justify-items: center; text-align: center; transition: box-shadow .4s, transform .4s; }
+.sq.attiva { border-color: var(--sqc); box-shadow: 0 0 0 .2em var(--sqc), 0 1em 3em rgba(0, 0, 0, .35); transform: scale(1.03); }
+.sq .ico { width: 6em; height: 6em; }
+.sq h3 { margin: 0; font: 2.2em/1 var(--font-display); color: var(--sqc); }
+.sq .pt { font: 5em/1 var(--font-display); }
+.sq .lab3 { font-size: 1.15em; color: var(--muted); margin-top: -.4em; }
+.sq .capo { font-size: 1.25em; }
+.sq .chi { display: flex; flex-wrap: wrap; gap: .4em; justify-content: center; }
+.sq .chi .tv-fig { width: 3.4em; height: 3.4em; box-shadow: none; }
+.sq .chi .tv-fig.capo { box-shadow: 0 0 0 .22em var(--saffron); }
+.ag-fine-su { position: absolute; inset: 0; z-index: 3; display: grid; place-items: center; pointer-events: none; }
+.ag-fine { text-align: center; padding: 1.4em 2.4em; border-radius: 1.6em; background: rgba(19, 24, 51, .92); border: .15em solid var(--sqc); box-shadow: 0 2em 5em rgba(0, 0, 0, .55); animation: tvpop .9s cubic-bezier(.2, 1.5, .4, 1) both; }
+.ag-fine .grande { font: 5.2em/1 var(--font-display); color: var(--sqc); white-space: nowrap; }
+.ag-fine p svg { width: 1.6em; height: 1.6em; vertical-align: middle; }
+.ag-fine p { font-size: 1.7em; margin: .3em 0 0; color: var(--muted); }
+.ag-centro { position: relative; }
+.tv-sala .squadre-tv { display: grid; grid-template-columns: 1fr 1fr; gap: 1.6em; }
+.tv-sala .squadre-tv h3 { font: 2.2em/1 var(--font-display); color: var(--sqc); margin: 0 0 .5em; display: flex; align-items: center; gap: .3em; }
+.tv-sala .squadre-tv h3 svg { width: 1.6em; height: 1.6em; }
+.tv-sala .squadre-tv .tv-bolle { gap: 1.2em 1em; }
+.tv-sala .squadre-tv .tv-bolla { width: 8.6em; }
+.tv-sala .squadre-tv .tv-fig { width: 6em; height: 6em; }
+@media (prefers-reduced-motion: reduce) { .cella .gira, .cella.su .gira.anim { transition: none; animation: none; } }
+</style>
+</head>
+<body>
+<div id="app"></div>
+<div id="layer"></div>
+<script src="../lib/profilo.js"></script>
+<script src="../lib/avatar.js"></script>
+<script src="../lib/conti.js"></script>
+<script src="motore.js"></script>
+<script src="../lib/mqtt.min.js"></script>
+<script src="../lib/stanze.js"></script>
+<script src="../lib/qrcode.min.js"></script>
+<script src="../lib/suoni.js"></script>
+<script src="../lib/tv.js"></script>
+<script>
+(function () {
+  'use strict';
+  var K = window.Agenti, esc = TV.esc, SQ = K.SQUADRE;
+  var SFONDI = ['#e68a5c', '#4fb3b3', '#d9cfb8', '#3a3550'];
+  var NOMI_K = ['un agente delle Volpi', 'un agente dei Gufi', 'un passante', 'la talpa'];
+
+  /* ---------- i nostri disegni: volpe, gufo, piccione, talpa ---------- */
+  var ARTE = [
+    // volpe con gli occhiali da spia
+    '<svg viewBox="0 0 100 100" aria-hidden="true"><path d="M18 18l20 22h24l20-22-4 36c0 20-16 34-28 34S22 74 22 54z" fill="#f29a6a"/><path d="M18 18l14 22-10 6zM82 18l-14 22 10 6z" fill="#c9673d"/>' +
+      '<path d="M30 62c6 10 14 16 20 16s14-6 20-16c-6 4-13 6-20 6s-14-2-20-6z" fill="#fbf3e6"/><rect x="26" y="44" width="48" height="10" rx="5" fill="#2a1d17"/><circle cx="37" cy="49" r="7" fill="#2a1d17"/><circle cx="63" cy="49" r="7" fill="#2a1d17"/>' +
+      '<circle cx="35" cy="47" r="2" fill="#fff" opacity=".6"/><circle cx="61" cy="47" r="2" fill="#fff" opacity=".6"/><ellipse cx="50" cy="66" rx="5" ry="4" fill="#2a1d17"/></svg>',
+    // gufo col cappello
+    '<svg viewBox="0 0 100 100" aria-hidden="true"><ellipse cx="50" cy="60" rx="30" ry="30" fill="#5cc2c0"/><path d="M24 42l-4-16 16 10zM76 42l4-16-16 10z" fill="#3a9896"/>' +
+      '<circle cx="38" cy="52" r="12" fill="#fbf3e6"/><circle cx="62" cy="52" r="12" fill="#fbf3e6"/><circle cx="39" cy="53" r="6" fill="#1f2340"/><circle cx="61" cy="53" r="6" fill="#1f2340"/>' +
+      '<circle cx="41" cy="51" r="2" fill="#fff"/><circle cx="63" cy="51" r="2" fill="#fff"/><path d="M46 62l4 7 4-7z" fill="#f0a04b"/><path d="M34 74q16 10 32 0" fill="none" stroke="#3a9896" stroke-width="3" stroke-linecap="round"/>' +
+      '<path d="M28 30h44l-6-14H34z" fill="#1f2340"/><rect x="22" y="28" width="56" height="5" rx="2.5" fill="#1f2340"/></svg>',
+    // piccione di passaggio
+    '<svg viewBox="0 0 100 100" aria-hidden="true"><ellipse cx="52" cy="66" rx="28" ry="20" fill="#a9a3bd"/><circle cx="40" cy="40" r="17" fill="#bdb7cf"/><path d="M30 52q10 8 24 4l4 10q-16 4-30-4z" fill="#7fb69a"/>' +
+      '<circle cx="36" cy="37" r="3.5" fill="#1f2340"/><circle cx="37" cy="36" r="1.2" fill="#fff"/><path d="M22 41l-9 3 9 3z" fill="#e0b080"/><path d="M70 60q14 4 18 14-10 0-18-6z" fill="#8f89a8"/>' +
+      '<path d="M44 86v8M56 86v8" stroke="#e08a8a" stroke-width="3" stroke-linecap="round"/></svg>',
+    // la talpa: occhiali scuri e naso rosa
+    '<svg viewBox="0 0 100 100" aria-hidden="true"><ellipse cx="50" cy="60" rx="32" ry="30" fill="#5b5577"/><ellipse cx="50" cy="66" rx="18" ry="14" fill="#7a7396"/>' +
+      '<rect x="24" y="44" width="52" height="11" rx="5.5" fill="#131833"/><circle cx="37" cy="50" r="8" fill="#131833"/><circle cx="63" cy="50" r="8" fill="#131833"/><circle cx="35" cy="47" r="2.2" fill="#fff" opacity=".55"/>' +
+      '<ellipse cx="50" cy="64" rx="7" ry="5" fill="#e597b8"/><path d="M26 82l-6 8M34 86l-3 9M74 82l6 8M66 86l3 9" stroke="#e8d6c0" stroke-width="3" stroke-linecap="round"/></svg>'
+  ];
+
+  /* ---------- la griglia, per TV e telefono ---------- */
+  // o: { mappa (il capo vede i colori), tocca (gli agenti possono proporre), mia (la proposta di chi guarda) }
+  function griglia(s, c, o) {
+    o = o || {};
+    var segni = {};
+    Object.keys(s.proposte || {}).forEach(function (p) { var i = s.proposte[p]; (segni[i] = segni[i] || []).push(+p); });
+    var fine = s.status === 'gameOver';
+    return '<div class="griglia" role="grid" aria-label="Le 25 parole">' + s.parole.map(function (w, i) {
+      var k = s.chiave[i], su = s.scoperte[i] || (fine && !o.mappa), giaFine = fine && !s.scoperte[i];
+      var cls = 'cella' + (su ? ' su' : '') + (o.mappa ? ' mappa k' + k : '') + (o.mia === i ? ' prop' : '');
+      var anim = su ? ' anim" style="' + c.anim('gira-' + s.createdAt + '-' + i, giaFine ? 0.4 + (i % 5) * .08 + Math.floor(i / 5) * .08 : 0) : '';
+      var dentro = '<span class="gira' + anim + '"><span class="fronte"><b style="--n:' + Math.max(4, w.length) + '">' + esc(w) + '</b></span>' +
+        '<span class="retro" style="--bg:' + SFONDI[k] + '">' + ARTE[k] + '<small>' + esc(w) + '</small></span></span>' +
+        (segni[i] && !su ? '<span class="segni">' + segni[i].map(function (p) { return '<i style="--pc:' + c.colore(p) + '" title="' + c.hn(p) + '"></i>'; }).join('') + '</span>' : '');
+      var stile = o.mia === i ? ' style="--pc:' + c.colore(c.me) + '"' : '';
+      if (o.tocca && !s.scoperte[i]) return '<button type="button" class="' + cls + '"' + stile + ' data-act="ag-tocca" data-i="' + i + '" aria-label="' + esc(w) + '">' + dentro + '</button>';
+      return '<div class="' + cls + '"' + stile + ' role="gridcell" aria-label="' + esc(w) + (su ? ': ' + NOMI_K[k] : '') + '">' + dentro + '</div>';
+    }).join('') + '</div>';
+  }
+  function testoNum(n) { return n === K.INF ? '∞' : String(n); }
+
+  /* ---------- TV ---------- */
+  function pannello(s, c, i) {
+    var att = s.status === 'playing' && s.turno === i, m = K.membri(s, i), r = K.restano(s, i);
+    return '<div class="sq' + (att ? ' attiva' : '') + '" style="--sqc:' + SQ[i].col + '"><div class="ico">' + ARTE[i] + '</div><h3>' + SQ[i].nome + '</h3>' +
+      '<div class="pt">' + r + '</div><div class="lab3">' + (r === 1 ? 'agente da trovare' : 'agenti da trovare') + '</div>' +
+      '<div class="capo">🕵️ ' + c.hn(s.capi[i]) + '</div><div class="chi">' + m.map(function (p) { return c.fig(p, p === s.capi[i] ? 'capo' : ''); }).join('') + '</div></div>';
+  }
+  function bannerTV(s, c) {
+    var sq = s.turno;
+    if (s.status === 'gameOver') return '<div class="ag-banner attesa">La mappa completa</div>';
+    if (s.fase === 'indizio') return '<div class="ag-banner attesa" style="--sqc:' + SQ[sq].col + '">🕵️ <b>' + c.hn(s.capi[sq]) + '</b>, capo dei ' + SQ[sq].nome + ', guarda la mappa e pensa a un indizio…</div>';
+    var max = K.tentativiMax(s);
+    return '<div class="ag-banner" style="--sqc:' + SQ[sq].col + '">' + ARTE[sq] + '<span class="ind">«' + esc(s.indizio.p) + '»</span><span class="num">' + testoNum(s.indizio.n) + '</span>' +
+      '<span class="tent">' + (s.tentativi ? 'tentativo ' + s.tentativi + (max < Infinity ? ' di ' + max : '') : 'toccate le parole sul telefono') + '</span></div>';
+  }
+  function ultimoEvento(s, c) {
+    var e = s.log[s.log.length - 1];
+    if (!e || e.t !== 'gira') return '';
+    var cosa = e.cosa === e.sq ? '<b>giusto!</b>' : e.cosa === 2 ? 'un passante, turno finito' : e.cosa === 3 ? '<b>la talpa!</b>' : 'un agente dei ' + SQ[e.cosa].nome + ', turno finito';
+    return '<div class="tv-piede" style="padding:0">' + c.hn(e.chi) + ' ha girato <b>' + esc(s.parole[e.i]) + '</b>: ' + cosa + '</div>';
+  }
+  function tvGioco(s, c) {
+    var fine = '';
+    if (s.status === 'gameOver') {
+      var w = s.result.squadra;
+      fine = '<div class="ag-fine-su"><div class="ag-fine" style="--sqc:' + SQ[w].col + ';' + c.anim('fine-' + s.createdAt, 1.6) + '"><div class="grande">Vincono i ' + SQ[w].nome + '!</div><p>' +
+        (s.result.perche === 'talpa' ? 'Gli altri hanno trovato la talpa ' + ARTE[3] : 'Tutti gli agenti trovati') + '</p><p>' + c.hn(s.host) + ' 👑 può fare la rivincita dal telefono</p></div></div>';
+    }
+    return '<div class="ag-tv">' + pannello(s, c, 0) + '<div class="ag-centro">' + bannerTV(s, c) + griglia(s, c) + ultimoEvento(s, c) + fine + '</div>' + pannello(s, c, 1) + '</div>';
+  }
+  function salaTV(s, c) {
+    return '<div class="squadre-tv">' + [0, 1].map(function (i) {
+      return '<div style="--sqc:' + SQ[i].col + '"><h3>' + ARTE[i] + SQ[i].nome + '</h3><div class="tv-bolle">' + K.membri(s, i).map(function (p) {
+        return c.bolla(p, { badge: s.capi[i] === p ? '<span class="badge">🕵️</span>' : p === s.host ? '<span class="badge">👑</span>' : '', st: s.capi[i] === p ? 'capo' : '' });
+      }).join('') + '</div></div>';
+    }).join('') + '</div>';
+  }
+
+  /* ---------- telefono ---------- */
+  function telGioco(s, c) {
+    var me = c.me, sq = s.squadre[me], capo = s.capi[sq] === me, mia = sq === s.turno, h = '';
+    var testa = '<p class="tel-sub">' + SQ[0].nome + ' <b>' + K.restano(s, 0) + '</b> · ' + SQ[1].nome + ' <b>' + K.restano(s, 1) + '</b> da trovare · tu sei ' + (capo ? 'il capo 🕵️ dei ' : 'dei ') + SQ[sq].nome + '</p>';
+    if (s.status === 'gameOver') {
+      var w = s.result.squadra;
+      return testa + '<div class="tel-guarda" style="padding:12px"><div class="tvico">' + (w === sq ? '🏆' : s.result.perche === 'talpa' ? '🦡' : '👏') + '</div><p class="tel-big">' + (w === sq ? 'Avete vinto!' : 'Vincono i ' + SQ[w].nome) + '</p></div>' +
+        griglia(s, c, { mappa: true }) + (me === s.host ? '<button type="button" class="btn primary big wide" data-act="tv-ancora" style="margin-top:10px">Rivincita</button>' : '<p class="tel-sub">Il capo può fare la rivincita.</p>');
+    }
+    if (capo) {
+      if (s.fase === 'indizio' && mia) {
+        var n = c.ui.num == null ? 1 : c.ui.num;
+        return testa + '<p class="ag-chi">Tocca a te: dai un indizio</p><p class="tel-sub">Una parola sola, e quante parole della tua squadra ci si legano. Bordo colorato: i tuoi; scuro: la talpa.</p>' +
+          griglia(s, c, { mappa: true }) +
+          '<input id="ag-p" class="field" style="margin-top:10px;text-align:center;font-size:20px;text-transform:uppercase" data-ui="parola" data-invio="ag-indizio" maxlength="24" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="La tua parola" value="' + esc(c.ui.parola || '') + '">' +
+          '<div class="ag-num" role="group" aria-label="Quante parole">' + [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, K.INF].map(function (x) { return '<button type="button" data-act="ag-num" data-v="' + x + '" aria-pressed="' + (n === x) + '">' + testoNum(x) + '</button>'; }).join('') + '</div>' +
+          '<button type="button" class="btn primary big wide" data-act="ag-indizio">Manda l\'indizio</button>';
+      }
+      return testa + (s.fase === 'tocca' ? '<p class="ag-ind" style="--sqc:' + SQ[s.turno].col + '">Indizio <b>«' + esc(s.indizio.p) + '» ' + testoNum(s.indizio.n) + '</b></p>' : '') +
+        '<p class="tel-sub">' + (mia ? 'La tua squadra cerca le parole: tu non puoi aiutare, neanche con la faccia!' : 'Tocca ai ' + SQ[s.turno].nome + '.') + '</p>' + griglia(s, c, { mappa: true }) + c.emo(['😬', '🙈', '😂', '👏', '🤦', '🔥']);
+    }
+    if (s.fase === 'indizio') return testa + '<div class="tel-guarda" style="padding:12px"><div class="tvico">🕵️</div><p class="tel-big">' + c.hn(s.capi[s.turno]) + ' pensa a un indizio…</p><p class="tel-sub">' + (mia ? 'Poi tocca a voi trovare le parole.' : 'Tocca ai ' + SQ[s.turno].nome + '.') + '</p></div>' + griglia(s, c) + c.emo();
+    var ind = '<p class="ag-ind" style="--sqc:' + SQ[s.turno].col + '">Indizio <b>«' + esc(s.indizio.p) + '» ' + testoNum(s.indizio.n) + '</b>' + (s.tentativi ? ' <span>· tentativo ' + s.tentativi + (K.tentativiMax(s) < Infinity ? ' di ' + K.tentativiMax(s) : '') + '</span>' : '') + '</p>';
+    if (!mia) return testa + ind + '<p class="tel-sub">I ' + SQ[s.turno].nome + ' cercano le parole.</p>' + griglia(s, c) + c.emo(['😬', '🙈', '😂', '👏', '🤦', '🔥']);
+    var prop = s.proposte[me], w = prop != null ? s.parole[prop] : null;
+    return testa + ind + '<p class="tel-sub">Tocca una parola per proporla (la vedono tutti sulla TV), poi girala.</p>' + griglia(s, c, { tocca: true, mia: prop }) +
+      '<div class="ag-barra">' + (w ? '<button type="button" class="btn primary big wide" data-act="ag-gira" data-i="' + prop + '">Gira «' + esc(w) + '»</button>' : '') +
+      (s.tentativi ? '<button type="button" class="btn wide" data-act="ag-passa">Basta così: passiamo il turno</button>' : '') + '</div>';
+  }
+  function attesaTel(s, c) {
+    var i = s.squadre[c.me], capo = s.capi[i] === c.me;
+    return '<div class="squadra-io" style="--sqc:' + SQ[i].col + '">Sei nei <b>' + SQ[i].nome + '</b>' + (capo ? ' · capo 🕵️' : '') +
+      '<div class="btnrow"><button type="button" class="btn sm" data-act="ag-capo">' + (capo ? 'Non fare il capo' : 'Faccio il capo') + '</button><button type="button" class="btn sm" data-act="ag-squadra">Cambia</button></div></div>' +
+      '<div class="sq-lista">' + [0, 1].map(function (k) { return '<div style="--sqc:' + SQ[k].col + '"><b>' + SQ[k].nome + '</b>' + K.membri(s, k).map(function (p) { return '<span>' + c.hn(p) + (s.capi[k] === p ? ' 🕵️' : '') + '</span>'; }).join('') + '</div>'; }).join('') + '</div>' +
+      '<p class="muted small" style="margin:0">Ogni squadra ha un capo, che vede la mappa segreta. Se nessuno lo sceglie, fa il capo il primo della squadra.</p>';
+  }
+  function opzioniTel() { return '<button type="button" class="btn sm" data-act="ag-mescola">🔀 Mescola le squadre</button>'; }
+
+  function regole() {
+    return '<p>Due squadre, le <b>Volpi</b> e i <b>Gufi</b>. Serve uno schermo grande e un telefono a testa, almeno 2 per squadra.</p>' +
+      '<h3>La mappa segreta</h3><ul>' +
+      '<li>Sulla TV ci sono 25 parole. Dietro ognuna c\'è un agente delle Volpi, un agente dei Gufi, un passante (un piccione) o la talpa.</li>' +
+      '<li>Ogni squadra ha un <b>capo</b>, che sul telefono vede la mappa: chi c\'è dietro ogni parola. La squadra che comincia ha 9 agenti da trovare, l\'altra 8; poi ci sono 7 passanti e 1 talpa.</li></ul>' +
+      '<h3>Il turno</h3><ul>' +
+      '<li>Il capo dà un indizio: <b>una parola sola e un numero</b>, quante parole della sua squadra ci si legano. Non si può dire una parola che è sul tavolo, né una sua forma (gatto, gatti, gattino).</li>' +
+      '<li>Gli altri della squadra discutono e toccano le parole sul telefono: la proposta si vede sulla TV, poi la si gira.</li>' +
+      '<li>Un agente della propria squadra: si può continuare, fino al numero detto più uno. Un passante o un agente avversario: il turno finisce. <b>La talpa: la squadra perde subito.</b></li>' +
+      '<li>Dopo almeno una parola si può passare. Col numero 0 o ∞ si gira quanto si vuole.</li></ul>' +
+      '<h3>Chi vince</h3><ul><li>La squadra che trova per prima tutti i suoi agenti, anche se l\'ultimo glielo scopre l\'altra squadra.</li><li>Il capo non aiuta con gesti o facce!</li></ul>';
+  }
+
+  TV.app({
+    cartella: 'agenti', nome: 'Agenti', titoloHTML: 'Agen<span>ti</span>', argomento: 'agenti/v1', memoria: 'ag-', motore: K, tema: 'agenti',
+    sotto: 'Parole in codice, sulla TV coi telefoni: Volpi contro Gufi. Il capo vede la mappa segreta e dà un indizio, la squadra tocca le parole e le carte si girano sulla TV. Attenti alla talpa!',
+    regole: regole, salaTV: salaTV, attesaTel: attesaTel, opzioniTel: opzioniTel,
+    pronti: function (s) { return K.pronti(s); }, nonPronti: function () { return 'Servono 2 giocatori per squadra'; },
+    fase: function (s) { return s.status === 'gameOver' ? 'Fine' : 'Tocca ai ' + SQ[s.turno].nome; },
+    tv: function (s, c) { return tvGioco(s, c); },
+    tel: function (s, c) { return telGioco(s, c); },
+    profilo: function (s, me) { var w = (s.result && s.result.winners) || []; return { vinto: w.indexOf(me) >= 0 }; },
+    suoni: function (prima, s, c) {
+      if (s.status === 'waiting' && prima.status === 'waiting' && s.seats.length > prima.seats.length) c.effetto('click');
+      if (s.status === 'playing' && prima.status === 'waiting') c.effetto('mescola');
+      if (s.fase === 'tocca' && prima.fase === 'indizio') { c.effetto('anima'); if (c.modo === 'tel' && s.squadre[c.me] === s.turno) c.vibra(60); }
+      if (s.fase === 'indizio' && s.status === 'playing' && prima.turno !== s.turno && c.modo === 'tel' && s.capi[s.turno] === c.me) c.vibra([60, 60, 60]);
+      if (s.log.length > prima.log.length && s.createdAt === prima.createdAt) {
+        var e = s.log[s.log.length - 1];
+        if (e.t === 'gira') c.effetto(e.cosa === 3 ? 'fuoco' : e.cosa === e.sq ? 'punti' : e.cosa === 2 ? 'scarta' : 'errore');
+      }
+      if (s.status === 'gameOver' && prima.status !== 'gameOver') {
+        setTimeout(function () { c.effetto('vittoria'); }, 900);
+        if (c.modo === 'tv') c.festa(s.result.squadra === 0 ? ['🦊', '🎉', '✨'] : ['🦉', '🎉', '✨']);
+      }
+    },
+    azioni: {
+      'ag-squadra': function (el, c) { c.manda({ type: 'squadra' }); },
+      'ag-capo': function (el, c) { c.manda({ type: 'faccioCapo' }); },
+      'ag-mescola': function (el, c) { c.manda({ type: 'mescola' }); },
+      'ag-num': function (el, c) { c.ui.num = +el.getAttribute('data-v'); c.render(); },
+      'ag-indizio': function (el, c) {
+        var t = document.getElementById('ag-p'), p = (t ? t.value : c.ui.parola || '').trim();
+        if (!p) { c.avviso('Scrivi la parola dell\'indizio.'); return; }
+        c.manda({ type: 'indizio', p: p, n: c.ui.num == null ? 1 : c.ui.num }); c.ui.parola = ''; c.vibra(30);
+      },
+      'ag-tocca': function (el, c) { c.manda({ type: 'propongo', i: +el.getAttribute('data-i') }); c.vibra(15); },
+      'ag-gira': function (el, c) { c.manda({ type: 'gira', i: +el.getAttribute('data-i') }); c.vibra(40); },
+      'ag-passa': function (el, c) { c.manda({ type: 'passa' }); }
+    }
+  });
+})();
+</script>
+</body>
+</html>
