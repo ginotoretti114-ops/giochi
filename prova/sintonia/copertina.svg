@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 360" width="600" height="360" role="img" aria-label="Sintonia: una grande manopola a mezzaluna col bersaglio colorato e i telefoni che la girano">
+<defs>
+<linearGradient id="n" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#252c5e"/><stop offset="1" stop-color="#10142c"/></linearGradient>
+<radialGradient id="l" cx=".5" cy=".75" r=".65"><stop offset="0" stop-color="#8fb8ea" stop-opacity=".28"/><stop offset="1" stop-color="#8fb8ea" stop-opacity="0"/></radialGradient>
+<filter id="o" x="-20%" y="-20%" width="140%" height="150%"><feDropShadow dx="0" dy="8" stdDeviation="8" flood-color="#05071a" flood-opacity=".55"/></filter>
+<clipPath id="c"><path d="M60 270a240 240 0 0 1 480 0z"/></clipPath>
+</defs>
+<rect width="600" height="360" fill="url(#n)"/><rect width="600" height="360" fill="url(#l)"/>
+<g fill="#f6eedd" opacity=".6"><circle cx="40" cy="40" r="1.6"/><circle cx="110" cy="70" r="1"/><circle cx="520" cy="36" r="1.4"/><circle cx="570" cy="96" r="1"/><circle cx="300" cy="18" r="1.2"/><circle cx="210" cy="30" r="1"/></g>
+<g filter="url(#o)">
+<path d="M52 270a248 248 0 0 1 496 0z" fill="#283161"/>
+<g clip-path="url(#c)"><path d="M60 270a240 240 0 0 1 480 0z" fill="#f6eedd"/>
+<path d="M322.2 39.1A232 232 0 0 1 358.1 45.4L308.5 237.1A34 34 0 0 0 303.3 236.2Z" fill="#f2cd5c"/><path d="M358.1 45.4A232 232 0 0 1 392.5 57.2L313.6 238.8A34 34 0 0 0 308.5 237.1Z" fill="#e98f68"/><path d="M392.5 57.2A232 232 0 0 1 424.7 74.3L318.3 241.3A34 34 0 0 0 313.6 238.8Z" fill="#6b9fd8"/><path d="M424.7 74.3A232 232 0 0 1 453.7 96.2L322.5 244.5A34 34 0 0 0 318.3 241.3Z" fill="#e98f68"/><path d="M453.7 96.2A232 232 0 0 1 479.0 122.4L326.2 248.4A34 34 0 0 0 322.5 244.5Z" fill="#f2cd5c"/><text x="334.0" y="77.0" font-family="Arial, sans-serif" font-weight="700" font-size="20" fill="#1f2340" text-anchor="middle" dominant-baseline="central">2</text><text x="363.8" y="84.7" font-family="Arial, sans-serif" font-weight="700" font-size="20" fill="#1f2340" text-anchor="middle" dominant-baseline="central">3</text><text x="392.0" y="96.9" font-family="Arial, sans-serif" font-weight="700" font-size="20" fill="#1f2340" text-anchor="middle" dominant-baseline="central">4</text><text x="418.0" y="113.5" font-family="Arial, sans-serif" font-weight="700" font-size="20" fill="#1f2340" text-anchor="middle" dominant-baseline="central">3</text><text x="441.0" y="133.8" font-family="Arial, sans-serif" font-weight="700" font-size="20" fill="#1f2340" text-anchor="middle" dominant-baseline="central">2</text><g stroke="#c9c0ad" stroke-width="2"><path d="M72 270h14M528 270h-14M300 42v14M139 109l10 10M461 109l-10 10"/></g>
+<!-- lo sportello, mezzo aperto -->
+<path d="M300 270L59.0 270.0A241 241 0 0 1 217.6 43.5z" fill="#232b5c"/>
+<g fill="#f6eedd" opacity=".55"><circle cx="130" cy="200" r="2.5"/><circle cx="180" cy="120" r="2"/><circle cx="110" cy="250" r="1.5"/><circle cx="205" cy="180" r="2"/></g>
+</g>
+<rect x="44" y="268" width="512" height="10" rx="4" fill="#131833"/>
+<g transform="rotate(24 300 270)"><line x1="300" y1="270" x2="300" y2="58" stroke="#131833" stroke-width="13" stroke-linecap="round"/><line x1="300" y1="220" x2="300" y2="58" stroke="#f5aa3e" stroke-width="7" stroke-linecap="round"/></g>
+<circle cx="300" cy="270" r="30" fill="#131833" stroke="#f5aa3e" stroke-width="6"/>
+</g>
+<g font-family="Georgia, 'Times New Roman', serif" font-size="27" fill="#f6eedd"><text x="62" y="318">Freddo</text><text x="538" y="318" text-anchor="end">Caldo</text></g>
+<g filter="url(#o)">
+<g transform="translate(24 136) rotate(-10)"><rect width="70" height="128" rx="12" fill="#131833" stroke="#3b4784" stroke-width="3"/><path d="M12 80a23 23 0 0 1 46 0z" fill="#f6eedd"/><line x1="35" y1="80" x2="50" y2="62" stroke="#f5aa3e" stroke-width="4" stroke-linecap="round"/><rect x="10" y="98" width="50" height="14" rx="7" fill="#f5aa3e"/></g>
+<g transform="translate(508 130) rotate(10)"><rect width="70" height="128" rx="12" fill="#131833" stroke="#3b4784" stroke-width="3"/><text x="35" y="64" font-size="34" text-anchor="middle">🔮</text><rect x="10" y="98" width="50" height="14" rx="7" fill="#6b9fd8"/></g>
+</g>
+</svg>

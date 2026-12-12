@@ -256,8 +256,19 @@ footer a { color: var(--muted); }
 <script>
 // Per aggiungere un gioco: crea la sua cartella (con index.html e copertina.svg) e aggiungi una voce qui
 // (i più nuovi in cima); per «Le tue partite» aggiungilo anche a DEF in lib/partite.js.
-// min e max: quanti giocatori; minuti: durata; bot: si gioca anche contro il computer; telefono: anche sullo stesso telefono.
+// min e max: quanti giocatori; minuti: durata; bot: si gioca anche contro il computer; telefono: anche sullo stesso telefono;
+// tv: si gioca sullo schermo grande coi telefoni come telecomandi (lib/tv.js).
 var GIOCHI = [
+  { cartella: 'quizzone', nome: 'Quizzone', min: 2, max: 20, minuti: '10–20', bot: false, telefono: false, tv: true, nuovo: true,
+    descrizione: 'Il quiz a tempo sulla TV coi telefoni: la domanda sulla TV, i telefoni diventano quattro pulsanti e chi risponde prima fa più punti. Classifica dopo ogni domanda e podio finale.' },
+  { cartella: 'agenti', nome: 'Agenti', min: 4, max: 12, minuti: '15–30', bot: false, telefono: false, tv: true, nuovo: true,
+    descrizione: 'Parole in codice sulla TV coi telefoni: Volpi contro Gufi. Il capo vede la mappa segreta sul telefono e dà un indizio, la squadra tocca le parole e le carte si girano. Attenti alla talpa!' },
+  { cartella: 'sintonia', nome: 'Sintonia', min: 2, max: 12, minuti: '20–40', bot: false, telefono: false, tv: true, nuovo: true,
+    descrizione: 'Una manopola tra due opposti, sulla TV coi telefoni: il sensitivo vede il bersaglio e dà un indizio, la squadra gira la manopola dal telefono e la TV apre lo sportello.' },
+  { cartella: 'scarabocchi', nome: 'Scarabocchi', min: 3, max: 12, minuti: '15–30', bot: false, telefono: false, tv: true, nuovo: true,
+    descrizione: 'Il telefono senza fili disegnato, sulla TV coi telefoni: scrivi, disegna col dito, indovina. Alla fine la TV rimette in scena ogni quaderno, tratto per tratto.' },
+  { cartella: 'ludo', nome: 'Ludo', min: 2, max: 4, minuti: '20–40', bot: true, telefono: true, nuovo: true,
+    descrizione: 'Il classico delle pedine e del dado: col 6 esci, chi ti raggiunge ti mangia. Vince chi porta per primo a casa tutte e quattro le pedine.' },
   { cartella: 'due-imperi', nome: 'Due Imperi', min: 2, max: 2, minuti: '30', bot: true, telefono: true, nuovo: true,
     descrizione: 'In tre ere costruisci la tua civiltà antica: risorse, scienza, eserciti e meraviglie. Vinci con la supremazia o ai punti.' },
   { cartella: 'cupole', nome: 'Cupole', min: 2, max: 2, minuti: '20', bot: true, telefono: true, nuovo: true,
@@ -283,10 +294,11 @@ var GIOCHI = [
 ];
 // le file di suggerimenti
 var FILE = [
-  { titolo: 'Testa a testa, in due', giochi: ['due-imperi', 'cupole', 'gran-bazar', 'sette-stelle', 'valanga'] },
-  { titolo: 'Per le serate in tanti', giochi: ['visioni', 'polvere-e-piombo', 'stalla-matta', 'piccante', 'sottozero', 'valanga'] },
+  { titolo: 'Sulla TV, coi telefoni', giochi: ['quizzone', 'scarabocchi', 'sintonia', 'agenti'] },
+  { titolo: 'Testa a testa, in due', giochi: ['due-imperi', 'ludo', 'cupole', 'gran-bazar', 'sette-stelle', 'valanga'] },
+  { titolo: 'Per le serate in tanti', giochi: ['visioni', 'polvere-e-piombo', 'stalla-matta', 'piccante', 'sottozero', 'valanga', 'ludo'] },
   { titolo: 'Partite veloci', giochi: ['sette-stelle', 'cupole', 'valanga', 'sottozero', 'gran-bazar'] },
-  { titolo: 'Sfida il computer', giochi: ['due-imperi', 'diavolerie', 'stalla-matta', 'valanga', 'polvere-e-piombo', 'sette-stelle', 'cupole', 'visioni'] }
+  { titolo: 'Sfida il computer', giochi: ['ludo', 'due-imperi', 'diavolerie', 'stalla-matta', 'valanga', 'polvere-e-piombo', 'sette-stelle', 'cupole', 'visioni'] }
 ];
 var FILTRI = [['tutti', 'Tutti'], ['due', 'In due'], ['gruppo', 'In 3 o più'], ['bot', 'Contro il computer'], ['nuovi', 'Novità']];
 
@@ -298,8 +310,8 @@ var FILTRI = [['tutti', 'Tutti'], ['due', 'In due'], ['gruppo', 'In 3 o più'], 
   function esc(t) { return String(t == null ? '' : t).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
   function copertina(g) { return g.cartella + '/copertina.svg'; }
   function giocatori(g) { return g.min === g.max ? g.min + ' giocatori' : g.min + '–' + g.max + ' giocatori'; }
-  function info(g, corto) { return (corto ? (g.min === g.max ? g.min : g.min + '–' + g.max) + ' · ' + g.minuti + ' min' : giocatori(g) + ' · ' + g.minuti + ' minuti') + (g.bot && !corto ? ' · anche contro il computer' : ''); }
-  function etichette(g) { return [giocatori(g), g.minuti + ' minuti', g.telefono ? 'Online o sullo stesso telefono' : 'Online'].concat(g.bot ? ['Anche contro il computer'] : []); }
+  function info(g, corto) { return (corto ? (g.min === g.max ? g.min : g.min + '–' + g.max) + ' · ' + g.minuti + ' min' : giocatori(g) + ' · ' + g.minuti + ' minuti') + (g.bot && !corto ? ' · anche contro il computer' : '') + (g.tv && !corto ? ' · sulla TV coi telefoni' : ''); }
+  function etichette(g) { return [giocatori(g), g.minuti + ' minuti', g.tv ? 'Sulla TV, coi telefoni' : g.telefono ? 'Online o sullo stesso telefono' : 'Online'].concat(g.bot ? ['Anche contro il computer'] : []); }
   var PLAY = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M7 4.5v15l13-7.5z"/></svg>';
 
   /* ---------- vetrina: le novità, una per pagina ---------- */

@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 360" width="600" height="360" role="img" aria-label="Scarabocchi: una TV con un disegno buffo e i telefoni che disegnano">
+<defs>
+<linearGradient id="n" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#252c5e"/><stop offset="1" stop-color="#11152e"/></linearGradient>
+<radialGradient id="l" cx=".5" cy=".4" r=".6"><stop offset="0" stop-color="#f2a27e" stop-opacity=".25"/><stop offset="1" stop-color="#f2a27e" stop-opacity="0"/></radialGradient>
+<filter id="o" x="-20%" y="-20%" width="140%" height="150%"><feDropShadow dx="0" dy="8" stdDeviation="8" flood-color="#05071a" flood-opacity=".55"/></filter>
+</defs>
+<rect width="600" height="360" fill="url(#n)"/><rect width="600" height="360" fill="url(#l)"/>
+<g fill="none" stroke="#f6eedd" stroke-width="3" stroke-linecap="round" opacity=".14">
+<path d="M30 60c12-26 30-26 40 0s28 26 40 0"/><path d="M520 300l10 24 26 2-20 16 6 26-22-14-22 14 6-26-20-16 26-2z"/><path d="M548 64a16 16 0 0 1 9-30 21 21 0 0 1 40 5"/><path d="M40 300c20 10 40-10 60 0"/>
+</g>
+<!-- la TV -->
+<g filter="url(#o)">
+<rect x="150" y="34" width="300" height="196" rx="18" fill="#1b2246" stroke="#3b4784" stroke-width="3"/>
+<rect x="164" y="48" width="272" height="168" rx="10" fill="#fbf6ea"/>
+<path d="M276 230h48l8 22h-64z" fill="#283161"/><rect x="250" y="250" width="100" height="10" rx="5" fill="#3b4784"/>
+</g>
+<!-- il disegno sulla TV: un gatto in bicicletta -->
+<g fill="none" stroke-linecap="round" stroke-linejoin="round">
+<circle cx="236" cy="176" r="24" stroke="#5b8fd6" stroke-width="5"/><circle cx="352" cy="176" r="24" stroke="#5b8fd6" stroke-width="5"/>
+<path d="M236 176l34-38h52l30 38M270 138l18 38h-52M322 138l-8-14h16" stroke="#1f2340" stroke-width="5"/>
+<path d="M284 128c-6-18 4-34 20-36s30 8 28 26-22 18-34 14z" stroke="#f0a04b" stroke-width="5" fill="#f6d9b0"/>
+<path d="M290 96l-4-14 12 8M318 92l8-12 2 14" stroke="#f0a04b" stroke-width="5"/>
+<path d="M300 108h.01M316 106h.01" stroke="#1f2340" stroke-width="7"/><path d="M304 116q6 5 11 0" stroke="#1f2340" stroke-width="3"/>
+<path d="M226 74q16-10 32 0t32 0" stroke="#e07a68" stroke-width="4"/><path d="M386 80l6 12 12-4-8 10 8 10-12-4-6 12-2-14-12-2 12-6z" stroke="#f2cd5c" stroke-width="3.5"/>
+</g>
+<!-- i telefoni -->
+<g filter="url(#o)">
+<g transform="translate(48 196) rotate(-12)"><rect width="84" height="150" rx="14" fill="#131833" stroke="#3b4784" stroke-width="3"/><rect x="8" y="16" width="68" height="70" rx="6" fill="#fbf6ea"/>
+<path d="M18 66c8-22 18-22 24-4s14 14 24-10" fill="none" stroke="#e07a68" stroke-width="4" stroke-linecap="round"/>
+<g fill="#f0a04b"><circle cx="18" cy="104" r="6"/></g><g fill="#5fb88c"><circle cx="34" cy="104" r="6"/></g><g fill="#5b8fd6"><circle cx="50" cy="104" r="6"/></g><g fill="#9b79d2"><circle cx="66" cy="104" r="6"/></g>
+<rect x="10" y="120" width="64" height="16" rx="8" fill="#f5aa3e"/></g>
+<g transform="translate(468 186) rotate(10)"><rect width="84" height="150" rx="14" fill="#131833" stroke="#3b4784" stroke-width="3"/>
+<rect x="10" y="22" width="64" height="12" rx="6" fill="#283161"/><rect x="10" y="44" width="64" height="26" rx="8" fill="#fbf6ea"/>
+<path d="M18 58h30" stroke="#1f2340" stroke-width="5" stroke-linecap="round"/><rect x="10" y="120" width="64" height="16" rx="8" fill="#f5aa3e"/>
+<text x="42" y="104" font-family="Georgia, serif" font-size="30" text-anchor="middle">😂</text></g>
+</g>
+<!-- la matita -->
+<g transform="translate(420 16) rotate(32)" filter="url(#o)"><rect x="0" y="0" width="18" height="110" rx="3" fill="#f2cd5c"/><rect x="0" y="0" width="18" height="14" rx="3" fill="#e597b8"/><rect x="0" y="14" width="18" height="6" fill="#c9c2b0"/><path d="M0 110h18l-9 24z" fill="#f6d9b0"/><path d="M5.5 122h7l-3.5 12z" fill="#1f2340"/></g>
+</svg>

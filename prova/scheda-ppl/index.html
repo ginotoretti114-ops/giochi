@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tavolata</title>
+<script>
+// L'app di allenamento non sta più qui: si toglie la sua copia dal telefono e si torna a Tavolata.
+(function () {
+  var fatto = function () { location.replace('/giochi/'); };
+  var lavori = [];
+  try {
+    if (navigator.serviceWorker) lavori.push(navigator.serviceWorker.getRegistrations().then(function (rs) {
+      return Promise.all(rs.filter(function (r) { return r.scope.indexOf('/scheda-ppl/') > 0; }).map(function (r) { return r.unregister(); }));
+    }));
+    if (window.caches) lavori.push(caches.keys().then(function (ks) {
+      return Promise.all(ks.filter(function (k) { return k.indexOf('scheda-ppl-') === 0; }).map(function (k) { return caches.delete(k); }));
+    }));
+  } catch (e) {}
+  Promise.all(lavori).then(fatto, fatto);
+  setTimeout(fatto, 1500);
+})();
+</script>
+</head>
+<body style="background:#131833;color:#f6eedd;font-family:system-ui,sans-serif;padding:24px">
+<p><a href="/giochi/" style="color:#f5aa3e">Vai a Tavolata</a></p>
+</body>
+</html>

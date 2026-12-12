@@ -1,0 +1,1171 @@
+<!DOCTYPE html>
+<html lang="it" data-stili="no">
+<head>
+<meta name="robots" content="noindex">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ludo</title>
+<meta name="description" content="Il classico delle pedine e del dado, da 2 a 4 giocatori: col 6 si esce, chi mangia rimanda a casa, vince chi porta per primo al centro tutte e quattro le pedine.">
+<meta name="theme-color" content="#131833">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect x='3' y='3' width='18' height='18' rx='4' fill='%23f5aa3e'/%3E%3Cg fill='%232a1903'%3E%3Ccircle cx='8' cy='8' r='1.8'/%3E%3Ccircle cx='12' cy='12' r='1.8'/%3E%3Ccircle cx='16' cy='16' r='1.8'/%3E%3C/g%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Rozha+One&display=swap">
+<script src="../lib/ambiente.js"></script>
+<script src="../lib/temi.js"></script>
+<link rel="stylesheet" href="../lib/temi.css">
+<style>
+:root {
+  /* Ludo: la notte indaco della sala, un tabellone scuro con quattro colori smorzati e un dado zafferano. */
+  /* Layout: una colonna (max 560px): il tabellone, i giocatori, poi il dado e le mosse in basso. */
+  --table: #131833;
+  --panel: #1b2246;
+  --raise: #283161;
+  --line: #3b4784;
+  --text: #f6eedd;
+  --muted: #b3b5d4;
+  --saffron: #f5aa3e;
+  --on-saffron: #2a1903;
+  --bad: #ff9f8a;
+  --good: #7ad7a2;
+  --c0: #d9675a; --c1: #4fae80; --c2: #e2b04a; --c3: #5a93d1;
+  --font-display: "Rozha One", Georgia, "Times New Roman", serif;
+  --font-body: "Atkinson Hyperlegible", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --emoji: "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", sans-serif;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+html, body { height: 100%; }
+body {
+  margin: 0; background-color: var(--table);
+  background-image: linear-gradient(135deg, rgba(255, 255, 255, .035) 25%, transparent 25%), linear-gradient(225deg, rgba(255, 255, 255, .035) 25%, transparent 25%);
+  background-size: 44px 44px; color: var(--text); font: 16px/1.4 var(--font-body); -webkit-text-size-adjust: 100%;
+}
+.defs { position: absolute; width: 0; height: 0; overflow: hidden; }
+#app { max-width: 560px; margin: 0 auto; padding: 0 16px; min-height: 100%; display: flex; flex-direction: column; }
+button { font: inherit; color: inherit; }
+h1, h2, h3 { text-wrap: balance; }
+.muted { color: var(--muted); }
+.small { font-size: 13px; }
+.err { color: var(--bad); }
+
+/* ---------- lobby ---------- */
+.hubnav { padding-top: 6px; display: flex; justify-content: space-between; align-items: center; }
+.hubnav a { text-decoration: none; display: inline-block; }
+/* La barra in alto resta ferma mentre si scorre: lo sfondo copre tutta la larghezza della finestra. */
+.hubnav, .topbar { position: sticky; top: 0; z-index: 5; padding-bottom: 6px; background: var(--table);
+  box-shadow: 0 0 0 100vmax var(--table); clip-path: inset(0 -100vmax); }
+.brand { text-align: center; padding: 14px 0 8px; }
+.brand h1 { font: 52px/1 var(--font-display); margin: 4px 0 0; }
+.brand h1 span { color: var(--saffron); }
+.brand .tag { color: var(--muted); margin: 8px auto 0; max-width: 40ch; }
+.fan { display: flex; justify-content: center; margin: 4px 0 6px; }
+.fan svg { width: 210px; height: 70px; }
+.panel { background: var(--panel); border: 1px solid var(--line); border-radius: 16px; padding: 16px; margin: 14px 0 0; display: grid; gap: 10px; }
+.h2 { font: 22px/1.15 var(--font-display); margin: 0; }
+.lab { font-size: 14px; color: var(--muted); }
+.field { width: 100%; padding: 12px 14px; border-radius: 12px; border: 1.5px solid var(--line); background: var(--table); color: var(--text); font: 17px/1.2 var(--font-body); }
+.field:focus-visible { outline: 3px solid var(--saffron); outline-offset: 1px; }
+.field.share { font-size: 14px; color: var(--muted); }
+.row-between { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
+.net { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; color: var(--muted); }
+.net i, .netdot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: var(--muted); }
+.net.up i, .netdot.up { background: var(--good); box-shadow: 0 0 0 3px rgba(122, 215, 162, .18); }
+.net.down i, .netdot.down, .net.off i, .netdot.off { background: var(--bad); }
+.netdot { margin-left: 8px; vertical-align: 3px; }
+.games { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.gitem { display: flex; align-items: stretch; gap: 6px; }
+.gopen { flex: 1; display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 2px 10px; text-align: left; padding: 11px 12px; border-radius: 12px; border: 1.5px solid var(--line); background: var(--raise); cursor: pointer; }
+.gnames { font-weight: 700; }
+.gstate { grid-column: 1; font-size: 14px; color: var(--muted); }
+.gcta { grid-column: 2; grid-row: 1 / span 2; font-weight: 700; font-size: 14px; padding: 7px 11px; border-radius: 10px; background: var(--panel); border: 1px solid var(--line); }
+.gitem.hot .gopen { border-color: var(--saffron); }
+.gitem.hot .gstate { color: var(--saffron); }
+.gitem.hot .gcta { background: var(--saffron); color: var(--on-saffron); border-color: var(--saffron); }
+.icon-btn { width: 44px; flex: none; display: grid; place-items: center; border-radius: 12px; border: 1.5px solid var(--line); background: transparent; color: var(--muted); cursor: pointer; }
+.icon-btn svg { width: 20px; height: 20px; }
+.howto ol { margin: 0; padding-left: 22px; display: grid; gap: 8px; }
+.howto li::marker { color: var(--saffron); font-weight: 700; }
+.note { text-align: center; font-size: 13px; color: var(--muted); max-width: 44ch; margin: 18px auto 0; line-height: 1.45; }
+.foot { text-align: center; margin: 14px 0 28px; }
+.seated { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+.seated li { display: flex; align-items: center; gap: 10px; padding: 7px 8px 7px 12px; border-radius: 12px; background: var(--raise); min-height: 44px; }
+.seated .n { width: 24px; height: 24px; border-radius: 50%; display: grid; place-items: center; background: var(--table); font-weight: 700; font-size: 13px; flex: none; }
+.seated .tag { margin-left: auto; font-size: 13px; color: var(--muted); }
+.seated .icon-btn { width: 36px; height: 36px; }
+.names { display: grid; gap: 8px; }
+.names .row { display: flex; gap: 6px; }
+.names .row .field { flex: 1; }
+.names .pd { width: 14px; align-self: center; flex: none; }
+
+/* ---------- pulsanti ---------- */
+.btn { appearance: none; border: 1.5px solid var(--line); background: var(--raise); color: var(--text); border-radius: 12px; padding: 12px 14px; font: 700 15px/1.15 var(--font-body); cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 46px; touch-action: manipulation; }
+.btn.primary { background: var(--saffron); border-color: var(--saffron); color: var(--on-saffron); }
+.btn.big { min-height: 56px; font-size: 18px; }
+.btn.wide { width: 100%; }
+.btn.sm { min-height: 38px; padding: 7px 12px; font-size: 14px; }
+.btn:disabled { opacity: .42; cursor: default; }
+.btn:focus-visible, .linkbtn:focus-visible, .gopen:focus-visible, .icon-btn:focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
+.linkbtn { background: none; border: 0; padding: 8px 4px; color: var(--muted); font-weight: 700; font-size: 14px; cursor: pointer; text-decoration: none; }
+.linkbtn.accent { color: var(--saffron); }
+.btnrow { display: flex; gap: 8px; flex-wrap: wrap; }
+.btnrow .btn { flex: 1; }
+.seg { display: inline-flex; border: 1.5px solid var(--line); border-radius: 12px; overflow: hidden; }
+.seg button { background: transparent; border: 0; padding: 8px 11px; font-weight: 700; font-size: 15px; color: var(--muted); cursor: pointer; min-width: 40px; }
+.seg button[aria-pressed="true"] { background: var(--saffron); color: var(--on-saffron); }
+.seg button:focus-visible { outline: 3px solid #fff; outline-offset: -3px; }
+.botb { font: 14px/1 var(--emoji); }
+.thinking { display: inline-block; animation: think 1s ease-in-out infinite; }
+@keyframes think { 50% { opacity: .35; } }
+
+/* ---------- tavolo ---------- */
+.topbar { display: flex; align-items: center; justify-content: space-between; gap: 4px; padding: 6px 0 2px; }
+.topbar .round { font: 17px/1 var(--font-display); white-space: nowrap; }
+.topbar .right { display: flex; align-items: center; gap: 0; }
+.banner { margin: 8px 0 0; padding: 10px 12px; border-radius: 12px; background: var(--raise); border: 1px solid var(--line); font-size: 14px; }
+.status { font: 26px/1.1 var(--font-display); text-align: center; margin: 10px 0 2px; }
+.status.is-turn { color: var(--saffron); }
+/* il tabellone: 15×15 caselle disegnate in SVG (una casella = 10 unità), girato in modo che il tuo colore stia in basso a sinistra */
+.tab { display: block; width: 100%; max-width: 520px; height: auto; margin: 8px auto 0; touch-action: manipulation; }
+.tab .fondo { fill: #1e2650; stroke: #3b4784; stroke-width: .8; }
+.tab .cella { fill: #2b3569; stroke: #141a3d; stroke-width: .6; }
+.tab .cortile { fill: #141a3d; }
+.tab .posto { fill: none; stroke-width: 1; opacity: .7; }
+.tab .stella { fill: #d8c79a; opacity: .8; }
+.tab .freccia { fill: none; stroke: rgba(20, 26, 61, .75); stroke-width: 1.1; stroke-linecap: round; stroke-linejoin: round; }
+.tab .spento { opacity: .32; }
+.tab .tok { cursor: default; }
+.tab .tok .corpo { transform-box: fill-box; transform-origin: center; }
+.tab .tok.mossa { cursor: pointer; }
+.tab .tok .alone { fill: none; stroke: #fff; stroke-width: 1; opacity: .9; animation: alone 1.1s ease-in-out infinite; }
+@keyframes alone { 50% { opacity: .25; stroke-width: 2; } }
+.tab .tok.mossa:focus { outline: none; }
+.tab .tok.mossa:focus-visible .alone { stroke: var(--saffron); stroke-width: 2.2; }
+.tab .dadotab rect { fill: #f5aa3e; stroke: #a8651a; stroke-width: .6; }
+.tab .dadotab circle { fill: #2a1903; }
+.tab .dadotab.rolla { animation: rollaT .55s ease-out; transform-box: fill-box; transform-origin: center; }
+@keyframes rollaT { 0% { transform: rotate(-220deg) scale(.5); } 65% { transform: rotate(18deg) scale(1.18); } 100% { transform: none; } }
+.gioc { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-top: 10px; }
+.pl { display: flex; align-items: center; gap: 7px; min-width: 0; padding: 7px 9px; border-radius: 12px; background: var(--panel); border: 1px solid var(--line); }
+.pl.turn { border-color: var(--saffron); box-shadow: 0 0 0 1px var(--saffron); }
+.pl .pd { flex: none; }
+.pl .nm { font-weight: 700; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; flex: 1; }
+.pl.me .nm { color: var(--saffron); }
+.pl .cs { font-size: 13px; color: var(--muted); white-space: nowrap; }
+.pd { display: inline-block; width: 14px; height: 14px; border-radius: 50%; background: radial-gradient(circle at 35% 30%, rgba(255, 255, 255, .55), var(--pc) 45%); box-shadow: 0 0 0 1.5px rgba(0, 0, 0, .35); }
+.cron { list-style: none; margin: 8px 0 0; padding: 0; display: grid; gap: 4px; }
+.cron li { font-size: 14px; color: var(--muted); padding: 4px 10px; border-radius: 10px; background: rgba(255, 255, 255, .04); }
+.cron li:first-child { color: var(--text); }
+/* il dado */
+.dado { --dw: 46px; flex: none; width: var(--dw); height: var(--dw); display: inline-grid; grid-template: repeat(3, 1fr) / repeat(3, 1fr); padding: calc(var(--dw) * .13);
+  border-radius: calc(var(--dw) * .22); background: linear-gradient(160deg, #ffc66b, #e8952a); box-shadow: inset 0 -3px 0 rgba(0, 0, 0, .18), 0 4px 10px rgba(0, 0, 0, .35); }
+.dado i { place-self: center; width: 72%; aspect-ratio: 1; border-radius: 50%; }
+.dado i.on { background: #2a1903; }
+.dado.mini { --dw: 22px; box-shadow: inset 0 -2px 0 rgba(0, 0, 0, .18); }
+.dado.vuoto i { background: none; }
+.dado.rolla { animation: rolla .55s ease-out; }
+@keyframes rolla { 0% { transform: rotate(-220deg) scale(.5); } 65% { transform: rotate(18deg) scale(1.15); } 100% { transform: none; } }
+.tiro { display: flex; align-items: center; gap: 12px; }
+.tiro .btn { flex: 1; }
+.opzioni { display: grid; gap: 6px; }
+.opzioni .btn { justify-content: flex-start; text-align: left; }
+.opzioni .btn small { font-weight: 400; color: inherit; opacity: .8; }
+.actions { position: sticky; bottom: 0; z-index: 2; margin: 14px -16px 0; padding: 10px 16px calc(12px + env(safe-area-inset-bottom)); background: rgba(19, 24, 51, .96); border-top: 1px solid var(--line); display: grid; gap: 8px; margin-top: auto; max-height: 60vh; overflow: auto; }
+.spacer { flex: 1; min-height: 14px; }
+.hint { margin: 0; font-size: 15px; color: var(--muted); }
+.hint b { color: var(--text); }
+
+/* ---------- fogli ---------- */
+.overlay { position: fixed; inset: 0; z-index: 20; background: rgba(8, 10, 24, .72); display: flex; align-items: flex-end; justify-content: center; }
+.sheet { width: 100%; max-width: 560px; max-height: 90%; overflow: auto; background: var(--panel); border: 1px solid var(--line); border-bottom: 0; border-radius: 20px 20px 0 0; padding: 20px 18px calc(22px + env(safe-area-inset-bottom)); display: grid; gap: 12px; }
+.sheet h2 { font: 28px/1.1 var(--font-display); margin: 0; }
+.sheet h3 { font-size: 15px; margin: 6px 0 0; color: var(--saffron); text-transform: uppercase; letter-spacing: .07em; }
+.sheet p, .sheet ul { margin: 0; }
+.sheet ul { padding-left: 20px; display: grid; gap: 6px; }
+.eyebrow { font-size: 13px; font-weight: 700; text-transform: uppercase; letter-spacing: .1em; color: var(--muted); }
+.log { list-style: none; padding: 0; margin: 0; }
+.log li { padding: 7px 0; border-bottom: 1px solid var(--line); font-size: 15px; }
+.log li.sep { color: var(--saffron); font-weight: 700; }
+table.score { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+table.score th, table.score td { padding: 7px 6px; text-align: right; border-bottom: 1px solid var(--line); }
+table.score th:first-child, table.score td:first-child { text-align: left; }
+table.score thead th { color: var(--muted); font-size: 13px; }
+table.score tr.win td { color: var(--saffron); font-weight: 700; }
+.confetti { position: fixed; inset: 0; pointer-events: none; z-index: 30; overflow: hidden; }
+.confetti i { position: absolute; top: -40px; font: 26px/1 var(--emoji); animation: fall var(--t) linear var(--d) both; }
+@keyframes fall { to { transform: translateY(110vh) rotate(540deg); } }
+
+@media (prefers-reduced-motion: reduce) { .confetti i, .thinking, .dado.rolla, .tab .dadotab.rolla, .tab .tok .alone { animation: none !important; } }
+@media (max-width: 400px) { .topbar .bk { display: none; } .gioc .pl { padding: 6px 7px; } }
+
+/* ---------- computer e schermi larghi: lobby e tavolo su due colonne, fogli al centro ---------- */
+@media (min-width: 1000px) {
+  #app.wide { max-width: 1240px; padding: 0 28px; }
+  #app.wide > .hubnav { width: 100%; max-width: 1040px; margin: 0 auto; }
+  .desk { display: grid; grid-template-columns: minmax(0, 1fr) minmax(380px, 440px); gap: 0 28px; align-items: start; }
+  .desk > div { min-width: 0; }
+  .desk .col-r { position: sticky; top: 62px; max-height: calc(100vh - 72px); overflow: auto; padding: 0 4px 12px; margin: 0 -4px; scrollbar-width: thin; }
+  .desk .col-r > :first-child { margin-top: 8px; }
+  .desk .actions { position: static; margin: 12px 0 0; padding: 12px 14px; border: 1px solid var(--line); border-radius: 16px; background: var(--panel); max-height: none; overflow: visible; }
+  .desk.lobby { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); width: 100%; max-width: 1040px; margin: 0 auto 28px; gap: 0 24px; }
+  .desk.lobby .col-r { position: static; max-height: none; overflow: visible; padding: 0; margin: 0; }
+  .desk.lobby .col-r > .panel:first-child { margin-top: 14px; }
+  .desk .tab { max-width: min(640px, calc(100vh - 110px)); }
+  .desk .gioc { grid-template-columns: 1fr 1fr; }
+}
+@media (min-width: 700px) and (min-height: 520px) {
+  .overlay { align-items: center; padding: 24px; }
+  .sheet { border-radius: 20px; border-bottom: 1px solid var(--line); max-height: 86vh; padding-bottom: 22px; }
+}
+@media (hover: hover) and (pointer: fine) {
+  .btn:not(:disabled):hover, .gopen:hover { filter: brightness(1.12); }
+  .seg button:not([aria-pressed="true"]):hover { color: var(--text); }
+  .linkbtn:hover { color: var(--text); }
+}
+</style>
+</head>
+<body>
+<svg class="defs" aria-hidden="true" focusable="false">
+  <symbol id="i-trash" viewBox="0 0 24 24"><path d="M4 7h16M9.5 7V4.5h5V7M6.5 7l1 13h9l1-13M10 11v5.5M14 11v5.5" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+</svg>
+<div id="app"></div>
+<div id="layer"></div>
+<script src="../lib/profilo.js"></script>
+<script src="../lib/avatar.js"></script>
+<script src="../lib/conti.js"></script>
+<script src="motore.js"></script>
+<script src="bot.js"></script>
+<script src="../lib/mqtt.min.js"></script>
+<script src="../lib/stanze.js"></script>
+<script src="../lib/suoni.js"></script>
+<script>
+(function () {
+  'use strict';
+  var K = window.Ludo;
+  var BOT = window.LudoBot;
+  var S = window.Suoni || { tema: function () {}, effetto: function () {}, sequenza: function () {}, bottone: function () { return ''; } };
+  var $app = document.getElementById('app');
+  var $layer = document.getElementById('layer');
+
+  // Su schermi larghi (computer, tablet in orizzontale) lobby e tavolo si dividono in due colonne.
+  var WIDE_MQ = window.matchMedia ? window.matchMedia('(min-width: 1000px)') : null;
+  function isWide() { return !!(WIDE_MQ && WIDE_MQ.matches); }
+  var LS = {
+    get: function (k) { try { return window.localStorage.getItem(k); } catch (e) { return null; } },
+    set: function (k, v) { try { window.localStorage.setItem(k, v); } catch (e) { /* niente memoria */ } },
+    del: function (k) { try { window.localStorage.removeItem(k); } catch (e) { /* idem */ } }
+  };
+  function loadJSON(k, d) { try { var v = JSON.parse(LS.get(k) || 'null'); return v == null ? d : v; } catch (e) { return d; } }
+  function rnd36(n) { var o = '', a = 'abcdefghijklmnopqrstuvwxyz0123456789'; for (var i = 0; i < n; i++) o += a[K.randInt(36)]; return o; }
+  function range(n) { var a = []; for (var i = 0; i < n; i++) a.push(i); return a; }
+  var LEVEL_OK = { facile: 1, medio: 1, difficile: 1 };
+
+  var ui = {
+    route: 'lobby', gameId: null, online: 'connecting',
+    game: null, gameMissing: false, missTimer: null,
+    local: null, bot: null, sheet: null, sheetId: null, hideResultKey: null,
+    name: LS.get('lu-name') || '',
+    localNames: (function () { var a = loadJSON('lu-lnames', null); return Array.isArray(a) && a.length >= 2 ? a.slice(0, K.MAX_PLAYERS) : ['', '']; })(),
+    botN: Math.max(1, Math.min(3, +LS.get('lu-botn') || 1)),
+    botLv: (function () { var v = LS.get('lu-botlv'); return LEVEL_OK[v] ? v : 'medio'; })(),
+    botFast: LS.get('lu-botfast') === '1',
+    botTimer: null, botKey: null,
+    error: '', copied: false, seenKey: null, seenI: 0, lastMine: false, pendingJoin: null
+  };
+  ui.device = LS.get('lu-device');
+  if (!ui.device) { ui.device = 'd' + rnd36(14); LS.set('lu-device', ui.device); }
+  ui.myKey = 'd:' + ui.device;
+  S.tema('ludo');
+
+  function validState(s) {
+    return !!(s && s.app === 'ludo' && typeof s.v === 'number' && Array.isArray(s.seats) && s.seats.length >= 1 &&
+      s.seats.length <= K.MAX_PLAYERS && s.pedine && typeof s.pedine === 'object');
+  }
+  var net = window.Stanze ? window.Stanze({
+    topic: 'ludo/v1', memoria: 'lu-', valida: validState,
+    quandoArriva: function (id, prev, data) { onRoom(id, prev, data); },
+    quandoCambiaRete: function (x) { ui.online = x; render(); }
+  }) : null;
+
+  /* ---------- testo ---------- */
+  function esc(t) { return String(t == null ? '' : t).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  function nameOf(s, p) { return (s.seats[p] && s.seats[p].name) || ('Giocatore ' + (p + 1)); }
+  function hn(s, p) { return esc(nameOf(s, p)); }
+  function plural(n, a, b) { return n === 1 ? a : b; }
+
+  /* ---------- colori e tabellone ---------- */
+  var COL = [
+    { nome: 'rosso', base: '#d9675a', chiaro: '#f29d8f', scuro: '#93392f' },
+    { nome: 'verde', base: '#4fae80', chiaro: '#8ad8b0', scuro: '#2a7050' },
+    { nome: 'giallo', base: '#e2b04a', chiaro: '#f6d78e', scuro: '#9d6f17' },
+    { nome: 'blu', base: '#5a93d1', chiaro: '#97c0ee', scuro: '#30578f' }
+  ];
+  function colOf(s, p) { return s.colori && s.colori[p] != null ? s.colori[p] : (K.COLORI_PER_N[Math.max(2, Math.min(4, s.seats.length))] || [0, 1, 2, 3])[p] || 0; }
+  function pdHTML(c) { return '<span class="pd" style="--pc:' + COL[c].base + '" aria-hidden="true"></span>'; }
+  // le 52 caselle del percorso [riga, colonna] sul tabellone 15×15, in senso orario dalla partenza del rosso
+  var PERCORSO = (function () {
+    var p = [], r, c;
+    for (c = 1; c <= 5; c++) p.push([6, c]);
+    for (r = 5; r >= 0; r--) p.push([r, 6]);
+    p.push([0, 7], [0, 8]);
+    for (r = 1; r <= 5; r++) p.push([r, 8]);
+    for (c = 9; c <= 14; c++) p.push([6, c]);
+    p.push([7, 14], [8, 14]);
+    for (c = 13; c >= 9; c--) p.push([8, c]);
+    for (r = 9; r <= 14; r++) p.push([r, 8]);
+    p.push([14, 7], [14, 6]);
+    for (r = 13; r >= 9; r--) p.push([r, 6]);
+    for (c = 5; c >= 0; c--) p.push([8, c]);
+    p.push([7, 0], [6, 0]);
+    return p;
+  })();
+  // le colonne di casa (posizioni 51..55) di rosso, verde, giallo e blu, e le basi negli angoli
+  var COLONNA = [[[7, 1], [7, 2], [7, 3], [7, 4], [7, 5]], [[1, 7], [2, 7], [3, 7], [4, 7], [5, 7]],
+    [[7, 13], [7, 12], [7, 11], [7, 10], [7, 9]], [[13, 7], [12, 7], [11, 7], [10, 7], [9, 7]]];
+  var BASE = [[0, 0], [0, 9], [9, 9], [9, 0]];
+  var POSTI = [[1.9, 1.9], [4.1, 1.9], [1.9, 4.1], [4.1, 4.1]];
+  var CASA_XY = [[67, 75], [75, 67], [83, 75], [75, 83]];
+  function centro(rc) { return { x: rc[1] * 10 + 5, y: rc[0] * 10 + 5 }; }
+  // dove si disegna una pedina (prima di spostarla per far posto alle altre sulla stessa casella)
+  function punto(s, p, k, pos) {
+    var c = colOf(s, p), r;
+    if (pos === -1) { var b = BASE[c], q = POSTI[k]; return { x: b[1] * 10 + q[0] * 10, y: b[0] * 10 + q[1] * 10, chiave: 'b' + p + '-' + k }; }
+    if (pos <= K.ULTIMA) { var cc = K.casella(s, p, pos); r = centro(PERCORSO[cc]); r.chiave = 'c' + cc; return r; }
+    if (pos < K.CASA) { r = centro(COLONNA[c][pos - 51]); r.chiave = 'h' + c + '-' + pos; return r; }
+    return { x: CASA_XY[c][0], y: CASA_XY[c][1], chiave: 'k' + c };
+  }
+  var SPOST = { 1: [[0, 0]], 2: [[-2.4, 0], [2.4, 0]], 3: [[-2.4, 1.6], [2.4, 1.6], [0, -2.3]], 4: [[-2.4, -2.4], [2.4, -2.4], [-2.4, 2.4], [2.4, 2.4]] };
+  function spostamenti(m) {
+    if (SPOST[m]) return SPOST[m];
+    var o = [];
+    for (var i = 0; i < m; i++) { var a = i / m * Math.PI * 2; o.push([Math.cos(a) * 3, Math.sin(a) * 3]); }
+    return o;
+  }
+  function stellaPts(cx, cy) {
+    var o = [];
+    for (var i = 0; i < 10; i++) { var a = -Math.PI / 2 + i * Math.PI / 5, r = i % 2 ? 1.5 : 3.6; o.push((cx + Math.cos(a) * r).toFixed(2) + ',' + (cy + Math.sin(a) * r).toFixed(2)); }
+    return o.join(' ');
+  }
+  var PIPS = { 1: [5], 2: [1, 9], 3: [1, 5, 9], 4: [1, 3, 7, 9], 5: [1, 3, 5, 7, 9], 6: [1, 3, 4, 6, 7, 9] };
+  function dadoHTML(d, cls) {
+    var h = '';
+    for (var i = 1; i <= 9; i++) h += '<i' + ((PIPS[d] || []).indexOf(i) >= 0 ? ' class="on"' : '') + '></i>';
+    return '<span class="dado' + (d ? '' : ' vuoto') + (cls ? ' ' + cls : '') + '" role="img" aria-label="' + (d ? 'Dado: ' + d : 'Dado') + '">' + h + '</span>';
+  }
+  function dadoSVG(d, x, y) {
+    var h = '<g transform="translate(' + x + ' ' + y + ')"><g class="dadotab" id="dado-tab"><rect x="-6.5" y="-6.5" width="13" height="13" rx="2.8"/>';
+    (PIPS[d] || []).forEach(function (i) { h += '<circle cx="' + (((i - 1) % 3) - 1) * 3.6 + '" cy="' + (Math.floor((i - 1) / 3) - 1) * 3.6 + '" r="1.25"/>'; });
+    return h + '</g></g>';
+  }
+
+  /* ---------- prospettiva ---------- */
+  function cur() { return ui.route === 'local' ? ui.local : ui.route === 'bot' ? ui.bot : ui.game; }
+  function persp(s) {
+    if (s.mode === 'local') return { me: s.status === 'playing' ? s.turn : -1, seated: true, local: true };
+    if (s.mode === 'bot') return { me: 0, seated: true, bot: true };
+    var seat = K.seatOf(s, ui.myKey);
+    return { me: seat, seated: seat >= 0 };
+  }
+  function isMe(P, p) { return !P.local && P.seated && p === P.me; }
+  function Who(s, P, p) { return isMe(P, p) ? 'Tu' : hn(s, p); }
+  function whom(s, P, p) { return isMe(P, p) ? 'te' : hn(s, p); }
+  function verb(P, p, tu, lui) { return isMe(P, p) ? tu : lui; }
+  function isMine(s, P) { return P.seated && s.status === 'playing' && P.me >= 0 && K.nextActor(s) === P.me; }
+  function canAct(s, P) { return isMine(s, P) && (P.local || P.bot || ui.online === 'up'); }
+  function isBot(s, p) { return !!(s.bots && s.bots[p]); }
+  function botTag(s, p) { return isBot(s, p) ? ' <span class="botb" title="Computer, livello ' + esc(s.bots[p]) + '">🤖</span>' : ''; }
+  function gameKey(s) { return s.mode === 'local' ? 'L' + s.createdAt : s.mode === 'bot' ? 'B' + s.createdAt : ui.gameId; }
+  // la situazione di gioco: se cambia mentre stai scegliendo, la mossa non parte
+  function ctxKey(s) { return gameKey(s) + ':' + s.createdAt + ':' + s.status + ':' + s.turn + ':' + s.fase + ':' + (s.dado || 0) + ':' + (s.logN || 0); }
+  // le pedine che chi ha il telefono può muovere adesso
+  function mieMosse(s, P) { return canAct(s, P) && s.fase === 'muovi' ? K.mosse(s, P.me, s.dado) : []; }
+
+  /* ---------- cronaca ---------- */
+  function dadoTxt(d) { return 'un ' + d; }
+  function line(e, s, P) {
+    var p = e.s;
+    switch (e.t) {
+      case 'inizio': return { e: '🎲', t: 'Si parte: comincia ' + whom(s, P, p), sep: true };
+      case 'dado': return { e: '🎲', t: Who(s, P, p) + ' ' + verb(P, p, 'fai', 'fa') + ' ' + dadoTxt(e.d) };
+      case 'ferma': return { e: '⏸️', t: (isMe(P, p) ? 'Non puoi muovere nessuna pedina' : hn(s, p) + ' non può muovere') + (e.d === 6 ? ', ma col 6 ' + verb(P, p, 'ritiri', 'ritira') : '') };
+      case 'tresei': return { e: '🚫', t: 'Tre 6 di fila: ' + (isMe(P, p) ? 'il tuo turno passa' : 'il turno di ' + hn(s, p) + ' passa') };
+      case 'muove':
+        if (e.da === -1) return { e: '🚪', t: Who(s, P, p) + ' ' + verb(P, p, 'fai', 'fa') + ' uscire una pedina' };
+        if (e.a === K.CASA) return null;
+        return { e: '👣', t: Who(s, P, p) + ' ' + verb(P, p, 'avanzi', 'avanza') + ' di ' + e.d + (e.a > K.ULTIMA && e.da <= K.ULTIMA ? ' ed ' + verb(P, p, 'entri', 'entra') + ' nella colonna di casa' : '') };
+      case 'mangia': return { e: '💥', t: Who(s, P, p) + ' ' + verb(P, p, 'mangi', 'mangia') + ' ' + (e.ks.length > 1 ? e.ks.length + ' pedine' : 'una pedina') + ' di ' + whom(s, P, e.q) + '!' };
+      case 'casa': return { e: '🏠', t: Who(s, P, p) + ' ' + verb(P, p, 'porti', 'porta') + ' una pedina a casa (' + e.n + ' su 4)' };
+      case 'ancora': return { e: '🔁', t: (isMe(P, p) ? 'Tiri' : hn(s, p) + ' tira') + ' di nuovo' };
+      case 'vince': return { e: '🏆', t: isMe(P, p) ? 'Hai vinto!' : hn(s, p) + ' vince!', sep: true };
+    }
+    return null;
+  }
+
+  /* ---------- tavolo ---------- */
+  function topbarHTML(s, P) {
+    var off = P.local || P.bot;
+    return '<header class="topbar"><button class="linkbtn" data-act="lobby" aria-label="' + (off ? 'Esci' : 'Torna alle partite') + '">‹<span class="bk"> ' + (off ? 'Esci' : 'Partite') + '</span></button>' +
+      '<span class="round">Ludo' + (off ? '' : netDot()) + '</span>' +
+      '<span class="right">' + S.bottone() + '<button class="linkbtn" data-act="log">Storico</button><button class="linkbtn" data-act="rules">Regole</button></span></header>';
+  }
+  function bannersHTML(s, P) {
+    var h = '';
+    if (!P.local && !P.bot && (ui.online === 'down' || ui.online === 'off')) h += '<div class="banner">Connessione persa: le mosse ripartono appena torna la rete.</div>';
+    if (!P.local && !P.bot && !P.seated) h += '<div class="banner">Stai guardando la partita: non sei seduto a questo tavolo.</div>';
+    return h;
+  }
+  function statusHTML(s, P) {
+    var t, cls = '';
+    if (s.status === 'gameOver') t = s.result ? (isMe(P, s.result.winner) ? 'Hai vinto!' : hn(s, s.result.winner) + ' vince!') : 'Partita finita';
+    else if (P.local) { t = 'Tocca a ' + hn(s, s.turn) + (s.fase === 'muovi' ? ': hai fatto ' + s.dado : ''); cls = 'is-turn'; }
+    else if (isMine(s, P)) { t = s.fase === 'muovi' ? 'Hai fatto ' + s.dado + ': scegli la pedina' : 'Tocca a te: tira il dado'; cls = 'is-turn'; }
+    else t = 'Tocca a ' + hn(s, s.turn) + (isBot(s, s.turn) ? ' <span class="thinking">🤖</span>' : '');
+    return '<h1 class="status ' + cls + '" aria-live="polite">' + t + '</h1>';
+  }
+  function tabelloneHTML(s, P) {
+    var inGioco = (s.colori || []).slice(), mosse = mieMosse(s, P), i;
+    // il tuo colore in basso a sinistra (sullo stesso telefono il tabellone resta fermo)
+    var R = !P.local && P.seated && P.me >= 0 ? ((3 - colOf(s, P.me)) * 90 + 360) % 360 : 0;
+    var h = '<svg class="tab" viewBox="-2 -2 154 154" role="img" aria-label="Il tabellone di Ludo"><defs>';
+    COL.forEach(function (c, j) { h += '<radialGradient id="lu-p' + j + '" cx="38%" cy="32%" r="70%"><stop offset="0" stop-color="' + c.chiaro + '"/><stop offset=".55" stop-color="' + c.base + '"/><stop offset="1" stop-color="' + c.scuro + '"/></radialGradient>'; });
+    h += '</defs><g transform="rotate(' + R + ' 75 75)"><rect x="-1" y="-1" width="152" height="152" rx="7" class="fondo"/>';
+    // basi negli angoli
+    COL.forEach(function (c, j) {
+      var b = BASE[j], x = b[1] * 10, y = b[0] * 10, sp = inGioco.indexOf(j) < 0 ? ' class="spento"' : '';
+      h += '<g' + sp + '><rect x="' + (x + 1) + '" y="' + (y + 1) + '" width="58" height="58" rx="6" fill="' + c.base + '"/>' +
+        '<rect x="' + (x + 8) + '" y="' + (y + 8) + '" width="44" height="44" rx="7" class="cortile"/>';
+      POSTI.forEach(function (q) { h += '<circle cx="' + (x + q[0] * 10) + '" cy="' + (y + q[1] * 10) + '" r="5.2" class="posto" stroke="' + c.base + '"/>'; });
+      h += '</g>';
+    });
+    // percorso: partenze colorate con la freccia, stelle sicure
+    PERCORSO.forEach(function (rc, j) {
+      var st = K.PARTENZA.indexOf(j), x = rc[1] * 10, y = rc[0] * 10;
+      h += '<rect x="' + x + '" y="' + y + '" width="10" height="10" class="cella"' + (st >= 0 ? ' style="fill:' + COL[st].base + (inGioco.indexOf(st) < 0 ? ';fill-opacity:.4' : '') + '"' : '') + '/>';
+      if (K.STELLE.indexOf(j) >= 0) h += '<polygon class="stella" points="' + stellaPts(x + 5, y + 5) + '"/>';
+      if (st >= 0) {
+        var nx = PERCORSO[(j + 1) % 52], dx = nx[1] - rc[1], dy = nx[0] - rc[0];
+        h += '<path class="freccia" d="M' + (x + 5 - dx * 2.2 - dy * 2.2) + ' ' + (y + 5 - dy * 2.2 + dx * 2.2) + 'L' + (x + 5 + dx * 2.2) + ' ' + (y + 5 + dy * 2.2) + 'L' + (x + 5 - dx * 2.2 + dy * 2.2) + ' ' + (y + 5 - dy * 2.2 - dx * 2.2) + '"/>';
+      }
+    });
+    // colonne di casa e il centro coi quattro triangoli
+    COLONNA.forEach(function (col, j) {
+      h += '<g' + (inGioco.indexOf(j) < 0 ? ' class="spento"' : '') + '>';
+      col.forEach(function (rc) { h += '<rect x="' + rc[1] * 10 + '" y="' + rc[0] * 10 + '" width="10" height="10" class="cella" style="fill:' + COL[j].base + '"/>'; });
+      h += '</g>';
+    });
+    [[0, '60,60 75,75 60,90'], [1, '60,60 90,60 75,75'], [2, '90,60 90,90 75,75'], [3, '60,90 90,90 75,75']].forEach(function (t) {
+      h += '<polygon points="' + t[1] + '" fill="' + COL[t[0]].base + '"' + (inGioco.indexOf(t[0]) < 0 ? ' class="spento"' : '') + ' stroke="#141a3d" stroke-width=".6"/>';
+    });
+    // il dado di chi è di turno, al centro della sua base
+    if (s.status === 'playing') {
+      var bt = BASE[colOf(s, s.turn)], ld = ultimoDado(s);
+      h += dadoSVG(ld || 0, bt[1] * 10 + 30, bt[0] * 10 + 30);
+    }
+    // pedine: prima quelle ferme, sopra quelle che si possono muovere
+    var gruppi = {}, lista = [];
+    range(s.seats.length).forEach(function (p) {
+      for (i = 0; i < K.PEDINE; i++) {
+        var pt = punto(s, p, i, s.pedine[p][i]);
+        (gruppi[pt.chiave] = gruppi[pt.chiave] || []).push({ p: p, k: i, pt: pt });
+      }
+    });
+    Object.keys(gruppi).forEach(function (ch) {
+      var g = gruppi[ch], off = spostamenti(g.length), sc = g.length > 1 ? (ch.charAt(0) === 'k' ? 0.62 : 0.72) : 1;
+      g.forEach(function (x, j) { x.x = x.pt.x + off[j][0] * (ch.charAt(0) === 'k' ? 0.8 : 1); x.y = x.pt.y + off[j][1] * (ch.charAt(0) === 'k' ? 0.8 : 1); x.sc = sc; lista.push(x); });
+    });
+    var mia = function (x) { return s.status === 'playing' && x.p === s.turn && mosse.indexOf(x.k) >= 0; };
+    lista.sort(function (a, b) { return (mia(a) ? 1 : 0) - (mia(b) ? 1 : 0) || (a.p === s.turn ? 1 : 0) - (b.p === s.turn ? 1 : 0); });
+    lista.forEach(function (x) { h += pedinaSVG(s, P, x.p, x.k, x.x, x.y, x.sc, mia(x)); });
+    return h + '</g></svg>';
+  }
+  function pedinaSVG(s, P, p, k, x, y, sc, mossa) {
+    var c = colOf(s, p), att = '';
+    if (mossa) att = ' data-act="muovi" data-k="' + k + '" role="button" tabindex="0" aria-label="' + esc(descrizione(s, P, k)) + '"';
+    return '<g transform="translate(' + x.toFixed(2) + ' ' + y.toFixed(2) + ') scale(' + sc + ')" data-x="' + x.toFixed(2) + '" data-y="' + y.toFixed(2) + '" data-sc="' + sc + '" id="tk-' + p + '-' + k + '"' + att + ' class="tok' + (mossa ? ' mossa' : '') + '">' +
+      '<g class="corpo">' + (mossa ? '<circle class="alone" r="5.4"/><circle r="7" fill="transparent"/>' : '') +
+      '<circle r="3.9" fill="url(#lu-p' + c + ')" stroke="' + COL[c].scuro + '" stroke-width=".8"/>' +
+      '<circle r="1.9" fill="' + COL[c].scuro + '" opacity=".3"/><ellipse cx="-1.2" cy="-1.5" rx="1.3" ry=".75" fill="#fff" opacity=".45"/></g></g>';
+  }
+  function ultimoDado(s) {
+    if (s.dado) return s.dado;
+    for (var i = s.log.length - 1; i >= 0; i--) {
+      var e = s.log[i];
+      if (e.t === 'dado') return e.s === s.turn ? e.d : 0;
+      if (e.t === 'inizio') return 0;
+    }
+    return 0;
+  }
+  // che cosa fa la pedina k di chi gioca, col dado di adesso
+  function descrizione(s, P, k) {
+    var p = s.turn, da = s.pedine[p][k], a = K.arrivo(s, p, k, s.dado);
+    if (a == null) return '';
+    if (da === -1) return 'Fai uscire una pedina';
+    if (a === K.CASA) return 'Porta a casa una pedina';
+    var prese = K.vittime(s, p, K.casella(s, p, a));
+    if (prese.length) return 'Mangia ' + (isMe(P, prese[0][0]) ? 'la tua pedina' : 'una pedina di ' + nameOf(s, prese[0][0]));
+    if (a > K.ULTIMA && da <= K.ULTIMA) return 'Entra nella colonna di casa';
+    var giro = K.mosse(s, p, s.dado).filter(function (j) { return s.pedine[p][j] >= 0; }).map(function (j) { return s.pedine[p][j]; }).sort(function (x, y) { return y - x; });
+    var dove = giro.length > 1 ? (da === giro[0] ? 'la più avanti' : da === giro[giro.length - 1] ? 'la più indietro' : 'quella in mezzo') : 'la pedina';
+    return 'Avanza ' + dove + ' di ' + s.dado + (K.sicura(K.casella(s, p, a)) && a <= K.ULTIMA ? ' (casella sicura)' : '');
+  }
+  function giocatoriHTML(s, P) {
+    return '<div class="gioc">' + range(s.seats.length).map(function (p) {
+      var turno = s.status === 'playing' && s.turn === p, c = colOf(s, p);
+      var casa = s.pedine && s.pedine[p] ? K.aCasa(s, p) : 0;
+      return '<div class="pl t-pannello' + (turno ? ' turn' : '') + (isMe(P, p) ? ' me' : '') + '">' + pdHTML(c) + '<span class="nm">' + (isMe(P, p) ? 'Tu' : hn(s, p)) + botTag(s, p) + '</span>' +
+        '<span class="cs" aria-label="' + casa + ' pedine a casa">🏠 ' + casa + '/4</span>' + (turno && ultimoDado(s) ? dadoHTML(ultimoDado(s), 'mini') : '') + '</div>';
+    }).join('') + '</div>';
+  }
+  function cronacaHTML(s, P) {
+    var items = [];
+    for (var i = s.log.length - 1; i >= 0 && items.length < 2; i--) {
+      var e = s.log[i];
+      if (e.t === 'ancora' || e.t === 'dado') continue;
+      var l = line(e, s, P);
+      if (l) items.push('<li>' + l.e + ' ' + l.t + '</li>');
+    }
+    return items.length ? '<ul class="cron" aria-live="polite">' + items.join('') + '</ul>' : '';
+  }
+  function errHTML() { return ui.error ? '<p class="err small" role="alert">' + esc(ui.error) + '</p>' : ''; }
+  function actionsHTML(s, P) {
+    if (s.status === 'gameOver') return '<button type="button" class="btn primary wide" data-act="show-result">Risultato finale</button>';
+    if (!isMine(s, P)) {
+      var w = K.nextActor(s);
+      return '<div class="tiro">' + dadoHTML(ultimoDado(s)) + '<p class="hint"><b>' + hn(s, w) + '</b>' + (isBot(s, w) ? ' 🤖 ci pensa<span class="thinking">…</span>' : s.fase === 'muovi' ? ' sceglie la pedina…' : ' tira il dado…') + '</p></div>' + errHTML();
+    }
+    if (!canAct(s, P)) return '<p class="hint">Senza connessione: aspetta che torni la rete per giocare.</p>';
+    var chi = P.local ? '<b>' + hn(s, P.me) + '</b>, h' : 'H';
+    if (s.fase === 'tira') {
+      return '<div class="tiro">' + dadoHTML(ultimoDado(s)) + '<button type="button" class="btn primary big" data-act="tira">🎲 Tira il dado</button></div>' +
+        (s.sei ? '<p class="hint">' + chi + 'ai fatto 6: tiri ancora' + (s.sei === 2 ? '. Attento: al terzo 6 di fila il turno passa.' : '.') + '</p>' : '') + errHTML();
+    }
+    var ks = K.mosse(s, P.me, s.dado);
+    return '<div class="tiro">' + dadoHTML(s.dado) + '<p class="hint">' + chi + 'ai fatto <b>' + s.dado + '</b>: tocca una pedina che lampeggia.</p></div>' +
+      '<div class="opzioni">' + ks.map(function (k) { return '<button type="button" class="btn" data-act="muovi" data-k="' + k + '">' + pdHTML(colOf(s, P.me)) + ' ' + esc(descrizione(s, P, k)) + '</button>'; }).join('') + '</div>' + errHTML();
+  }
+  function boardHTML(s) {
+    var P = persp(s);
+    // esperienza, medaglie e sfide del giorno (lib/profilo.js)
+    if (window.Profilo) {
+      Profilo.osserva('ludo', s, P, { vinto: !!s.result && s.result.winner === P.me });
+      // mangiare una pedina: impresa per le medaglie e le sfide del giorno
+      if (!P.local && P.seated && P.me >= 0) (s.log || []).forEach(function (e) { if (e.t === 'mangia' && e.s === P.me) Profilo.evento('ludo', 'mangia', s.createdAt + ':' + e.i); });
+    }
+    if (isWide()) return topbarHTML(s, P) + bannersHTML(s, P) + '<div class="desk"><div class="col-l">' + tabelloneHTML(s, P) + '</div>' +
+      '<div class="col-r">' + statusHTML(s, P) + giocatoriHTML(s, P) + cronacaHTML(s, P) + '<div id="actions" class="actions">' + actionsHTML(s, P) + '</div></div></div>';
+    return topbarHTML(s, P) + bannersHTML(s, P) + statusHTML(s, P) + tabelloneHTML(s, P) + giocatoriHTML(s, P) + cronacaHTML(s, P) +
+      '<div class="spacer"></div><div id="actions" class="actions">' + actionsHTML(s, P) + '</div>';
+  }
+
+  /* ---------- le pedine che camminano ---------- */
+  // Dopo ogni disegno si guardano le voci nuove della cronaca: la pedina mossa saltella casella per casella dalla
+  // posizione di prima, quelle mangiate volano nella loro base e il dado rotola. È solo una replica: lo stato è già nuovo.
+  var AN = { key: null, i: 0 };
+  function puoAnimare() { return !!(document.body && document.body.animate) && !(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches); }
+  function corpo(p, k) { var g = document.getElementById('tk-' + p + '-' + k); return g ? { g: g, c: g.querySelector('.corpo'), x: +g.getAttribute('data-x'), y: +g.getAttribute('data-y'), sc: +g.getAttribute('data-sc') || 1 } : null; }
+  function animazioni(s) {
+    var key = gameKey(s) + '/' + s.createdAt, lastI = s.log.length ? (s.log[s.log.length - 1].i || 0) : 0;
+    if (AN.key !== key) { AN.key = key; AN.i = lastI; return; }
+    if (lastI <= AN.i) return;
+    var nuovi = s.log.filter(function (e) { return (e.i || 0) > AN.i; });
+    AN.i = lastI;
+    if (nuovi.length > 14 || !puoAnimare()) return;
+    var t = 0;
+    nuovi.forEach(function (e) {
+      if (e.t === 'dado') {
+        document.querySelectorAll('#actions .dado, #dado-tab').forEach(function (el) { el.classList.add('rolla'); });
+        t += 420;
+      } else if (e.t === 'muove') {
+        var T = corpo(e.s, e.k);
+        if (!T || !T.c) return;
+        var tappe = e.da === -1 ? [-1, 0] : range(e.a - e.da + 1).map(function (j) { return e.da + j; });
+        var pts = tappe.map(function (pos) { return punto(s, e.s, e.k, pos); }), kf = [];
+        pts.forEach(function (pt, j) {
+          var dx = (pt.x - T.x) / T.sc, dy = (pt.y - T.y) / T.sc;
+          if (j === pts.length - 1) { dx = 0; dy = 0; }
+          if (j > 0) { var pr = kf[kf.length - 1].xy; kf.push({ transform: 'translate(' + ((pr[0] + dx) / 2).toFixed(2) + 'px,' + ((pr[1] + dy) / 2).toFixed(2) + 'px) scale(1.28)', xy: [(pr[0] + dx) / 2, (pr[1] + dy) / 2] }); }
+          kf.push({ transform: 'translate(' + dx.toFixed(2) + 'px,' + dy.toFixed(2) + 'px) scale(1)', xy: [dx, dy] });
+        });
+        kf.forEach(function (f) { delete f.xy; });
+        var dur = Math.max(260, (pts.length - 1) * 150);
+        T.c.animate(kf, { duration: dur, delay: t, easing: 'linear', fill: 'backwards' });
+        t += dur + 60;
+      } else if (e.t === 'mangia') {
+        var dove = centro(PERCORSO[e.c]);
+        e.ks.forEach(function (k) {
+          var V = corpo(e.q, k);
+          if (!V || !V.c) return;
+          var dx = (dove.x - V.x) / V.sc, dy = (dove.y - V.y) / V.sc;
+          V.c.animate([{ transform: 'translate(' + dx + 'px,' + dy + 'px) scale(1)' }, { transform: 'translate(' + dx / 2 + 'px,' + (dy / 2 - 12) + 'px) scale(1.6) rotate(200deg)' }, { transform: 'translate(0,0) scale(1) rotate(360deg)' }],
+            { duration: 560, delay: t, easing: 'ease-in-out', fill: 'backwards' });
+        });
+        t += 600;
+      }
+    });
+  }
+
+  /* ---------- lobby ---------- */
+  function netChipHTML() {
+    var t = { up: 'collegato', connecting: 'mi collego…', down: 'senza connessione', off: 'non disponibile' }[ui.online] || '';
+    return '<span class="net ' + ui.online + '" role="status"><i></i>' + t + '</span>';
+  }
+  function netDot() { return '<i class="netdot ' + ui.online + '" title="' + (ui.online === 'up' ? 'Collegato' : 'Non collegato') + '"></i>'; }
+  function shareUrl(id) { return location.href.split('#')[0] + '#partita-' + id; }
+  // quattro pedine e un dado, per la lobby e la sala d'attesa
+  function fanHTML() {
+    var h = '<div class="fan" aria-hidden="true"><svg viewBox="0 0 150 50"><defs>';
+    COL.forEach(function (c, j) { h += '<radialGradient id="lu-f' + j + '" cx="38%" cy="32%" r="70%"><stop offset="0" stop-color="' + c.chiaro + '"/><stop offset=".55" stop-color="' + c.base + '"/><stop offset="1" stop-color="' + c.scuro + '"/></radialGradient>'; });
+    h += '</defs>';
+    [[18, 30], [42, 22], [108, 22], [132, 30]].forEach(function (q, j) {
+      h += '<g transform="translate(' + q[0] + ' ' + q[1] + ')"><circle r="10" fill="url(#lu-f' + j + ')" stroke="' + COL[j].scuro + '" stroke-width="1.6"/><circle r="5" fill="' + COL[j].scuro + '" opacity=".3"/><ellipse cx="-3" cy="-4" rx="3.4" ry="2" fill="#fff" opacity=".45"/></g>';
+    });
+    h += '<g transform="translate(75 25) rotate(-12)"><rect x="-15" y="-15" width="30" height="30" rx="7" fill="#f5aa3e" stroke="#a8651a" stroke-width="1.2"/>';
+    [[-7, -7], [7, -7], [0, 0], [-7, 7], [7, 7]].forEach(function (q) { h += '<circle cx="' + q[0] + '" cy="' + q[1] + '" r="2.9" fill="#2a1903"/>'; });
+    return h + '</g></svg></div>';
+  }
+  function gameItemHTML(g) {
+    var seat = K.seatOf(g, ui.myKey), st, cta = 'Apri', hot = false;
+    if (g.status === 'waiting') {
+      st = g.seats.length + ' ' + plural(g.seats.length, 'giocatore', 'giocatori') + ' al tavolo';
+      if (seat < 0) { cta = 'Siediti'; hot = true; } else if (seat === g.host) cta = 'Inizia';
+    } else if (g.status === 'playing') {
+      var a = K.nextActor(g);
+      if (seat >= 0 && a === seat) { st = 'Tocca a te'; cta = 'Gioca'; hot = true; }
+      else st = 'Tocca a ' + hn(g, a);
+    } else st = g.result ? 'Vince ' + hn(g, g.result.winner) : 'Partita finita';
+    var names = g.seats.map(function (x, i) { return hn(g, i); }).join(', ');
+    return '<li class="gitem' + (hot ? ' hot' : '') + '"><button type="button" class="gopen" data-act="open" data-id="' + esc(g.id) + '">' +
+      '<span class="gnames">' + names + '</span><span class="gstate">' + st + '</span><span class="gcta">' + cta + '</span></button>' +
+      '<button type="button" class="icon-btn" data-act="ask-del" data-id="' + esc(g.id) + '" aria-label="Togli dalla lista"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-trash"/></svg></button></li>';
+  }
+  function roomsListHTML() {
+    if (!net) return '<p class="muted">Il gioco online non è disponibile in questo browser.</p>';
+    var rooms = net.elenco().map(function (id) { var s = net.carica(id); if (!s) return null; var o = K.clone(s); o.id = id; return o; }).filter(Boolean);
+    if (!rooms.length) return '<p class="muted">Nessuna partita ancora: creane una e manda il link o il codice ai tuoi amici.</p>';
+    rooms.sort(function (a, b) { return (b.updatedAt || 0) - (a.updatedAt || 0); });
+    return '<ul class="games">' + rooms.map(gameItemHTML).join('') + '</ul>';
+  }
+  function segHTML(act, curV, list, label) {
+    return '<div class="seg" role="group" aria-label="' + label + '">' + list.map(function (x) {
+      return '<button type="button" data-act="' + act + '" data-v="' + x[0] + '" aria-pressed="' + (String(curV) === String(x[0])) + '">' + x[1] + '</button>';
+    }).join('') + '</div>';
+  }
+  var LEVELS = [['facile', 'Facile'], ['medio', 'Medio'], ['difficile', 'Difficile']];
+  function botPanelHTML() {
+    var saved = ui.bot && ui.bot.status === 'playing';
+    return '<section class="panel"><h2 class="h2">Contro il computer</h2>' +
+      '<div class="row-between"><span class="lab">Avversari</span>' + segHTML('bot-n', ui.botN, [[1, '1'], [2, '2'], [3, '3']], 'Numero di avversari') + '</div>' +
+      '<div class="row-between"><span class="lab">Livello</span>' + segHTML('bot-lv', ui.botLv, LEVELS, 'Livello') + '</div>' +
+      '<div class="row-between"><span class="lab">Velocità dei bot</span>' + segHTML('bot-fast', ui.botFast ? 1 : 0, [[0, 'Normale'], [1, 'Veloce']], 'Velocità') + '</div>' +
+      '<button type="button" class="btn primary wide" data-act="bot-start">Gioca contro ' + (ui.botN === 1 ? 'un bot' : ui.botN + ' bot') + '</button>' +
+      (saved ? '<button type="button" class="btn wide" data-act="bot-resume">Riprendi la partita</button>' : '') + '</section>';
+  }
+  // Entrare in una partita col codice letto sul telefono di chi l'ha creata (va bene anche il link intero).
+  function codiceHTML() {
+    return '<label class="lab" for="codice">Hai un codice?</label>' +
+      '<div style="display:flex;gap:8px"><input id="codice" class="field" style="flex:1;min-width:0" maxlength="80" autocomplete="off" autocapitalize="characters" spellcheck="false" enterkeyhint="go" placeholder="Es. ABC DEF" aria-label="Codice della partita" value="' + esc(ui.codice || '') + '">' +
+      '<button type="button" class="btn" data-act="codice">Entra</button></div>' +
+      (ui.codiceErr ? '<p class="err small" role="alert" style="margin:0">' + esc(ui.codiceErr) + '</p>' : '');
+  }
+  // Il codice della partita, grande, da dettare a chi non ha il link; accanto un tastino che lo copia con un tocco.
+  var ICONA_COPIA = '<svg viewBox="0 0 24 24" aria-hidden="true" style="fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/></svg>';
+  var ICONA_OK = '<svg viewBox="0 0 24 24" aria-hidden="true" style="fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
+  function codiceMostraHTML(id) {
+    return '<p style="margin:0">Codice della partita' +
+      '<span style="display:flex;align-items:center;gap:10px"><b style="font-size:28px;line-height:1.25;letter-spacing:.16em;white-space:nowrap">' + Stanze.mostraCodice(id) + '</b>' +
+      '<button type="button" class="icon-btn" style="width:40px;height:40px' + (ui.codCopiato ? ';color:var(--saffron);border-color:var(--saffron)' : '') + '" data-act="copia-codice" title="Copia il codice" aria-label="' + (ui.codCopiato ? 'Codice copiato' : 'Copia il codice') + '">' + (ui.codCopiato ? ICONA_OK : ICONA_COPIA) + '</button></span>' +
+      '<span class="muted small">Chi non ha il link lo scrive in «Hai un codice?», nella prima pagina del gioco.</span></p>';
+  }
+  function lobbyHTML() {
+    var saved = ui.local && ui.local.status !== 'gameOver';
+    var label = ui.online === 'up' ? 'Nuova partita online' : (ui.online === 'connecting' ? 'Mi collego…' : 'Senza connessione');
+    return '<nav class="hubnav"><a class="linkbtn" href="../">‹ Tutti i giochi</a><span class="pf-nav">' + (window.Profilo ? Profilo.chip() : '') + S.bottone() + '</span></nav>' +
+      (isWide() ? '<div class="desk lobby"><div class="col-l">' : '') + '<header class="brand">' + fanHTML() + '<h1>Lu<span>do</span></h1>' +
+      '<p class="tag">Il classico delle pedine e del dado: col 6 esci dalla base, giri il tabellone e porti a casa le tue quattro pedine prima degli altri. Chi ti raggiunge ti mangia. Da 2 a 4 giocatori.</p></header>' +
+      '<section class="panel"><div class="row-between"><label class="lab" for="nm">Il tuo nome al tavolo</label>' + netChipHTML() + '</div>' +
+      '<input id="nm" class="field" maxlength="20" autocomplete="nickname" placeholder="Come ti chiamano?" value="' + esc(ui.name) + '">' +
+      '<button type="button" class="btn primary wide" data-act="new"' + (ui.online === 'up' ? '' : ' disabled') + '>' + label + '</button>' +
+      codiceHTML() +
+      (ui.online === 'down' || ui.online === 'off' ? '<p class="muted small" style="margin:0">Non riesco a raggiungere i server di gioco. Controlla la connessione: riprovo da solo.</p>' : '') +
+      '</section>' + botPanelHTML() +
+      (isWide() ? '</div><div class="col-r">' : '') + '<section class="panel"><h2 class="h2">Le tue partite</h2>' + roomsListHTML() + '</section>' +
+      '<section class="panel"><h2 class="h2">Sullo stesso telefono</h2><p class="muted small" style="margin:0">Niente di segreto: mettete il telefono in mezzo al tavolo e tirate a turno.</p>' +
+      '<button type="button" class="btn wide" data-act="go-local">' + (saved ? 'Riprendi la partita sul telefono' : 'Gioca qui con gli amici') + '</button>' +
+      (saved ? '<button type="button" class="linkbtn" data-act="local-reset">Ricomincia da capo</button>' : '') + '</section>' +
+      '<section class="panel howto"><h2 class="h2">Per giocare online</h2><ol>' +
+      '<li>Scrivi il tuo nome e tocca <b>Nuova partita online</b>.</li>' +
+      '<li>Manda il link della partita agli amici, per esempio su WhatsApp, oppure dai loro il codice. Se siete pochi, aggiungi qualche bot.</li>' +
+      '<li>Quando ci siete tutti, chi ha creato la partita tocca <b>Inizia</b>. Il tabellone si aggiorna da solo su tutti i telefoni.</li></ol></section>' +
+      '<p class="note">Le mosse passano da due server pubblici gratuiti (HiveMQ ed EMQX), senza account: viaggiano solo i nomi e le pedine. Ogni partita resta salvata anche sui vostri telefoni.</p>' +
+      '<p class="foot"><button type="button" class="linkbtn accent" data-act="rules">Regole</button></p>' + (isWide() ? '</div></div>' : '');
+  }
+  function localSetupHTML() {
+    var cols = K.COLORI_PER_N[Math.max(2, ui.localNames.length)] || [0, 1, 2, 3];
+    var rows = ui.localNames.map(function (nm, i) {
+      return '<div class="row">' + pdHTML(cols[i]) + '<input id="ln-' + i + '" class="field" maxlength="20" placeholder="Giocatore ' + (i + 1) + '" value="' + esc(nm) + '" aria-label="Nome del giocatore ' + (i + 1) + ', colore ' + COL[cols[i]].nome + '">' +
+        (ui.localNames.length > 2 ? '<button type="button" class="icon-btn" data-act="ln-del" data-i="' + i + '" aria-label="Togli il giocatore ' + (i + 1) + '"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-trash"/></svg></button>' : '') + '</div>';
+    }).join('');
+    return '<header class="topbar"><button class="linkbtn" data-act="lobby">‹ Indietro</button><span class="round">Sullo stesso telefono</span><span class="right">' + S.bottone() + '</span></header>' +
+      '<section class="panel"><h2 class="h2">Chi gioca?</h2><p class="muted small" style="margin:0">Da 2 a 4 giocatori, nell\'ordine in cui siete seduti: il pallino dice il colore.</p><div class="names">' + rows + '</div>' +
+      (ui.localNames.length < K.MAX_PLAYERS ? '<button type="button" class="btn sm" data-act="ln-add">+ Aggiungi un giocatore</button>' : '') +
+      '<button type="button" class="btn primary wide" data-act="local-start">Comincia</button>' +
+      '<p class="muted small" style="margin:0">Chi comincia lo decide il caso. Si gioca in senso orario.</p></section>';
+  }
+  function shellHTML(msg, back) {
+    return '<header class="topbar"><button class="linkbtn" data-act="lobby">‹ Partite</button><span></span><span></span></header>' +
+      '<section class="panel"><p style="margin:0">' + msg + '</p>' + (back ? '<button type="button" class="btn wide" data-act="lobby">Torna alle partite</button>' : '') + '</section>';
+  }
+  function waitingHTML(s) {
+    var seat = K.seatOf(s, ui.myKey), host = seat === s.host;
+    var top = '<header class="topbar"><button class="linkbtn" data-act="lobby">‹ Partite</button><span class="round">Sala d\'attesa' + netDot() + '</span><span class="right">' + S.bottone() + '<button class="linkbtn" data-act="rules">Regole</button></span></header>';
+    var list = '<ul class="seated">' + s.seats.map(function (x, i) {
+      var tag = isBot(s, i) ? 'bot ' + esc(s.bots[i]) : (i === s.host ? 'ha creato la partita' : '') + (i === seat ? (i === s.host ? ' · tu' : 'tu') : '');
+      return '<li><span class="n">' + (i + 1) + '</span><span>' + hn(s, i) + botTag(s, i) + '</span><span class="tag">' + tag + '</span>' +
+        (host && isBot(s, i) ? '<button type="button" class="icon-btn" data-act="bot-del" data-seat="' + i + '" aria-label="Togli ' + hn(s, i) + '"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-trash"/></svg></button>' : '') + '</li>';
+    }).join('') + '</ul>';
+    var url = shareUrl(ui.gameId), canShare = typeof navigator.share === 'function';
+    var share = codiceMostraHTML(ui.gameId) + '<input id="share-url" class="field share" readonly value="' + esc(url) + '" aria-label="Link della partita">' +
+      '<div class="btnrow">' + (canShare ? '<button type="button" class="btn primary" data-act="share">Condividi…</button>' : '') +
+      '<button type="button" class="btn' + (canShare ? '' : ' primary') + '" data-act="copy">' + (ui.copied ? 'Copiato!' : 'Copia link') + '</button></div>';
+    var body, full = s.seats.length >= K.MAX_PLAYERS;
+    if (seat < 0) {
+      body = full ? '<p style="margin:0">Il tavolo è pieno.</p>' :
+        '<label class="lab" for="nm">Il tuo nome</label><input id="nm" class="field" maxlength="20" autocomplete="nickname" placeholder="Come ti chiamano?" value="' + esc(ui.name) + '">' +
+        '<button type="button" class="btn primary wide" data-act="join"' + (ui.online === 'up' ? '' : ' disabled') + '>' + (ui.online === 'up' ? 'Siediti al tavolo' : 'Mi collego…') + '</button>';
+    } else if (host) {
+      body = '<p style="margin:0">Manda il link o il codice agli amici. Se siete pochi, aggiungi qualche bot.</p>' + share +
+        (full ? '' : '<div class="row-between"><span class="lab">Bot</span>' + segHTML('bot-lv', ui.botLv, LEVELS, 'Livello del bot') + '</div>' +
+          '<button type="button" class="btn wide" data-act="bot-add"' + (ui.online === 'up' ? '' : ' disabled') + '>+ Aggiungi un bot</button>') +
+        '<button type="button" class="btn primary wide" data-act="start"' + (s.seats.length >= K.MIN_PLAYERS && ui.online === 'up' ? '' : ' disabled') + '>' +
+        (s.seats.length >= K.MIN_PLAYERS ? 'Inizia con ' + s.seats.length + ' giocatori' : 'Serve almeno un altro giocatore') + '</button>';
+    } else {
+      body = '<p style="margin:0">Sei seduto. Aspetta che ' + hn(s, s.host) + ' inizi la partita; intanto puoi invitare altri amici.</p>' + share;
+    }
+    return top + '<section class="panel">' + fanHTML() + '<h2 class="h2">' + s.seats.length + ' di ' + K.MAX_PLAYERS + ' al tavolo</h2>' + list + body + errHTML() + '</section>';
+  }
+  function onlineGameHTML() {
+    if (!ui.game) {
+      if (!net || ui.online === 'off') return shellHTML('Il gioco online non riesce a partire in questo browser: prova ad aprire il link con Chrome o Safari.', true);
+      return ui.gameMissing ? shellHTML('Non trovo ancora questa partita. Si carica appena qualcuno del tavolo apre la pagina; controlla anche il codice o il link.', true) : shellHTML('Cerco la partita…');
+    }
+    if (ui.game.status === 'waiting') return waitingHTML(ui.game);
+    return boardHTML(ui.game);
+  }
+
+  /* ---------- fogli ---------- */
+  function sheetWrap(title, body, noClose) {
+    return '<div class="overlay" data-act="close" data-self="1"><div class="sheet" role="dialog" aria-modal="true" aria-labelledby="sh-t">' +
+      '<h2 id="sh-t">' + title + '</h2>' + body + (noClose ? '' : '<button type="button" class="btn wide" data-act="close">Chiudi</button>') + '</div></div>';
+  }
+  function resultKey(s) { return s ? s.v + '/' + s.status : null; }
+  function confettiHTML() {
+    var e = ['🎲', '🏠', '🎉', '✨', '⭐'], h = '';
+    for (var i = 0; i < 26; i++) h += '<i style="left:' + K.randInt(100) + '%;--d:' + (K.randInt(120) / 100) + 's;--t:' + (2.4 + K.randInt(150) / 100) + 's">' + e[i % e.length] + '</i>';
+    return '<div class="confetti" aria-hidden="true">' + h + '</div>';
+  }
+  // classifica: chi ha vinto, poi chi ha più pedine a casa e chi ha fatto più strada
+  function classifica(s) {
+    var r = s.result;
+    return range(s.seats.length).sort(function (a, b) {
+      if (a === r.winner) return -1;
+      if (b === r.winner) return 1;
+      return (r.casa[b] - r.casa[a]) || (r.strada[b] - r.strada[a]);
+    });
+  }
+  function resultHTML(s, P) {
+    var w = s.result.winner;
+    var rows = classifica(s).map(function (p, i) {
+      return '<tr class="' + (p === w ? 'win' : '') + '"><td>' + (i + 1) + '. ' + pdHTML(colOf(s, p)) + ' ' + (isMe(P, p) ? 'Tu' : hn(s, p)) + '</td><td>' + s.result.casa[p] + ' su 4</td><td>' + Math.round(s.result.strada[p] / 2.28) + '%</td></tr>';
+    }).join('');
+    var btns = (P.local || P.bot || P.seated ? '<button type="button" class="btn primary wide" data-act="rematch">Rivincita</button>' : '') +
+      (P.local ? '<button type="button" class="btn wide" data-act="local-reset">Nuovi giocatori</button>' : '') +
+      (P.bot ? '<button type="button" class="btn wide" data-act="lobby">Cambia avversari</button>' : '') +
+      '<button type="button" class="btn wide" data-act="hide-result">Guarda il tabellone</button>' + errHTML();
+    return confettiHTML() + '<div class="overlay" data-act="hide-result" data-self="1"><div class="sheet" role="dialog" aria-modal="true" aria-labelledby="res-t">' +
+      '<p class="eyebrow">Fine della partita</p><h2 id="res-t">' + (isMe(P, w) ? 'Hai vinto!' : hn(s, w) + ' vince!') + '</h2>' +
+      '<p class="muted">' + (isMe(P, w) ? 'Hai portato' : 'Ha portato') + ' a casa tutte e quattro le pedine prima di tutti.</p>' +
+      '<table class="score"><thead><tr><th>Giocatore</th><th>A casa</th><th>Strada</th></tr></thead><tbody>' + rows + '</tbody></table>' + btns + '</div></div>';
+  }
+  function logHTML(s) {
+    var P = persp(s);
+    var items = (s.log || []).slice().reverse().map(function (e) {
+      var l = line(e, s, P);
+      return l ? '<li' + (l.sep ? ' class="sep"' : '') + '>' + l.e + ' ' + l.t + '</li>' : '';
+    }).join('');
+    return sheetWrap('Storico', items ? '<ul class="log">' + items + '</ul>' : '<p class="muted">Ancora nessuna mossa.</p>');
+  }
+  function rulesHTML() {
+    return sheetWrap('Come si gioca',
+      '<p>Ognuno ha <b>4 pedine</b> nella sua base, in un angolo del tabellone. Vince chi le porta per primo tutte a casa, nel triangolo del suo colore al centro.</p>' +
+      '<h3>Il turno</h3><ul>' +
+      '<li>Tiri il dado e muovi una pedina di tanti passi quanti ne hai fatti. Se puoi muovere una sola pedina, si muove da sola.</li>' +
+      '<li>Per far uscire una pedina dalla base serve un <b>6</b>: va sulla casella di partenza del suo colore, quella con la freccia.</li>' +
+      '<li>Le pedine girano in senso orario per tutto il tabellone e poi salgono la colonna del loro colore. Per entrare a casa serve il numero esatto.</li>' +
+      '<li>Col <b>6</b> tiri di nuovo. Al terzo 6 di fila il turno passa senza muovere.</li>' +
+      '<li>Se nessuna pedina può muovere, il turno passa.</li></ul>' +
+      '<h3>Mangiare</h3><ul>' +
+      '<li>Se arrivi su una casella con pedine di un altro colore le <b>mangi</b>: tornano nella loro base, e tu tiri di nuovo.</li>' +
+      '<li>Sulle <b>caselle sicure</b> non si mangia: le 4 partenze colorate e le 4 stelle. Lì possono stare anche colori diversi.</li>' +
+      '<li>Le pedine si possono sempre scavalcare, e nelle colonne di casa sei al sicuro.</li>' +
+      '<li>Anche quando porti una pedina a casa tiri di nuovo.</li></ul>' +
+      '<p class="muted small">In due si gioca rosso contro giallo, negli angoli opposti; in tre rosso, verde e giallo. Chi comincia lo decide il caso.</p>');
+  }
+  function delHTML() {
+    var g = net ? net.carica(ui.sheetId) : null;
+    var label = g ? g.seats.map(function (x, i) { return hn(g, i); }).join(', ') : 'Questa partita';
+    return '<div class="overlay" data-act="close" data-self="1"><div class="sheet" role="dialog" aria-modal="true" aria-labelledby="del-t">' +
+      '<h2 id="del-t">Togliere la partita dalla lista?</h2><p>' + label + ': sparisce solo da questo telefono. Se riapri il link, la ritrovi.</p>' +
+      '<div class="btnrow"><button type="button" class="btn" data-act="close">Tienila</button><button type="button" class="btn primary" data-act="del">Togli</button></div></div></div>';
+  }
+  function layerHTML() {
+    var s = ui.route === 'lobby' ? null : cur();
+    if (ui.sheet === 'rules') return rulesHTML();
+    if (ui.sheet === 'del') return delHTML();
+    if (ui.sheet === 'log' && s) return logHTML(s);
+    if (s && s.status === 'gameOver' && s.result && ui.hideResultKey !== resultKey(s)) return resultHTML(s, persp(s));
+    return '';
+  }
+
+  /* ---------- suoni ---------- */
+  function playSounds(s) {
+    var key = gameKey(s) + '/' + s.createdAt;
+    var lastI = s.log.length ? (s.log[s.log.length - 1].i || 0) : 0;
+    var P = persp(s), mine = isMine(s, P) && !P.local;
+    if (ui.seenKey !== key) { ui.seenKey = key; ui.seenI = lastI; ui.lastMine = mine; return; }
+    var names = [];
+    if (lastI > ui.seenI) {
+      s.log.forEach(function (e) {
+        if ((e.i || 0) <= ui.seenI) return;
+        var fx = { inizio: 'mescola', dado: 'dadi', muove: 'click', mangia: 'ruba', casa: 'punti', tresei: 'errore', vince: 'vittoria' }[e.t];
+        if (fx) names.push(fx);
+      });
+      ui.seenI = lastI;
+    }
+    if (mine && !ui.lastMine) names.push('turno');
+    ui.lastMine = mine;
+    if (names.length > 6) names = names.slice(-6);
+    if (names.length) S.sequenza(names, 0.16);
+  }
+
+  /* ---------- render ---------- */
+  function captureFocus() {
+    var a = document.activeElement;
+    if (!a || !a.id || a === document.body) return null;
+    return { id: a.id, start: a.selectionStart, end: a.selectionEnd, input: a.tagName === 'INPUT' };
+  }
+  function restoreFocus(f) {
+    if (!f) return;
+    var el = document.getElementById(f.id);
+    if (!el || el.disabled) return;
+    try { el.focus({ preventScroll: true }); } catch (e) { el.focus(); }
+    if (f.input && f.start != null) { try { el.setSelectionRange(f.start, f.end); } catch (e) { /* ok */ } }
+  }
+  function updateTitle() {
+    var mine = net && net.elenco().some(function (id) {
+      var s = net.carica(id);
+      if (!s || s.status !== 'playing') return false;
+      var seat = K.seatOf(s, ui.myKey);
+      return seat >= 0 && K.nextActor(s) === seat;
+    });
+    document.title = mine ? '● Tocca a te · Ludo' : 'Ludo';
+  }
+  function render() {
+    var f = captureFocus();
+    var html, s = ui.route === 'lobby' ? null : cur();
+    if (ui.route === 'lobby') html = lobbyHTML();
+    else if (ui.route === 'local') html = ui.local ? boardHTML(ui.local) : localSetupHTML();
+    else if (ui.route === 'bot') html = boardHTML(ui.bot);
+    else html = onlineGameHTML();
+    $app.innerHTML = html;
+    $app.classList.toggle('wide', html.indexOf('<div class="desk') >= 0);
+    var lh = layerHTML();
+    if (lh !== ui.layerHTML) {
+      var old = $layer.querySelector('.sheet'), top = old ? old.scrollTop : 0, same = ui.layerSheet === ui.sheet;
+      $layer.innerHTML = lh; ui.layerHTML = lh;
+      var nw = $layer.querySelector('.sheet');
+      if (nw && same && top) nw.scrollTop = top;
+    }
+    ui.layerSheet = ui.sheet;
+    restoreFocus(f);
+    updateTitle();
+    if (s && s.status !== 'waiting' && $app.querySelector('.tab')) { playSounds(s); animazioni(s); } else AN.key = null;
+    autoBots();
+  }
+
+  /* ---------- rotte ---------- */
+  function route() {
+    var h = (location.hash || '').replace(/^#/, '');
+    clearTimeout(ui.botTimer); ui.botKey = null;
+    if (h === 'locale') { ui.route = 'local'; ui.gameId = null; }
+    else if (h === 'computer' && ui.bot) { ui.route = 'bot'; ui.gameId = null; }
+    else if (/^partita-[a-z0-9]{6,20}$/.test(h)) { ui.route = 'game'; openGame(h.slice(8)); }
+    else { ui.route = 'lobby'; ui.gameId = null; }
+    ui.sheet = null; ui.error = '';
+    render();
+    window.scrollTo(0, 0);
+  }
+  function go(hash) {
+    if (('#' + (location.hash || '').replace(/^#/, '')) === hash || (hash === '' && !location.hash)) { route(); return; }
+    location.hash = hash;
+  }
+  window.addEventListener('hashchange', route);
+
+  /* ---------- online ---------- */
+  function openGame(id) {
+    ui.gameId = id;
+    ui.game = net ? net.carica(id) : null;
+    ui.gameMissing = false; ui.hideResultKey = null;
+    if (ui.missTimer) clearTimeout(ui.missTimer);
+    if (!ui.game) ui.missTimer = setTimeout(function () { if (ui.gameId === id && !ui.game) { ui.gameMissing = true; if (ui.route === 'game') render(); } }, 9000);
+    if (net) net.guarda(id);
+  }
+  function onRoom(id, prev, data) {
+    var seat = K.seatOf(data, ui.myKey);
+    var mineNow = seat >= 0 && data.status === 'playing' && K.nextActor(data) === seat;
+    var minePrev = !!prev && seat >= 0 && prev.status === 'playing' && K.nextActor(prev) === seat;
+    if (mineNow && !minePrev && prev) { try { if (navigator.vibrate) navigator.vibrate(60); } catch (e) { /* ok */ } }
+    if (ui.route === 'game' && ui.gameId === id) {
+      var old = ui.game;
+      ui.game = data; ui.gameMissing = false;
+      if (old && (old.v !== data.v || old.nonce !== data.nonce)) ui.error = '';
+      render();
+    } else if (ui.route === 'lobby') render();
+    else updateTitle();
+    checkJoin(id, data);
+  }
+  function checkJoin(id, s) {
+    var j = ui.pendingJoin;
+    if (!j || j.id !== id) return;
+    if (s.status !== 'waiting' || K.seatOf(s, ui.myKey) >= 0 || s.seats.length >= K.MAX_PLAYERS) { ui.pendingJoin = null; return; }
+    setTimeout(function () {
+      var c = net.carica(id);
+      if (ui.pendingJoin !== j || !c || c.status !== 'waiting' || K.seatOf(c, ui.myKey) >= 0) return;
+      var r = K.join(c, ui.myKey, j.name);
+      if (!r.ok) { ui.pendingJoin = null; return; }
+      r.state.nonce = net.nonce();
+      if (!net.pubblica(id, r.state)) return;
+      net.salva(id, r.state); net.aggiungi(id);
+      if (ui.route === 'game' && ui.gameId === id) { ui.game = r.state; render(); }
+    }, 250 + Math.floor(Math.random() * 650));
+  }
+  function writeGame(make, opts) {
+    opts = opts || {};
+    var id = ui.gameId;
+    var curS = id && net ? (net.carica(id) || ui.game) : null;
+    if (!curS) return false;
+    if (opts.expectV != null && curS.v !== opts.expectV) {
+      if (!opts.quiet) ui.error = 'Il tavolo era cambiato: ecco la situazione aggiornata.';
+      ui.game = curS; render(); return false;
+    }
+    var r = make(K.clone(curS));
+    if (!r.ok) { if (!opts.quiet) { ui.error = r.error; S.effetto('errore'); } ui.game = curS; render(); return false; }
+    var next = r.state;
+    next.nonce = net.nonce();
+    if (!net.pubblica(id, next)) { if (!opts.quiet) ui.error = 'Sei offline: la mossa non è partita. Riprova appena torna la connessione.'; render(); return false; }
+    net.salva(id, next); net.aggiungi(id);
+    ui.game = next; ui.error = '';
+    render();
+    return true;
+  }
+  function createGame() {
+    if (!net || ui.online !== 'up') return;
+    var name = (ui.name || '').trim() || 'Giocatore 1';
+    LS.set('lu-name', name);
+    var id = Stanze.codice();
+    var s = K.newGame({ key: ui.myKey, name: name });
+    s.nonce = net.nonce();
+    net.aggiungi(id); net.salva(id, s); net.guarda(id); net.pubblica(id, s);
+    go('#partita-' + id);
+  }
+
+  /* ---------- sullo stesso telefono e contro il computer ---------- */
+  function loadLocal() { try { var s = JSON.parse(LS.get('lu-local') || 'null'); return s && s.mode === 'local' && validState(s) ? s : null; } catch (e) { return null; } }
+  function saveLocal() { if (ui.local) LS.set('lu-local', JSON.stringify(ui.local)); else LS.del('lu-local'); }
+  function loadBot() { try { var s = JSON.parse(LS.get('lu-bot') || 'null'); return s && s.mode === 'bot' && validState(s) ? s : null; } catch (e) { return null; } }
+  function saveBot() { if (ui.bot) LS.set('lu-bot', JSON.stringify(ui.bot)); else LS.del('lu-bot'); }
+  var BOT_NAMES = ['Dadino', 'Birillo', 'Ciambella', 'Trottola'];
+  function freeBotName(s) {
+    var used = s.seats.map(function (x) { return x.name; });
+    for (var i = 0; i < BOT_NAMES.length; i++) if (used.indexOf(BOT_NAMES[i]) < 0) return BOT_NAMES[i];
+    return 'Bot ' + (s.seats.length + 1);
+  }
+  // I bot giocano da soli, con una pausa che lascia finire la pedina che cammina. Online li muove chi ha creato la
+  // partita; se non c'è, dopo un po' ci pensano gli altri giocatori seduti.
+  function botWait(s) {
+    var w = 700, t = 0;
+    for (var i = s.log.length - 1; i >= 0 && i >= s.log.length - 5; i--) {
+      var e = s.log[i];
+      if (e.t === 'muove') t += 260 + Math.max(1, e.da === -1 ? 1 : e.a - e.da) * 150;
+      else if (e.t === 'mangia') t += 600;
+      else if (e.t === 'dado') { t += 420; break; }
+    }
+    w = Math.max(w, t + 380);
+    return ui.botFast ? Math.round(w * 0.5) : w;
+  }
+  function autoBots() {
+    var s = ui.route === 'bot' ? ui.bot : ui.route === 'game' ? ui.game : null;
+    if (!s || s.status !== 'playing' || !BOT) { clearTimeout(ui.botTimer); ui.botKey = null; return; }
+    var key = ui.route + ':' + s.createdAt + ':' + s.v + ':' + s.nonce;
+    var a = K.nextActor(s);
+    if (a < 0 || !isBot(s, a)) { clearTimeout(ui.botTimer); ui.botKey = null; return; }
+    if (ui.botKey === key) return; // già in programma
+    clearTimeout(ui.botTimer); ui.botKey = key;
+    var wait = botWait(s);
+    if (ui.route === 'game') {
+      var me = K.seatOf(s, ui.myKey);
+      if (me < 0 || ui.online !== 'up') { ui.botKey = null; return; }
+      if (me !== s.host) wait = 7000 + 1500 * me;
+    }
+    ui.botTimer = setTimeout(function () {
+      ui.botKey = null;
+      var c = ui.route === 'bot' ? ui.bot : ui.route === 'game' ? (net.carica(ui.gameId) || ui.game) : null;
+      if (!c || ui.route + ':' + c.createdAt + ':' + c.v + ':' + c.nonce !== key) { render(); return; }
+      var mv = BOT.mossa(c, a, c.bots[a]);
+      if (!mv) return;
+      if (ui.route === 'bot') {
+        var r = K.act(c, a, mv);
+        if (r.ok) { ui.bot = r.state; saveBot(); }
+        render();
+      } else writeGame(function (x) { return K.act(x, a, mv); }, { expectV: c.v, quiet: true });
+    }, wait);
+  }
+
+  /* ---------- azioni ---------- */
+  function play(move) {
+    var s = cur(); if (!s) return false;
+    var P = persp(s), seat = P.me;
+    if (P.bot || P.local) {
+      var r = K.act(s, seat, move);
+      if (!r.ok) { ui.error = r.error; S.effetto('errore'); render(); return false; }
+      if (P.bot) { ui.bot = r.state; saveBot(); } else { ui.local = r.state; saveLocal(); }
+      ui.error = '';
+      render();
+      return true;
+    }
+    if (seat < 0) return false;
+    var ctx = ctxKey(s);
+    return writeGame(function (c) {
+      if (ctxKey(c) !== ctx) return { ok: false, error: 'Il tavolo era cambiato: ecco la situazione aggiornata.' };
+      return K.act(c, seat, move);
+    });
+  }
+  function readNames() {
+    ui.localNames = ui.localNames.map(function (nm, i) { var el = document.getElementById('ln-' + i); return el ? el.value : nm; });
+    LS.set('lu-lnames', JSON.stringify(ui.localNames));
+  }
+  var actions = {
+    lobby: function () { go(''); },
+    'go-local': function () { go('#locale'); },
+    open: function (el) { go('#partita-' + el.dataset.id); },
+    'new': createGame,
+    'ask-del': function (el) { ui.sheet = 'del'; ui.sheetId = el.dataset.id; render(); },
+    del: function () { var id = ui.sheetId; ui.sheet = null; if (net && id) net.togli(id); render(); },
+    close: function () { ui.sheet = null; ui.error = ''; render(); },
+    rules: function () { ui.sheet = 'rules'; render(); },
+    log: function () { ui.sheet = 'log'; render(); },
+    'hide-result': function () { ui.hideResultKey = resultKey(cur()); ui.error = ''; render(); },
+    'show-result': function () { ui.hideResultKey = null; render(); },
+    share: function () {
+      var s = ui.game, text = (s ? nameOf(s, s.host) : 'Un amico') + ' ti invita a Ludo: apri il link e siediti al tavolo.';
+      if (navigator.share) navigator.share({ title: 'Ludo', text: text + ' Codice: ' + Stanze.mostraCodice(ui.gameId) + '.', url: shareUrl(ui.gameId) }).catch(function () { /* annullato */ });
+      else actions.copy();
+    },
+    codice: function () {
+      var id = Stanze.leggiCodice(ui.codice);
+      if (!id) {
+        ui.codiceErr = (ui.codice || '').trim() ? 'Il codice è di 6 lettere e cifre: controlla di averlo scritto giusto.' : 'Scrivi il codice che vedi sul telefono di chi ha creato la partita.';
+        render(); return;
+      }
+      ui.codice = ''; ui.codiceErr = '';
+      go('#partita-' + id);
+    },
+    'copia-codice': function () {
+      var testo = Stanze.mostraCodice(ui.gameId);
+      var fatto = function () { ui.codCopiato = true; render(); setTimeout(function () { ui.codCopiato = false; render(); }, 2000); };
+      var riserva = function () {   // browser senza appunti moderni: si copia da un campo nascosto
+        try {
+          var t = document.createElement('textarea');
+          t.value = testo; t.setAttribute('readonly', ''); t.style.position = 'fixed'; t.style.opacity = '0';
+          document.body.appendChild(t); t.select();
+          var ok = document.execCommand('copy');
+          document.body.removeChild(t);
+          if (ok) fatto();
+        } catch (e) { /* niente appunti: il codice resta da leggere */ }
+      };
+      try { navigator.clipboard.writeText(testo).then(fatto, riserva); } catch (e) { riserva(); }
+    },
+    copy: function () {
+      var done = function () { ui.copied = true; render(); setTimeout(function () { ui.copied = false; render(); }, 2200); };
+      var fallback = function () { var el = document.getElementById('share-url'); if (el) { el.focus(); el.select(); } };
+      try { navigator.clipboard.writeText(shareUrl(ui.gameId)).then(done, fallback); } catch (e) { fallback(); }
+    },
+    join: function () {
+      var name = (ui.name || '').trim() || 'Giocatore';
+      LS.set('lu-name', name);
+      var key = ui.myKey;
+      if (writeGame(function (c) { return K.join(c, key, name); })) ui.pendingJoin = { id: ui.gameId, name: name };
+    },
+    start: function () { var s = ui.game; if (s && writeGame(function (c) { return K.startGame(c); }, { expectV: s.v })) S.effetto('dadi'); },
+    'bot-add': function () { var s = ui.game; if (s) writeGame(function (c) { return K.addBot(c, ui.botLv, freeBotName(c)); }, { expectV: s.v }); },
+    'bot-del': function (el) { var s = ui.game, i = +el.dataset.seat; if (s) writeGame(function (c) { return K.removeBot(c, i); }, { expectV: s.v }); },
+    tira: function () { play({ type: 'tira' }); },
+    muovi: function (el) { play({ type: 'muovi', k: +el.dataset.k }); },
+    rematch: function () {
+      if (ui.route === 'bot') { var rb = K.rematch(ui.bot); if (rb.ok) { ui.bot = rb.state; ui.hideResultKey = null; saveBot(); S.effetto('dadi'); render(); } return; }
+      if (ui.route === 'local') { var r = K.rematch(ui.local); if (r.ok) { ui.local = r.state; ui.hideResultKey = null; saveLocal(); S.effetto('dadi'); render(); } return; }
+      var s = ui.game; if (s && writeGame(function (c) { return K.rematch(c); }, { expectV: s.v })) S.effetto('dadi');
+    },
+    'ln-add': function () { readNames(); if (ui.localNames.length < K.MAX_PLAYERS) ui.localNames.push(''); LS.set('lu-lnames', JSON.stringify(ui.localNames)); render(); },
+    'ln-del': function (el) { readNames(); ui.localNames.splice(+el.dataset.i, 1); LS.set('lu-lnames', JSON.stringify(ui.localNames)); render(); },
+    'bot-n': function (el) { ui.botN = +el.dataset.v; LS.set('lu-botn', String(ui.botN)); render(); },
+    'bot-lv': function (el) { ui.botLv = el.dataset.v; LS.set('lu-botlv', ui.botLv); render(); },
+    'bot-fast': function (el) { ui.botFast = el.dataset.v === '1'; LS.set('lu-botfast', ui.botFast ? '1' : '0'); render(); },
+    'bot-start': function () {
+      var me = (ui.name || '').trim() || 'Tu';
+      ui.bot = K.startBots([me].concat(BOT_NAMES.slice(0, ui.botN)), ui.botLv);
+      ui.hideResultKey = null; saveBot(); S.effetto('dadi');
+      go('#computer');
+    },
+    'bot-resume': function () { go('#computer'); },
+    'local-start': function () {
+      readNames();
+      var names = ui.localNames.map(function (nm, i) { return (nm || '').trim() || 'Giocatore ' + (i + 1); });
+      ui.local = K.startLocal(names); ui.hideResultKey = null; saveLocal(); S.effetto('dadi'); render();
+    },
+    'local-reset': function () { ui.local = null; saveLocal(); ui.hideResultKey = null; if (ui.route === 'local') render(); else go('#locale'); }
+  };
+
+  document.addEventListener('click', function (ev) {
+    var el = ev.target.closest('[data-act]');
+    if (!el || el.disabled) return;
+    if (el.dataset.self && ev.target !== el) return;
+    var fn = actions[el.dataset.act];
+    if (fn) { ev.preventDefault(); fn(el, ev); }
+  });
+  document.addEventListener('input', function (ev) {
+    var t = ev.target;
+    if (t.id === 'nm') { ui.name = t.value; LS.set('lu-name', t.value); }
+    else if (t.id === 'codice') { ui.codice = t.value; ui.codiceErr = ''; }
+    else if (/^ln-\d+$/.test(t.id)) { ui.localNames[+t.id.slice(3)] = t.value; LS.set('lu-lnames', JSON.stringify(ui.localNames)); }
+  });
+  document.addEventListener('keydown', function (ev) {
+    if (ev.key === 'Enter' && ev.target && ev.target.id === 'codice') { ev.preventDefault(); actions.codice(); return; }
+    // le pedine sul tabellone si muovono anche da tastiera
+    var t = ev.target;
+    if ((ev.key === 'Enter' || ev.key === ' ') && t && t.getAttribute && t.getAttribute('data-act') === 'muovi' && t.tagName.toLowerCase() === 'g') { ev.preventDefault(); actions.muovi(t); return; }
+    if (ev.key === 'Escape' && ui.sheet) { ui.sheet = null; render(); }
+  });
+
+  /* ---------- avvio ---------- */
+  ui.local = loadLocal();
+  ui.bot = loadBot();
+  if (WIDE_MQ) {
+    var onWide = function () { render(); };
+    if (WIDE_MQ.addEventListener) WIDE_MQ.addEventListener('change', onWide); else if (WIDE_MQ.addListener) WIDE_MQ.addListener(onWide);
+  }
+  route();
+  if (net) net.avvia(); else { ui.online = 'off'; render(); }
+})();
+</script>
+</body>
+</html>

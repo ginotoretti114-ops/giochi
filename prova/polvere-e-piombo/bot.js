@@ -5,7 +5,10 @@
    - facile: gioca carte a caso e spesso passa;
    - medio: spara a chi sembra nemico, si equipaggia, si cura e risponde sempre;
    - difficile: in più finisce chi è ferito, toglie armi e Botti ai nemici, non colpisce lo Sceriffo
-     amico con Raffica e Bisonti, tiene una Schivata! e una Borraccia per le emergenze. */
+     amico con Raffica e Bisonti, tiene una Schivata! e una Borraccia per le emergenze.
+   Con Città di frontiera: mette in gioco le carte verdi e le usa dal turno dopo (prima quelle che fanno pescare o
+   curano, poi i colpi che non contano come Sparo!), schiva prima con le verdi in gioco, scarta la carta che vale
+   meno per le carte che lo chiedono e usa le abilità di Zio Baratto, Doc Polvere e Pepe Baule. */
 (function (root) {
   'use strict';
   var K = (typeof module !== 'undefined' && module.exports) ? require('./motore.js') : root.Polvere;
@@ -32,12 +35,16 @@
 
   // Quanto vale tenere una carta in mano.
   var BASE = { schivata: 6, borraccia: 6, sparo: 5, botte: 5, revolver: 3, fucile: 3.5, carabina: 4, lungo: 4.5, rapida: 3, cavallo: 4, cannocchiale: 3.5,
-    galera: 4, lazo: 4, borseggio: 4, sfida: 3, raffica: 4.5, bisonti: 4, mercato: 3, corriere: 5, bottino: 6, giro: 3, candelotto: 1 };
+    galera: 4, lazo: 4, borseggio: 4, sfida: 3, raffica: 4.5, bisonti: 4, mercato: 3, corriere: 5, bottino: 6, giro: 3, candelotto: 1,
+    cazzotto: 4, capriola: 6.5, colpolungo: 4, baruffa: 3, grappa: 4, acquavite: 4.5, pianola: 4, lente: 3, nascondiglio: 4,
+    breviario: 5.5, cappellaccio: 5, piastra: 5, paglietta: 5, coltello: 4, tascabile: 4.5, doppietta: 4.5, tamburo: 4,
+    cannoncino: 4.5, fiasca: 4, ballerina: 4, carovana: 4, staffetta: 5 };
   function keepValue(s, me, c) {
+    if ((s.table[me] || []).indexOf(c) >= 0) return 0.2;   // una verde già in gioco si usa volentieri
     var k = K.kindOf(c), v = BASE[k] || 2, T = K.TYPES[k];
     if (k === 'borraccia') v += s.hp[me] <= 2 ? 3 : 0;
     if (T.weapon) v = T.weapon > K.reach(s, me) ? v : 0.5;
-    else if (T.blue && k !== 'galera' && k !== 'candelotto' && K.tableCard(s, me, k)) v = 0.5;
+    else if ((T.blue || T.green) && k !== 'galera' && k !== 'candelotto' && K.inGioco(s, me, k)) v = 0.5;
     if (K.asDodge(s, me, c) && K.charOf(s, me) === 'rovescio') v = Math.max(v, 5.5);
     return v;
   }
@@ -84,6 +91,22 @@
       }
       case 'raccatta': return { type: 'answer', yes: keepValue(s, me, P.c) >= 4.5 };
       case 'veggente': return { type: 'answer', pick: cheapest(s, me, P.opts, 1)[0] };
+      case 'uncino': {
+        // prende la carta migliore davanti a un nemico, altrimenti pesca
+        var top = null, best2 = 0;
+        P.opts.forEach(function (c) {
+          var q = K.aliveList(s).filter(function (x) { return s.table[x].indexOf(c) >= 0; })[0], k = K.kindOf(c);
+          if (k === 'galera' || k === 'candelotto') return;
+          var v = keepValue(s, me, c) + (hostility(s, me, q) > 0 ? 1.5 : -2);
+          if (v > best2) { best2 = v; top = c; }
+        });
+        return { type: 'answer', pick: lv !== 'facile' && best2 >= 5 ? top : null };
+      }
+      case 'camaleonte': {
+        var pick = P.opts[0];
+        P.opts.forEach(function (c) { if ((K.FORZA[c] || 0) > (K.FORZA[pick] || 0)) pick = c; });
+        return { type: 'answer', pick: lv === 'facile' ? P.opts[Math.floor(rnd() * P.opts.length)] : pick };
+      }
     }
     var ms = K.legalMoves(s, me);
     return ms[0] || null;
@@ -93,7 +116,8 @@
   function playMove(s, me, c, extra) { var m = { type: 'play', c: c }; if (extra) Object.keys(extra).forEach(function (k) { m[k] = extra[k]; }); return K.playError(s, me, m) ? null : m; }
   function firstOf(s, me, kinds) { var h = s.hand[me]; for (var i = 0; i < h.length; i++) if (kinds.indexOf(K.kindOf(h[i])) >= 0) return h[i]; return null; }
   function bestTableCard(s, q) {
-    var order = ['botte', 'lungo', 'carabina', 'fucile', 'revolver', 'rapida', 'cavallo', 'cannocchiale'], t = s.table[q] || [];
+    var order = ['botte', 'piastra', 'breviario', 'cappellaccio', 'paglietta', 'lungo', 'carabina', 'fucile', 'revolver', 'rapida', 'cannoncino', 'doppietta',
+      'nascondiglio', 'cavallo', 'cannocchiale', 'lente', 'tascabile', 'tamburo', 'coltello', 'staffetta', 'carovana', 'ballerina', 'fiasca'], t = s.table[q] || [];
     for (var i = 0; i < order.length; i++) for (var j = 0; j < t.length; j++) if (K.kindOf(t[j]) === order[i]) return t[j];
     return null;
   }
@@ -103,6 +127,60 @@
     others(s, me).forEach(function (q) { var h = hostility(s, me, q); net += h > 0 ? Math.min(h, 3) : Math.max(h, -3); });
     if (lv !== 'facile' && sheriffAlly(s, me) && s.hp[s.sheriff] <= (lv === 'difficile' ? 2 : 1)) return false;
     return net > 0;
+  }
+  // Città di frontiera: carte verdi in gioco, carte con un'altra da scartare, abilità
+  function usaMove(s, me, c, extra) { var m = { type: 'usa', c: c }; if (extra) Object.keys(extra).forEach(function (k) { m[k] = extra[k]; }); return K.usaError(s, me, m) ? null : m; }
+  function spare(s, me, c) { var o = s.hand[me].filter(function (x) { return x !== c; }); return o.length ? cheapest(s, me, o, 1)[0] : null; }
+  function frontiera(s, me, lv, foes, rnd) {
+    var h = s.hand[me], t = s.table[me], i, m, c, k;
+    var verdi = t.filter(function (x) { return K.TYPES[K.kindOf(x)].green && K.verdeOk(s, me, x); });
+    var of = function (kinds) { for (var j = 0; j < verdi.length; j++) if (kinds.indexOf(K.kindOf(verdi[j])) >= 0) return verdi[j]; return null; };
+    // 1. verdi che fanno pescare o curano
+    if ((c = of(['staffetta'])) && (m = usaMove(s, me, c))) return m;
+    if ((c = of(['fiasca'])) && s.hp[me] < s.max[me] && (m = usaMove(s, me, c))) return m;
+    // 2. mettere in gioco verdi, Lente e Nascondiglio (servono dopo)
+    for (i = 0; i < h.length; i++) {
+      k = K.kindOf(h[i]);
+      if ((K.TYPES[k].green || k === 'lente' || k === 'nascondiglio') && (m = playMove(s, me, h[i]))) return m;
+    }
+    // 3. abilità che fanno pescare
+    var ch = K.charOf(s, me);
+    if (ch === 'baule') for (i = 0; i < h.length; i++) {
+      if (K.TYPES[K.kindOf(h[i])].blue && keepValue(s, me, h[i]) <= 3 && !K.validate(s, me, { type: 'baule', c: h[i] })) return { type: 'baule', c: h[i] };
+    }
+    if (ch === 'baratto' && s.hp[me] >= (lv === 'difficile' ? 3 : 2) && h.length <= 2 && !K.validate(s, me, { type: 'baratto' })) return { type: 'baratto' };
+    // 4. curarsi con Acquavite e Grappa (anche lo Sceriffo amico)
+    if ((c = firstOf(s, me, ['acquavite'])) && s.max[me] - s.hp[me] >= 2 && (m = playMove(s, me, c, { extra: spare(s, me, c) }))) return m;
+    if ((c = firstOf(s, me, ['grappa'])) && s.hp[me] < s.max[me] && (m = playMove(s, me, c, { target: me, extra: spare(s, me, c) }))) return m;
+    if (c && lv === 'difficile' && sheriffAlly(s, me) && s.hp[s.sheriff] <= 2 && (m = playMove(s, me, c, { target: s.sheriff, extra: spare(s, me, c) }))) return m;
+    // 5. togliere carte ai nemici con Carovana, Ballerina e Pianola
+    var stealers = [of(['carovana']), of(['ballerina'])], pian = firstOf(s, me, ['pianola']);
+    for (i = 0; i < foes.length; i++) {
+      var q = foes[i], tc = bestTableCard(s, q), pick = tc && (lv === 'difficile' || rnd() < 0.4) ? tc : 'hand';
+      for (var j = 0; j < stealers.length; j++) if (stealers[j] && ((m = usaMove(s, me, stealers[j], { target: q, pick: pick })) || (m = usaMove(s, me, stealers[j], { target: q, pick: 'hand' })))) return m;
+      if (pian && ((m = playMove(s, me, pian, { target: q, pick: pick, extra: spare(s, me, pian) })) || (m = playMove(s, me, pian, { target: q, pick: 'hand', extra: spare(s, me, pian) })))) return m;
+    }
+    // 6. colpi che non contano come Sparo!: verdi, Cazzotto, Doc Polvere, Colpo lungo
+    var shooters = verdi.filter(function (x) { return ['coltello', 'tascabile', 'tamburo', 'doppietta'].indexOf(K.kindOf(x)) >= 0; });
+    for (i = 0; i < foes.length; i++) {
+      for (j = 0; j < shooters.length; j++) if ((m = usaMove(s, me, shooters[j], { target: foes[i] }))) return m;
+      if ((c = firstOf(s, me, ['cazzotto'])) && (m = playMove(s, me, c, { target: foes[i] }))) return m;
+    }
+    if (ch === 'docpolvere' && h.length >= 3 && foes.length) {
+      var two = cheapest(s, me, h, 2);
+      for (i = 0; i < foes.length; i++) if (!K.validate(s, me, { type: 'doc', cards: two, target: foes[i] })) return { type: 'doc', cards: two, target: foes[i] };
+    }
+    var cl = firstOf(s, me, ['colpolungo']);
+    if (cl && foes.length && h.length >= 3 && (m = playMove(s, me, cl, { target: foes[0], extra: spare(s, me, cl) }))) return m;
+    // 7. colpi a tutti: Cannoncino; Baruffa se i nemici sono di più
+    if ((c = of(['cannoncino'])) && areaHit(s, me, lv) && (m = usaMove(s, me, c))) return m;
+    var bar = firstOf(s, me, ['baruffa']);
+    if (bar && areaHit(s, me, lv) && h.length >= 3) {
+      var picks = {};
+      K.bersagliBaruffa(s, me).forEach(function (q) { var tc = hostility(s, me, q) > 0 ? bestTableCard(s, q) : null; picks[q] = tc || (s.hand[q].length ? 'hand' : s.table[q][s.table[q].length - 1]); });
+      if ((m = playMove(s, me, bar, { picks: picks, extra: spare(s, me, bar) }))) return m;
+    }
+    return null;
   }
   function turnMove(s, me, lv, rnd) {
     var h = s.hand[me], i, c, m;
@@ -131,6 +209,8 @@
       if ((k === 'botte' || k === 'cavallo' || k === 'cannocchiale') && (m = playMove(s, me, h[i]))) return m;
       if (k === 'candelotto' && (lv === 'medio' || s.hp[me] >= 3) && (m = playMove(s, me, h[i]))) return m;
     }
+    // Città di frontiera
+    if (K.espansione(s, 'frontiera') && (m = frontiera(s, me, lv, foes, rnd))) return m;
     // 3. cure
     var excess = h.length - s.hp[me];
     if (s.hp[me] < s.max[me]) {

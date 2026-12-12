@@ -54,7 +54,19 @@
       chi: function (K, g) { return [K.nextActor(g)]; } },
     'due-imperi': { mem: 'di-', topic: 'dueimperi/v1', js: ['carte.js', 'motore.js'], K: 'DueImperi',
       chi: function (K, g) { return [K.nextActor(g)]; },
-      fase: function (g) { return g.fase === 'meraviglie' ? 'Meraviglie' : 'Era ' + ROMANI[g.eta]; } }
+      fase: function (g) { return g.fase === 'meraviglie' ? 'Meraviglie' : 'Era ' + ROMANI[g.eta]; } },
+    ludo: { mem: 'lu-', topic: 'ludo/v1', js: ['motore.js'], K: 'Ludo',
+      chi: function (K, g) { return [K.nextActor(g)]; } },
+    // i giochi sulla TV (lib/tv.js): lo stato lo pubblica lo schermo, i telefoni lo ricordano come lib/stanze.js
+    scarabocchi: { mem: 'sc-', topic: 'scarabocchi/v1', js: ['motore.js'], K: 'Scarabocchi',
+      chi: function (K, g) { return K.waitingFor(g); }, fase: function (g) { return g.fase === 'spettacolo' ? 'Lo spettacolo' : 'Pagina ' + (g.giro + 1); },
+      mio: function (g) { return g.fase === 'spettacolo' ? 'Tocca a te sfogliare' : 'Tocca a te'; } },
+    sintonia: { mem: 'si-', topic: 'sintonia/v1', js: ['motore.js'], K: 'Sintonia',
+      chi: function (K, g) { return K.waitingFor(g); }, fase: function (g) { return g.spareggio ? 'Spareggio' : 'Turno ' + g.round; } },
+    agenti: { mem: 'ag-', topic: 'agenti/v1', js: ['motore.js'], K: 'Agenti',
+      chi: function (K, g) { return K.waitingFor(g); }, fase: function (g) { return 'Tocca ai ' + (g.turno ? 'Gufi' : 'Volpi'); } },
+    quizzone: { mem: 'qz-', topic: 'quizzone/v1', js: ['domande.js', 'motore.js'], K: 'Quizzone',
+      chi: function (K, g) { return K.waitingFor(g); }, fase: function (g) { return 'Domanda ' + (g.k + 1) + ' di ' + g.lista.length; } }
   };
 
   /* il riassunto di una partita: modo 'online' | 'locale' | 'bot', io = il mio posto (-1 se non sono seduto) */
