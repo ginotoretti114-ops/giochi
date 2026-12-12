@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 360" width="600" height="360" role="img" aria-label="Quizzone: uno studio televisivo con la domanda, quattro risposte colorate e il podio">
+<defs>
+<linearGradient id="n" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#252c5e"/><stop offset="1" stop-color="#10142c"/></linearGradient>
+<radialGradient id="l" cx=".5" cy=".2" r=".7"><stop offset="0" stop-color="#f5aa3e" stop-opacity=".25"/><stop offset="1" stop-color="#f5aa3e" stop-opacity="0"/></radialGradient>
+<filter id="o" x="-20%" y="-20%" width="140%" height="150%"><feDropShadow dx="0" dy="7" stdDeviation="7" flood-color="#05071a" flood-opacity=".55"/></filter>
+</defs>
+<rect width="600" height="360" fill="url(#n)"/><rect width="600" height="360" fill="url(#l)"/>
+<g opacity=".18" fill="#f6eedd"><path d="M60 0l40 140h-8L52 0zM540 0l-40 140h8L548 0z"/></g>
+<g filter="url(#o)">
+<rect x="110" y="34" width="380" height="74" rx="16" fill="#f6eedd"/>
+<text x="300" y="80" font-family="Georgia, 'Times New Roman', serif" font-size="30" fill="#1f2340" text-anchor="middle">Chi ha dipinto la Gioconda?</text>
+</g>
+<g filter="url(#o)" font-family="Arial, sans-serif" font-weight="700" font-size="17" fill="#131833">
+<rect x="70" y="128" width="222" height="62" rx="14" fill="#f0a04b"/><path transform="translate(86 141) scale(1.5)" d="M12 2.5l2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.4 6.1 20.5l1.2-6.5L2.5 9.4l6.6-.9z" fill="#131833" opacity=".8"/><text x="130" y="165">Michelangelo</text>
+<rect x="308" y="128" width="222" height="62" rx="14" fill="#e07a68"/><path transform="translate(324 141) scale(1.5)" d="M12 21s-8-5.3-8-11a4.6 4.6 0 0 1 8-3.1A4.6 4.6 0 0 1 20 10c0 5.7-8 11-8 11z" fill="#131833" opacity=".8"/><text x="368" y="165">Raffaello</text>
+<rect x="70" y="204" width="222" height="62" rx="14" fill="#6b9fd8"/><path transform="translate(86 217) scale(1.5)" d="M15.5 2.5a9.5 9.5 0 1 0 6 16.8A8 8 0 0 1 15.5 2.5z" fill="#131833" opacity=".8"/><text x="130" y="241">Botticelli</text>
+<rect x="302" y="198" width="234" height="74" rx="16" fill="#5fb88c" stroke="#f6eedd" stroke-width="5"/><path transform="translate(322 217) scale(1.5)" d="M12 2.5s-7 8-7 12.5a7 7 0 0 0 14 0C19 10.5 12 2.5 12 2.5z" fill="#131833" opacity=".8"/><text x="366" y="241">Leonardo</text>
+<text x="500" y="244" font-size="22">✅</text>
+</g>
+<g filter="url(#o)">
+<rect x="226" y="300" width="56" height="60" rx="6" fill="#8a98e6"/><rect x="282" y="282" width="56" height="78" rx="6" fill="#f5aa3e"/><rect x="338" y="314" width="56" height="46" rx="6" fill="#e0886f"/>
+<g font-family="Georgia, serif" font-size="26" fill="#131833" text-anchor="middle"><text x="254" y="332">2</text><text x="310" y="314">1</text><text x="366" y="344">3</text></g>
+</g>
+<g font-size="30" font-family="'Apple Color Emoji','Segoe UI Emoji','Noto Color Emoji',sans-serif"><text x="24" y="320">🏆</text><text x="540" y="320">🎉</text></g>
+</svg>
