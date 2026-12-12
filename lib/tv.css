@@ -1,0 +1,209 @@
+/* Giochi sulla TV coi telefoni come telecomandi (lib/tv.js): la pagina d'ingresso, lo schermo grande e il telefono.
+   Lo schermo grande è tutto in «em»: la dimensione del carattere segue la finestra, così va bene da 40 a 85 pollici
+   e anche sul tablet. Colori della sala: notte indaco, pannelli, testo crema, accento zafferano. */
+:root {
+  --table: #131833; --panel: #1b2246; --raise: #283161; --line: #3b4784; --text: #f6eedd; --muted: #b3b5d4;
+  --saffron: #f5aa3e; --on-saffron: #2a1903; --bad: #ff9f8a; --good: #7ad7a2;
+  --font-display: "Rozha One", Georgia, "Times New Roman", serif;
+  --font-body: "Atkinson Hyperlegible", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --emoji: "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", sans-serif;
+  --gioco: var(--saffron);
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+html, body { height: 100%; }
+body {
+  margin: 0; background-color: var(--table); color: var(--text); font: 16px/1.4 var(--font-body); -webkit-text-size-adjust: 100%;
+  background-image: radial-gradient(circle at 15% 10%, rgba(245, 170, 62, .07), transparent 40%), radial-gradient(circle at 90% 80%, rgba(90, 147, 209, .08), transparent 45%);
+}
+button { font: inherit; color: inherit; }
+h1, h2, h3 { text-wrap: balance; }
+.muted { color: var(--muted); }
+.small { font-size: 13px; }
+.err { color: var(--bad); }
+.defs { position: absolute; width: 0; height: 0; overflow: hidden; }
+#app { max-width: 560px; margin: 0 auto; padding: 0 16px; min-height: 100%; display: flex; flex-direction: column; }
+
+/* ---------- pezzi comuni ---------- */
+.hubnav { padding-top: 6px; display: flex; justify-content: space-between; align-items: center; }
+.hubnav a { text-decoration: none; display: inline-block; }
+.hubnav, .topbar { position: sticky; top: 0; z-index: 5; padding-bottom: 6px; background: var(--table);
+  box-shadow: 0 0 0 100vmax var(--table); clip-path: inset(0 -100vmax); }
+.topbar { display: flex; align-items: center; justify-content: space-between; gap: 4px; padding: 6px 0 4px; }
+.topbar .round { font: 17px/1 var(--font-display); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; display: flex; align-items: center; gap: 7px; }
+.topbar .right { display: flex; align-items: center; }
+.panel { background: var(--panel); border: 1px solid var(--line); border-radius: 16px; padding: 16px; margin: 14px 0 0; display: grid; gap: 10px; }
+.h2 { font: 22px/1.15 var(--font-display); margin: 0; }
+.lab { font-size: 14px; color: var(--muted); }
+.field { width: 100%; padding: 12px 14px; border-radius: 12px; border: 1.5px solid var(--line); background: var(--table); color: var(--text); font: 17px/1.2 var(--font-body); }
+.field:focus-visible { outline: 3px solid var(--saffron); outline-offset: 1px; }
+.row-between { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
+.btn { appearance: none; border: 1.5px solid var(--line); background: var(--raise); color: var(--text); border-radius: 12px; padding: 12px 14px; font: 700 15px/1.15 var(--font-body);
+  cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 46px; touch-action: manipulation; text-decoration: none; }
+.btn.primary { background: var(--saffron); border-color: var(--saffron); color: var(--on-saffron); }
+.btn.big { min-height: 58px; font-size: 18px; }
+.btn.wide { width: 100%; }
+.btn.sm { min-height: 38px; padding: 7px 12px; font-size: 14px; }
+.btn:disabled { opacity: .42; cursor: default; }
+.btn:focus-visible, .linkbtn:focus-visible, .icon-btn:focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
+.linkbtn { background: none; border: 0; padding: 8px 4px; color: var(--muted); font-weight: 700; font-size: 14px; cursor: pointer; text-decoration: none; }
+.linkbtn.accent { color: var(--saffron); }
+.icon-btn { width: 44px; flex: none; display: grid; place-items: center; border-radius: 12px; border: 1.5px solid var(--line); background: transparent; color: var(--muted); cursor: pointer; }
+.btnrow { display: flex; gap: 8px; flex-wrap: wrap; }
+.btnrow .btn { flex: 1; }
+.seg { display: inline-flex; border: 1.5px solid var(--line); border-radius: 12px; overflow: hidden; }
+.seg button { background: transparent; border: 0; padding: 8px 11px; font-weight: 700; font-size: 15px; color: var(--muted); cursor: pointer; min-width: 40px; }
+.seg button[aria-pressed="true"] { background: var(--saffron); color: var(--on-saffron); }
+.overlay { position: fixed; inset: 0; z-index: 40; background: rgba(8, 10, 24, .72); display: flex; align-items: flex-end; justify-content: center; }
+.sheet { width: 100%; max-width: 560px; max-height: 90%; overflow: auto; background: var(--panel); border: 1px solid var(--line); border-bottom: 0; border-radius: 20px 20px 0 0;
+  padding: 20px 18px calc(22px + env(safe-area-inset-bottom)); display: grid; gap: 12px; }
+.sheet h2 { font: 28px/1.1 var(--font-display); margin: 0; }
+.sheet h3 { font-size: 15px; margin: 6px 0 0; color: var(--saffron); text-transform: uppercase; letter-spacing: .07em; }
+.sheet p, .sheet ul { margin: 0; }
+.sheet ul { padding-left: 20px; display: grid; gap: 6px; }
+@media (min-width: 700px) and (min-height: 520px) {
+  .overlay { align-items: center; padding: 24px; }
+  .sheet { border-radius: 20px; border-bottom: 1px solid var(--line); max-height: 86vh; padding-bottom: 22px; }
+}
+.pd { display: inline-block; width: 14px; height: 14px; border-radius: 50%; background: var(--pc, var(--saffron)); box-shadow: 0 0 0 2px rgba(0, 0, 0, .25); flex: none; }
+.confetti { position: fixed; inset: 0; pointer-events: none; z-index: 30; overflow: hidden; }
+.confetti i { position: absolute; top: -40px; font: 26px/1 var(--emoji); animation: tvcade var(--t) linear var(--d) both; }
+@keyframes tvcade { to { transform: translateY(110vh) rotate(540deg); } }
+
+/* ---------- la pagina d'ingresso ---------- */
+.brand { text-align: center; padding: 10px 0 4px; }
+.brand img { width: 100%; height: auto; max-width: 420px; border-radius: 18px; display: block; margin: 6px auto 0; box-shadow: 0 12px 30px rgba(0, 0, 0, .35); }
+.brand h1 { font: 50px/1 var(--font-display); margin: 14px 0 0; }
+.brand .tag { color: var(--muted); margin: 8px auto 0; max-width: 42ch; }
+.vie { display: grid; gap: 12px; }
+.via { display: grid; gap: 10px; }
+.via .t { display: flex; align-items: center; gap: 10px; }
+.via .ico { width: 44px; height: 44px; border-radius: 12px; background: var(--raise); display: grid; place-items: center; font: 22px/1 var(--emoji); flex: none; }
+.via p { margin: 0; }
+.howto ol { margin: 0; padding-left: 22px; display: grid; gap: 8px; }
+.howto li::marker { color: var(--saffron); font-weight: 700; }
+.note { text-align: center; font-size: 13px; color: var(--muted); max-width: 46ch; margin: 18px auto 0; line-height: 1.45; }
+.foot { text-align: center; margin: 14px 0 28px; }
+@media (min-width: 1000px) {
+  #app.wide { max-width: 1100px; padding: 0 28px; }
+  .desk.lobby { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 0 24px; align-items: start; margin-bottom: 28px; }
+}
+
+/* ---------- il telefono ---------- */
+.tel-main { display: grid; gap: 12px; padding: 8px 0 18px; }
+.tel-io { display: flex; align-items: center; gap: 12px; padding: 12px 14px; border-radius: 16px; background: var(--panel); border: 1px solid var(--line); }
+.tel-io .fig, .tel-io .tv-fig { width: 56px; height: 56px; border-radius: 50%; display: grid; place-items: center; background: var(--pc); flex: none; overflow: hidden; font-size: 8px; box-shadow: none; }
+.tel-io .fig svg { width: 100%; height: 100%; }
+.tel-io .ini, .tv-fig .ini { font: 26px/1 var(--font-display); color: #1b2246; }
+.tel-io b { font-size: 19px; }
+.tel-big { font: 30px/1.1 var(--font-display); text-align: center; margin: 8px 0 0; }
+.tel-big.acc { color: var(--saffron); }
+.tel-sub { text-align: center; color: var(--muted); margin: 0; }
+.tel-guarda { display: grid; justify-items: center; gap: 10px; padding: 26px 10px; text-align: center; }
+.tel-guarda .tvico { font: 64px/1 var(--emoji); animation: tvdondola 2.6s ease-in-out infinite; }
+.tel-tempo { position: relative; height: 8px; border-radius: 8px; background: var(--raise); overflow: hidden; }
+.tel-tempo i { position: absolute; inset: 0 auto 0 0; border-radius: 8px; background: var(--saffron); transition: width .25s linear; }
+.tel-tempo.poco i { background: var(--bad); }
+.tel-emo { display: flex; justify-content: center; gap: 8px; flex-wrap: wrap; margin-top: 4px; }
+.tel-emo button { width: 52px; height: 52px; border-radius: 50%; border: 1.5px solid var(--line); background: var(--panel); font: 26px/1 var(--emoji); cursor: pointer; touch-action: manipulation; transition: transform .12s; }
+.tel-emo button:active { transform: scale(.86); }
+.tel-chi { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; }
+.tel-chi > span { display: inline-flex; align-items: center; gap: 6px; padding: 5px 10px; border-radius: 999px; background: var(--panel); border: 1px solid var(--line); font-size: 14px; }
+.tel-chi > span.ok { border-color: var(--good); }
+.capo { font: 15px/1 var(--emoji); }
+
+/* ---------- lo schermo grande ---------- */
+body.tv-schermo { overflow: hidden; }
+body.tv-schermo #app { max-width: none; padding: 0; }
+.tv { position: fixed; inset: 0; overflow: hidden; display: flex; flex-direction: column; font-size: min(1.18vw, 2.1vh); background: var(--table); color: var(--text); }
+.tv::before, .tv::after { content: ''; position: absolute; width: 90em; height: 90em; border-radius: 50%; pointer-events: none; z-index: 0;
+  background: radial-gradient(circle, rgba(245, 170, 62, .13), transparent 62%); top: -40em; left: -30em; animation: tvderiva 28s ease-in-out infinite alternate; }
+.tv::after { background: radial-gradient(circle, var(--alone2, rgba(90, 147, 209, .16)), transparent 62%); top: auto; left: auto; bottom: -45em; right: -35em; animation-duration: 34s; animation-direction: alternate-reverse; }
+@keyframes tvderiva { to { transform: translate(28em, 18em) scale(1.15); } }
+.tv > * { position: relative; z-index: 1; }
+.tv-top { display: flex; align-items: center; gap: 1.2em; padding: 1.3em 2.2em .5em; }
+.tv-top .tit { font: 2.6em/1 var(--font-display); white-space: nowrap; }
+.tv-top .tit span { color: var(--gioco); }
+.tv-top .tv-spazio { flex: 1; }
+.tv-top .fase { font-size: 1.5em; color: var(--muted); white-space: nowrap; }
+.tv-codice { display: flex; align-items: center; gap: .8em; padding: .45em .55em .45em 1em; border-radius: 1em; background: rgba(27, 34, 70, .8); border: .1em solid var(--line); font-size: 1.25em; }
+.tv-codice b { letter-spacing: .12em; font-size: 1.25em; }
+.tv-codice svg { width: 3.4em; height: 3.4em; background: #f6eedd; border-radius: .4em; padding: .15em; display: block; }
+.tv-tasti { display: flex; gap: .5em; }
+.tv-tasti button, .tv-tasti .snd-btn { width: 2.8em; height: 2.8em; min-height: 0; border-radius: 50%; border: .1em solid var(--line); background: rgba(27, 34, 70, .8); display: grid; place-items: center; cursor: pointer; color: var(--muted); font-size: 1.1em; padding: 0; }
+.tv-tasti svg { width: 1.3em; height: 1.3em; }
+.tv-tasti button:focus-visible { outline: .2em solid #fff; outline-offset: .15em; }
+.tv-main { flex: 1; min-height: 0; display: flex; flex-direction: column; padding: .6em 2.2em 1.6em; }
+.tv-piede { text-align: center; font-size: 1.6em; color: var(--muted); padding: 0 2em 1.3em; }
+.tv-piede b { color: var(--text); }
+/* la sala d'attesa: il QR a sinistra, chi entra a destra */
+.tv-sala { flex: 1; display: grid; grid-template-columns: 27em minmax(0, 1fr); gap: 3.5em; align-items: center; min-height: 0; }
+.tv-qr { background: #f6eedd; color: #131833; border-radius: 2em; padding: 1.6em 1.6em 1.3em; text-align: center; box-shadow: 0 1.6em 4em rgba(0, 0, 0, .45); animation: tvgalleggia 7s ease-in-out infinite; }
+.tv-qr svg { width: 100%; height: auto; display: block; }
+.tv-qr .inq { font: 700 1.6em/1.2 var(--font-body); margin: .5em 0 .1em; }
+.tv-qr .cod { font: 700 3em/1.1 var(--font-body); letter-spacing: .16em; color: #131833; }
+.tv-qr .url { font-size: 1.05em; color: #4b4f74; margin-top: .3em; }
+.tv-qr .url b { display: block; overflow-wrap: anywhere; color: #2b2f55; }
+@keyframes tvgalleggia { 50% { transform: translateY(-.5em) rotate(-.6deg); } }
+.tv-sala h2 { font: 3.4em/1.05 var(--font-display); margin: 0 0 .5em; }
+.tv-sala h2 span { color: var(--gioco); }
+.tv-bolle { display: flex; flex-wrap: wrap; gap: 1.6em 1.3em; align-content: flex-start; }
+.tv-bolla { width: 10em; display: grid; justify-items: center; gap: .45em; animation: tvpop .7s cubic-bezier(.2, 1.6, .4, 1) both; }
+.tv-bolla .nm { font-weight: 700; font-size: 1.45em; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.tv-bolla .st { font-size: 1.15em; color: var(--muted); min-height: 1.3em; }
+.tv-fig { position: relative; flex: none; width: 7.4em; height: 7.4em; border-radius: 50%; background: var(--pc, var(--raise)); display: grid; place-items: center; box-shadow: 0 0 0 .32em rgba(255, 255, 255, .07), 0 .9em 2em rgba(0, 0, 0, .35); }
+.tv-fig .dentro { position: absolute; inset: 0; border-radius: 50%; overflow: hidden; display: grid; place-items: center; }
+.tv-fig .dentro svg { width: 100%; height: 100%; }
+.tv-fig .ini { font: 3.4em/1 var(--font-display); color: #1b2246; }
+.tv-bolla .tv-fig { animation: tvdondola 3.6s ease-in-out infinite; animation-delay: var(--dl, 0s); }
+.tv-bolla.vuota .tv-fig { background: transparent; box-shadow: none; border: .28em dashed var(--line); animation: none; }
+.tv-bolla.vuota .nm { color: var(--muted); font-weight: 400; }
+.tv-fig .badge { position: absolute; right: -.25em; top: -.25em; width: 2.4em; height: 2.4em; border-radius: 50%; display: grid; place-items: center; font: 1.3em/1 var(--emoji); background: var(--panel); box-shadow: 0 0 0 .2em var(--table); }
+.tv-fig .badge.ok { background: var(--good); color: #10301d; font: 700 1.5em/1 var(--font-body); animation: tvpop .5s cubic-bezier(.2, 1.8, .4, 1) both; }
+.tv-bolla.lavora .tv-fig { animation: tvlavora 1.1s ease-in-out infinite; }
+.tv-bolla.fatto .tv-fig { box-shadow: 0 0 0 .32em var(--good), 0 .9em 2em rgba(0, 0, 0, .35); }
+.tv-bolla.spento { opacity: .45; }
+@keyframes tvpop { from { transform: scale(.2); opacity: 0; } to { transform: none; opacity: 1; } }
+@keyframes tvdondola { 50% { transform: translateY(-.4em) rotate(2deg); } }
+@keyframes tvlavora { 25% { transform: rotate(-5deg); } 75% { transform: rotate(5deg); } }
+/* conto alla rovescia: un anello che si svuota */
+.tv-anello { position: relative; width: 9em; height: 9em; flex: none; }
+.tv-anello svg { width: 100%; height: 100%; transform: rotate(-90deg); }
+.tv-anello circle { fill: none; stroke-width: 9; }
+.tv-anello .fondo { stroke: rgba(255, 255, 255, .08); }
+.tv-anello .giro { stroke: var(--gioco); stroke-linecap: round; transition: stroke-dashoffset .25s linear, stroke .3s; }
+.tv-anello.poco .giro { stroke: var(--bad); }
+.tv-anello b { position: absolute; inset: 0; display: grid; place-items: center; font: 3.2em/1 var(--font-display); }
+.tv-anello.poco b { animation: tvbatte .5s ease-in-out infinite; }
+@keyframes tvbatte { 50% { transform: scale(1.12); } }
+/* le emoji che i telefoni mandano salgono dal basso */
+.tv-voli { position: fixed; inset: 0; pointer-events: none; z-index: 20; overflow: hidden; font-size: min(1.18vw, 2.1vh); }
+.tv-volo { position: absolute; bottom: -6em; display: grid; justify-items: center; gap: .2em; animation: tvsale 3.4s cubic-bezier(.2, .7, .3, 1) forwards; }
+.tv-volo i { font: 5em/1 var(--emoji); font-style: normal; }
+.tv-volo span { font: 700 1.2em/1 var(--font-body); padding: .25em .6em; border-radius: 1em; background: var(--pc, var(--panel)); color: #131833; }
+@keyframes tvsale { 0% { transform: translateY(0) scale(.5); opacity: 0; } 12% { opacity: 1; transform: translateY(-8em) scale(1.1); } 80% { opacity: 1; } 100% { transform: translateY(-58vh) translateX(var(--dx, 0)) scale(.9); opacity: 0; } }
+/* il podio di fine partita */
+.tv-podio { flex: 1; min-height: 0; display: flex; align-items: flex-end; justify-content: center; gap: 2.4em; padding-bottom: .6em; }
+.tv-gradino .tv-fig { width: 6.2em; height: 6.2em; }
+.tv-gradino { width: 15em; display: grid; justify-items: center; gap: .6em; }
+.tv-gradino .blocco { width: 100%; height: var(--h); border-radius: 1.2em 1.2em .3em .3em; background: linear-gradient(180deg, var(--pc), rgba(27, 34, 70, .9)); display: grid; place-items: start center; padding-top: .8em;
+  box-shadow: 0 1em 3em rgba(0, 0, 0, .35); transform-origin: bottom; animation: tvcresce .9s cubic-bezier(.2, 1.3, .4, 1) both; animation-delay: var(--dl); }
+.tv-gradino .chi { display: grid; justify-items: center; gap: .3em; animation: tvpop .7s cubic-bezier(.2, 1.6, .4, 1) both; animation-delay: calc(var(--dl) + .7s); }
+.tv-gradino .chi > b { font-size: 1.8em; }
+.tv-gradino .chi > span:not(.tv-fig) { font-size: 1.4em; color: var(--muted); }
+.tv-gradino.primo .tv-fig { width: 7.8em; height: 7.8em; }
+.tv-gradino.primo .chi > b { color: var(--saffron); font-size: 2.3em; }
+.tv-gradino .blocco b { font: 4.2em/1 var(--font-display); color: #131833; }
+@keyframes tvcresce { from { transform: scaleY(0); } to { transform: none; } }
+.tv-altri { display: flex; justify-content: center; gap: 1.5em; flex-wrap: wrap; font-size: 1.4em; color: var(--muted); }
+.tv-scritta { text-align: center; font: 3.6em/1.05 var(--font-display); margin: 0 0 .15em; animation: tvpop .7s cubic-bezier(.2, 1.4, .4, 1) both; }
+.tv-scritta span { color: var(--gioco); }
+.tv-sotto { text-align: center; font-size: 1.7em; color: var(--muted); margin: 0; }
+.tv-sotto b { color: var(--text); }
+.tv-toast { position: fixed; left: 50%; bottom: 2.5em; transform: translateX(-50%); z-index: 25; font-size: min(1.18vw, 2.1vh); }
+.tv-toast div { font-size: 1.6em; padding: .6em 1.2em; border-radius: 1em; background: var(--panel); border: .08em solid var(--line); box-shadow: 0 1em 3em rgba(0, 0, 0, .4); animation: tvpop .5s cubic-bezier(.2, 1.6, .4, 1) both; }
+/* le reazioni dell'avatar (lib/avatar.js) sulla TV si vedono da lontano */
+body.tv-schermo #av-palco { top: 14vh; zoom: 2.2; }
+@media (prefers-reduced-motion: reduce) {
+  .tv::before, .tv::after, .tv-qr, .tv-bolla .tv-fig, .tv-bolla.lavora .tv-fig, .tel-guarda .tvico, .tv-anello.poco b { animation: none !important; }
+}

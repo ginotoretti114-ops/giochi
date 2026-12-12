@@ -1,0 +1,440 @@
+<!DOCTYPE html>
+<html lang="it" data-stili="no">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Scarabocchi</title>
+<meta name="description" content="Il telefono senza fili disegnato, sulla TV coi telefoni: scrivi, disegna col dito, indovina. Alla fine la TV rimette in scena ogni quaderno, tratto per tratto.">
+<meta name="theme-color" content="#131833">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect x='2' y='2' width='20' height='20' rx='5' fill='%23fbf6ea'/%3E%3Cpath d='M5 16c3-6 5 2 8-4s4 3 6-1' fill='none' stroke='%23e07a68' stroke-width='2.4' stroke-linecap='round'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Rozha+One&display=swap">
+<script src="../lib/ambiente.js"></script>
+<script src="../lib/temi.js"></script>
+<link rel="stylesheet" href="../lib/temi.css">
+<link rel="stylesheet" href="../lib/tv.css">
+<style>
+/* Scarabocchi: carta crema su notte indaco, inchiostri tenui; sulla TV i quaderni si sfogliano e i disegni si ridisegnano da soli. */
+:root { --gioco: #f2a27e; --carta: #fbf6ea; --inchiostro: #1f2340; }
+.dis { display: block; width: 100%; height: auto; border-radius: 14px; background: var(--carta); }
+.dis .tr { stroke-dasharray: 1 2; stroke-dashoffset: 1.02; animation: sc-traccia linear both; }
+@keyframes sc-traccia { to { stroke-dashoffset: 0; } }
+.tw span { opacity: 0; animation: sc-lettera .01s linear both; }
+@keyframes sc-lettera { to { opacity: 1; } }
+
+/* ---------- telefono ---------- */
+.sc-giro { margin: 0; text-align: center; font-size: 13px; color: var(--muted); font-weight: 700; letter-spacing: .08em; text-transform: uppercase; }
+.sc-cosa { margin: 2px 0 0; text-align: center; color: var(--muted); }
+.sc-cosa b { display: block; font: 25px/1.15 var(--font-display); color: var(--saffron); margin-top: 2px; }
+.tela canvas { display: block; width: 100%; aspect-ratio: 4 / 3; border-radius: 14px; background: var(--carta); touch-action: none; box-shadow: 0 8px 22px rgba(0, 0, 0, .35); cursor: crosshair; }
+.attrezzi { display: grid; gap: 10px; }
+.colori { display: flex; gap: 7px; flex-wrap: wrap; justify-content: center; }
+.col { width: 34px; height: 34px; border-radius: 50%; border: 3px solid var(--table); background: var(--c); box-shadow: 0 0 0 1.5px var(--line); cursor: pointer; padding: 0; transition: transform .12s; }
+.col.on { box-shadow: 0 0 0 3px var(--saffron); transform: scale(1.12); }
+.col.gomma { background: repeating-linear-gradient(45deg, #fbf6ea 0 5px, #d8d0bf 5px 10px); }
+.riga { display: flex; gap: 8px; align-items: center; justify-content: center; flex-wrap: wrap; }
+.seg .pt { display: inline-block; border-radius: 50%; background: currentColor; vertical-align: middle; }
+.idee { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; }
+.idee button { border-radius: 999px; padding: 8px 12px; border: 1px solid var(--line); background: var(--panel); font-size: 14px; cursor: pointer; }
+.sc-campo { font-size: 20px; text-align: center; }
+.sc-attesa .dis { max-width: 260px; margin: 0 auto; }
+.stelle-lista { display: grid; gap: 8px; }
+.stelle-lista .voce { display: flex; gap: 10px; align-items: center; padding: 8px; border-radius: 12px; background: var(--raise); }
+.stelle-lista .voce .dis { width: 104px; flex: none; border-radius: 8px; }
+.stelle-lista .voce .t { flex: 1; min-width: 0; }
+.stelle-lista .voce .t b { display: block; font: 18px/1.15 var(--font-display); }
+.stelle-lista .voce .t span { font-size: 13px; color: var(--muted); }
+.stelle-lista .st { flex: none; width: 48px; height: 48px; border-radius: 50%; border: 1.5px solid var(--line); background: transparent; font: 22px/1 var(--emoji); cursor: pointer; filter: grayscale(1); opacity: .55; }
+.stelle-lista .st.on { filter: none; opacity: 1; border-color: var(--saffron); background: rgba(245, 170, 62, .16); }
+.classifica { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+.classifica li { display: flex; align-items: center; gap: 10px; padding: 9px 12px; border-radius: 12px; background: var(--panel); border: 1px solid var(--line); }
+.classifica li.io { border-color: var(--saffron); }
+.classifica li b { margin-left: auto; }
+
+/* ---------- TV: mentre si gioca ---------- */
+.sc-fondo { position: absolute; inset: 0; z-index: 0; pointer-events: none; overflow: hidden; }
+.sc-fondo svg { position: absolute; width: 9em; height: 9em; opacity: .1; animation: sc-vola 16s ease-in-out infinite alternate; fill: none; stroke: var(--text); stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
+@keyframes sc-vola { to { transform: translate(3em, -2.4em) rotate(24deg); } }
+.sc-sopra { position: relative; z-index: 1; flex: 1; display: flex; flex-direction: column; min-height: 0; }
+.sc-gioco { flex: 1; display: grid; grid-template-rows: auto 1fr; gap: 2.4em; align-items: center; }
+.sc-tit { display: flex; align-items: center; justify-content: center; gap: 2.2em; }
+.sc-tit h2 { font: 4.6em/1.02 var(--font-display); margin: 0; }
+.sc-tit h2 span { color: var(--gioco); }
+.sc-tit p { font-size: 1.9em; color: var(--muted); margin: .35em 0 0; }
+.sc-bolle { justify-content: center; }
+/* TV: lo spettacolo */
+.sc-sp { flex: 1; display: grid; grid-template-rows: auto minmax(0, 1fr) auto; gap: 1em; min-height: 0; }
+.sp-testa { display: flex; align-items: center; gap: 1.2em; }
+.sp-testa .tv-fig { width: 5.6em; height: 5.6em; }
+.sp-testa h2 { font: 3.6em/1 var(--font-display); margin: .1em 0 0; }
+.sp-testa h2 span { color: var(--gioco); }
+.lab2 { font-size: 1.25em; color: var(--muted); text-transform: uppercase; letter-spacing: .12em; font-weight: 700; }
+.sp-centro { display: flex; justify-content: center; min-height: 0; }
+.sp-pagina { display: grid; grid-template-rows: minmax(0, 1fr) auto; justify-items: center; align-items: center; gap: .9em; height: 100%; min-height: 0; animation: sp-entra .8s cubic-bezier(.2, 1.2, .4, 1) both; }
+.sp-pagina.testo, .sp-pagina.fine { grid-template-rows: 1fr auto; }
+@keyframes sp-entra { from { transform: translateY(2.5em) rotate(-2deg) scale(.9); opacity: 0; } }
+.sp-pagina .dis { height: 100%; max-height: 46em; width: auto; max-width: 100%; aspect-ratio: 4 / 3; border-radius: 1.2em; box-shadow: 0 1.4em 3.5em rgba(0, 0, 0, .45); }
+.sp-fumetto { position: relative; background: var(--carta); color: var(--inchiostro); border-radius: 1.4em; padding: .8em 1.3em; font: 5em/1.12 var(--font-display); max-width: 15em; text-align: center; box-shadow: 0 1.2em 3em rgba(0, 0, 0, .45); }
+.sp-fumetto::after { content: ''; position: absolute; left: 18%; bottom: -.5em; width: .9em; height: .9em; background: var(--carta); transform: rotate(45deg); border-radius: .1em; }
+.sp-fumetto i { color: #8a8a9a; }
+.sp-vuoto { height: 100%; max-height: 30em; aspect-ratio: 4 / 3; border-radius: 1.2em; background: var(--carta); color: #8a8a9a; display: grid; place-items: center; font-size: 2.2em; font-style: italic; }
+.sp-autore { font-size: 1.7em; color: var(--muted); display: flex; align-items: center; gap: .5em; }
+.sp-autore b { color: var(--text); }
+.sp-autore .stl { font: 1.2em/1 var(--emoji); animation: tvpop .6s cubic-bezier(.2, 1.8, .4, 1) both; }
+.sp-striscia { display: flex; gap: .8em; justify-content: center; align-items: flex-end; flex-wrap: nowrap; }
+.mini { position: relative; width: 7.2em; display: grid; gap: .3em; justify-items: center; opacity: .78; transition: opacity .3s, transform .3s; }
+.mini .dis { width: 7.2em; border-radius: .5em; }
+.mini .t { width: 100%; aspect-ratio: 4 / 3; display: grid; place-items: center; background: var(--carta); color: var(--inchiostro); border-radius: .5em; padding: .4em; font: 1.15em/1.1 var(--font-display); text-align: center; overflow: hidden; }
+.mini .chi { font-size: 1em; color: var(--muted); max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.mini.ora { opacity: 1; transform: translateY(-.5em); }
+.mini.ora .dis, .mini.ora .t { box-shadow: 0 0 0 .2em var(--gioco); }
+.mini .stl { position: absolute; top: -.6em; right: -.5em; font: 1.8em/1 var(--emoji); }
+.sp-confronto { display: flex; align-items: center; gap: 2em; justify-content: center; }
+.sp-card { background: var(--carta); color: var(--inchiostro); border-radius: 1.4em; padding: 1.1em 1.6em; max-width: 26em; text-align: center; box-shadow: 0 1.2em 3em rgba(0, 0, 0, .4); animation: tvpop .7s cubic-bezier(.2, 1.4, .4, 1) both; }
+.sp-card .lab2 { color: #6b6f8f; }
+.sp-card .q { font: 3.6em/1.08 var(--font-display); margin-top: .1em; }
+.sp-freccia { font-size: 5em; color: var(--gioco); animation: tvpop .7s cubic-bezier(.2, 1.4, .4, 1) both; }
+.sp-giu { display: flex; align-items: center; justify-content: center; gap: 1.2em; }
+.sp-giu .tv-piede { padding: 0; }
+.sp-giu button { font: 700 1.4em/1 var(--font-body); padding: .6em 1.1em; border-radius: 1em; border: .08em solid var(--line); background: var(--panel); color: var(--text); cursor: pointer; }
+@media (prefers-reduced-motion: reduce) { .dis .tr { animation-duration: .01s !important; animation-delay: 0s !important; } .tw span { animation-delay: 0s !important; } .sc-fondo svg { animation: none; } }
+</style>
+</head>
+<body>
+<div id="app"></div>
+<div id="layer"></div>
+<script src="../lib/profilo.js"></script>
+<script src="../lib/avatar.js"></script>
+<script src="../lib/conti.js"></script>
+<script src="motore.js"></script>
+<script src="../lib/mqtt.min.js"></script>
+<script src="../lib/stanze.js"></script>
+<script src="../lib/qrcode.min.js"></script>
+<script src="../lib/suoni.js"></script>
+<script src="../lib/tv.js"></script>
+<script>
+(function () {
+  'use strict';
+  var K = window.Scarabocchi, esc = TV.esc;
+  // gli inchiostri: tenui, e per ultima la gomma (il colore della carta)
+  var CARTA = '#fbf6ea';
+  var INCHIOSTRI = ['#1f2340', '#e07a68', '#f0a04b', '#f2cd5c', '#5fb88c', '#3fa7a7', '#5b8fd6', '#9b79d2', '#e597b8', '#8a5c3e', CARTA];
+  var NOMI_COL = ['Inchiostro', 'Corallo', 'Arancio', 'Giallo', 'Verde', 'Turchese', 'Blu', 'Viola', 'Rosa', 'Marrone', 'Gomma'];
+  var GOMMA = INCHIOSTRI.length - 1;
+  var SPESSORI = [2.5, 6, 13];
+  function spessore(t) { return SPESSORI[t.w] * (t.c === GOMMA ? 2.2 : 1) || 6; }
+  function elenco(a) { return a.length <= 1 ? (a[0] || '') : a.slice(0, -1).join(', ') + ' e ' + a[a.length - 1]; }
+  function r1(x) { return Math.round(x * 10) / 10; }
+
+  /* ---------- i disegni in SVG: fermi o ridisegnati tratto per tratto ---------- */
+  function pathD(p) {
+    if (p.length < 2) return '';
+    if (p.length <= 3) return 'M' + r1(p[0]) + ' ' + r1(p[1]) + 'l.01 0';
+    var d = 'M' + r1(p[0]) + ' ' + r1(p[1]);
+    for (var i = 2; i + 3 < p.length; i += 2) d += 'Q' + r1(p[i]) + ' ' + r1(p[i + 1]) + ' ' + r1((p[i] + p[i + 2]) / 2) + ' ' + r1((p[i + 1] + p[i + 3]) / 2);
+    return d + 'L' + r1(p[p.length - 2]) + ' ' + r1(p[p.length - 1]);
+  }
+  function lunghezza(p) { var l = 0; for (var i = 2; i + 1 < p.length; i += 2) l += Math.hypot(p[i] - p[i - 2], p[i + 1] - p[i - 1]); return l; }
+  // c, chiave: se ci sono, il disegno si ridisegna dall'inizio la prima volta che compare, e riparte da dove era se la pagina si ridisegna
+  function disegnoSVG(dati, c, chiave, cls) {
+    var tratti = K.decodifica(dati), h = '<svg class="dis ' + (cls || '') + '" viewBox="0 0 400 300" role="img" aria-label="Disegno"><rect width="400" height="300" fill="' + CARTA + '"/>';
+    var L = tratti.map(function (t) { return lunghezza(t.p) + 8; }), tot = L.reduce(function (a, b) { return a + b; }, 0);
+    var T = Math.max(1.2, Math.min(7, tot / 520)), dopo = chiave ? c.dal(chiave) : 0, t0 = 0.35;
+    tratti.forEach(function (t, i) {
+      var d = pathD(t.p);
+      if (!d) return;
+      var att = ' d="' + d + '" fill="none" stroke="' + (INCHIOSTRI[t.c] || INCHIOSTRI[0]) + '" stroke-width="' + spessore(t) + '" stroke-linecap="round" stroke-linejoin="round"';
+      if (chiave) {
+        var dur = Math.max(0.06, (L[i] / tot) * T);
+        h += '<path class="tr" pathLength="1"' + att + ' style="animation-duration:' + dur.toFixed(3) + 's;animation-delay:' + (t0 - dopo).toFixed(3) + 's"/>';
+        t0 += dur;
+      } else h += '<path' + att + '/>';
+    });
+    return h + '</svg>';
+  }
+  function scriviAnimato(testo, c, chiave) {
+    var dopo = c.dal(chiave), ch = Array.from(String(testo));
+    return '<span class="tw" aria-label="' + esc(testo) + '">' + ch.map(function (x, i) { return '<span aria-hidden="true" style="animation-delay:' + (0.3 + i * 0.045 - dopo).toFixed(2) + 's">' + esc(x) + '</span>'; }).join('') + '</span>';
+  }
+  var DOODLE = ['M10 50c10-30 30-30 40 0s30 30 40 0', 'M50 10l11 26 28 2-22 18 7 28-24-15-24 15 7-28-22-18 28-2z', 'M50 85C20 60 10 40 25 25s25 0 25 10c0-10 10-25 25-10s5 35-25 60z',
+    'M20 70a18 18 0 0 1 10-34 24 24 0 0 1 45 6 15 15 0 0 1 5 28z', 'M50 50m-6 0a6 6 0 1 0 12 0a12 12 0 1 0-24 0a18 18 0 1 0 36 0a24 24 0 1 0-48 0', 'M15 80L45 20l15 35 25-25'];
+  function fondoHTML() {
+    var t = Date.now() / 1000, pos = [[4, 8], [84, 6], [10, 70], [78, 66], [46, 84], [62, 14], [28, 38], [90, 38]];
+    return '<div class="sc-fondo" aria-hidden="true">' + pos.map(function (q, i) {
+      return '<svg viewBox="0 0 100 100" style="left:' + q[0] + '%;top:' + q[1] + '%;animation-delay:' + (-((t + i * 2.7) % 32)).toFixed(1) + 's"><path d="' + DOODLE[i % DOODLE.length] + '"/></svg>';
+    }).join('') + '</div>';
+  }
+
+  /* ---------- TV ---------- */
+  function fatti(s) { return s.catene.filter(function (k) { var x = k.passi[s.giro]; return x && x.ok; }).length; }
+  function tvGioco(s, c) {
+    var n = s.seats.length, t = K.tipo(s.giro);
+    var tit = s.giro === 0 ? 'Scrivete qualcosa <span>da disegnare</span>' : t === 'disegno' ? 'Disegnate <span>quello che leggete</span>' : 'Cosa <span>vedete?</span>';
+    var sub = s.giro === 0 ? 'Sul telefono: una cosa, una persona, una scena buffa.' : t === 'disegno' ? 'Col dito, sul telefono. Niente lettere né numeri!' : 'Guardate il disegno sul telefono e scrivete cosa rappresenta.';
+    var bol = s.seats.map(function (g, p) {
+      var x = s.catene[K.quaderno(n, p, s.giro)].passi[s.giro];
+      return c.bolla(p, { cls: x.ok ? 'fatto' : 'lavora', badge: x.ok ? '<span class="badge ok">✓</span>' : '<span class="badge">' + (t === 'disegno' ? '✏️' : '💬') + '</span>', st: x.ok ? 'fatto!' : (t === 'disegno' ? 'disegna…' : 'scrive…') });
+    }).join('');
+    var f = fatti(s);
+    return fondoHTML() + '<div class="sc-sopra"><div class="sc-gioco"><div class="sc-tit">' + c.anello(s.scade, s.dur) + '<div><h2>' + tit + '</h2><p>' + sub + '</p></div></div>' +
+      '<div class="tv-bolle sc-bolle">' + bol + '</div></div><div class="tv-piede">' + (f ? '<b>' + f + ' di ' + n + '</b> hanno consegnato' : 'Pagina ' + (s.giro + 1) + ' di ' + s.giri) + '</div></div>';
+  }
+  function stellaDi(s, cc, k) { var st = s.stelle[cc] || {}; return st.d === k || st.t === k; }
+  function miniHTML(s, c, cc, k, ora) {
+    var x = s.catene[cc].passi[k], d = x.t === 'disegno' && x.v ? c.prendi(x.v) : null;
+    var dentro = x.t === 'disegno' ? (d ? disegnoSVG(d) : '<div class="t">…</div>') : '<div class="t">' + (x.v ? esc(x.v) : '…') + '</div>';
+    return '<div class="mini' + (ora ? ' ora' : '') + '">' + dentro + (stellaDi(s, cc, k) ? '<span class="stl">⭐</span>' : '') + '<div class="chi">' + c.pd(x.p) + ' ' + c.hn(x.p) + '</div></div>';
+  }
+  function paginaGrande(s, c, cc, k) {
+    var x = s.catene[cc].passi[k], chiave = 'pg-' + s.createdAt + '-' + cc + '-' + k, body;
+    if (x.t === 'disegno') {
+      var d = x.v ? c.prendi(x.v) : null;
+      body = d ? disegnoSVG(d, c, chiave) : '<div class="sp-vuoto">' + (x.v ? 'Il disegno sta arrivando…' : 'Pagina bianca: il tempo è scaduto') + '</div>';
+    } else body = '<div class="sp-fumetto">' + (x.v ? scriviAnimato(x.v, c, chiave) : '<i>…nessuna risposta…</i>') + '</div>';
+    var verbo = x.t === 'disegno' ? 'disegnato da' : k === 0 ? 'scritto da' : 'indovinato da';
+    return '<div class="sp-pagina ' + x.t + '" style="' + c.anim(chiave) + '">' + body +
+      '<div class="sp-autore">' + c.pd(x.p) + verbo + ' <b>' + c.hn(x.p) + '</b>' + (stellaDi(s, cc, k) ? '<span class="stl">⭐</span>' : '') + '</div></div>';
+  }
+  function tvSpettacolo(s, c) {
+    var sh = s.show, n = s.seats.length, cat = s.catene[sh.c], R = s.giri, centro, i;
+    if (sh.fine) {
+      var primo = cat.passi[0].v, ultimo = cat.passi[R - 1].v, ok = K.uguali(primo, ultimo), ch = 'fine-' + s.createdAt + '-' + sh.c;
+      centro = '<div class="sp-pagina fine" style="' + c.anim(ch) + '"><div class="sp-confronto"><div class="sp-card"><div class="lab2">All\'inizio</div><div class="q">«' + esc(primo || '…') + '»</div></div>' +
+        '<div class="sp-freccia">→</div><div class="sp-card" style="' + c.anim(ch, .5) + '"><div class="lab2">Alla fine</div><div class="q">«' + esc(ultimo || '…') + '»</div></div></div>' +
+        '<p class="tv-scritta" style="' + c.anim(ch, 1) + '">' + (ok ? 'Arrivata <span>intatta!</span> 🎯' : 'Che <span>viaggio!</span>') + '</p></div>';
+    } else centro = paginaGrande(s, c, sh.c, sh.k);
+    var str = '';
+    for (i = 0; i <= (sh.fine ? R - 1 : sh.k); i++) str += miniHTML(s, c, sh.c, i, !sh.fine && i === sh.k);
+    var chi = c.hn(sh.c) + (s.host !== sh.c ? ' o ' + c.hn(s.host) : '');
+    return '<div class="sc-sp"><div class="sp-testa">' + c.fig(sh.c) + '<div><div class="lab2">Quaderno ' + (sh.c + 1) + ' di ' + n + ' · pagina ' + (Math.min(sh.k, R - 1) + 1) + ' di ' + R + '</div><h2>Il quaderno di <span>' + c.hn(sh.c) + '</span></h2></div></div>' +
+      '<div class="sp-centro">' + centro + '</div><div><div class="sp-striscia">' + str + '</div>' +
+      '<div class="sp-giu" style="margin-top:.8em"><div class="tv-piede">Si va avanti dal telefono di <b>' + chi + '</b></div><button type="button" data-act="sc-avanti-tv">Avanti ▶</button></div></div></div>';
+  }
+  function classifica(s) { return s.seats.map(function (g, p) { return { p: p, punti: s.punti[p] || 0 }; }).sort(function (a, b) { return b.punti - a.punti || a.p - b.p; }); }
+  function stelle(n) { return n + (n === 1 ? ' stella' : ' stelle'); }
+  function tvFine(s, c) {
+    return '<p class="tv-scritta">Che <span>artisti!</span></p><p class="tv-sotto">Una stella per ogni disegno e ogni frase preferita dai padroni dei quaderni</p>' +
+      c.podio(classifica(s), function (x) { return stelle(x.punti); }) + '<div class="tv-piede"><b>' + c.hn(s.host) + '</b> 👑 può fare la rivincita dal telefono</div>';
+  }
+
+  /* ---------- telefono ---------- */
+  function chiaveGiro(s) { return s.createdAt + '-' + s.giro; }
+  function nuovoGiro(s, c) {
+    var k = chiaveGiro(s);
+    if (c.ui.giro === k) return;
+    c.ui.giro = k; c.ui.testo = ''; c.ui.tratti = []; c.ui.inviato = null; c.ui.idee = null; c.ui.vuoto = false;
+  }
+  function idee(c) {
+    if (!c.ui.idee) {
+      var a = K.IDEE.slice(), o = [];
+      while (o.length < 3 && a.length) o.push(a.splice(Math.floor(Math.random() * a.length), 1)[0]);
+      c.ui.idee = o;
+    }
+    return c.ui.idee;
+  }
+  function attrezziHTML(c) {
+    var col = c.ui.col == null ? 0 : c.ui.col, sp = c.ui.sp == null ? 1 : c.ui.sp, n = (c.ui.tratti || []).length;
+    return '<div class="attrezzi"><div class="colori" role="group" aria-label="Colori">' + INCHIOSTRI.map(function (h, i) {
+      return '<button type="button" class="col' + (i === col ? ' on' : '') + (i === GOMMA ? ' gomma' : '') + '" style="--c:' + h + '" data-act="sc-col" data-v="' + i + '" aria-label="' + NOMI_COL[i] + '" aria-pressed="' + (i === col) + '"></button>';
+    }).join('') + '</div><div class="riga"><div class="seg" role="group" aria-label="Spessore">' + SPESSORI.map(function (w, i) {
+      return '<button type="button" data-act="sc-sp" data-v="' + i + '" aria-pressed="' + (i === sp) + '" aria-label="' + ['Sottile', 'Medio', 'Grosso'][i] + '"><span class="pt" style="width:' + (w + 3) + 'px;height:' + (w + 3) + 'px"></span></button>';
+    }).join('') + '</div><button type="button" class="btn sm" data-act="sc-annulla"' + (n ? '' : ' disabled') + '>↶ Annulla</button><button type="button" class="btn sm" data-act="sc-pulisci"' + (n ? '' : ' disabled') + '>Pulisci</button></div></div>';
+  }
+  function telGioco(s, c) {
+    nuovoGiro(s, c);
+    var me = c.me, n = s.seats.length, mp = K.mioPasso(s, me), x = mp.x, key = chiaveGiro(s);
+    var top = c.barra(s.scade, s.dur) + '<p class="sc-giro">Pagina ' + (s.giro + 1) + ' di ' + s.giri + ' · ' + c.secondi(s.scade) + ' secondi</p>';
+    if (!x) return top;
+    if (x.ok || c.ui.inviato === key) {
+      var manca = K.waitingFor(s).filter(function (p) { return p !== me; });
+      return top + '<div class="tel-guarda sc-attesa"><div class="tvico">' + (x.t === 'disegno' ? '🎨' : '✍️') + '</div><p class="tel-big acc">Consegnato!</p>' +
+        '<p class="tel-sub">' + (manca.length ? 'Aspettiamo ' + esc(elenco(manca.map(function (p) { return c.nome(p); }))) + '.' : 'Si gira pagina…') + '</p></div>' + c.emo();
+    }
+    var prima = s.giro > 0 ? s.catene[mp.c].passi[s.giro - 1] : null;
+    if (x.t === 'testo') {
+      var h = top;
+      if (s.giro === 0) {
+        h += '<p class="tel-big">Scrivi qualcosa da disegnare</p><p class="tel-sub">Una cosa, una persona, una scena buffa. La disegnerà ' + (n % 2 === 0 ? 'prima tu stesso, poi la vedranno gli altri.' : 'chi ti sta accanto.') + '</p>' +
+          '<div class="idee">' + idee(c).map(function (t, i) { return '<button type="button" data-act="sc-idea" data-i="' + i + '">' + esc(t) + '</button>'; }).join('') +
+          '<button type="button" data-act="sc-idee" aria-label="Altre idee">🎲 Altre</button></div>';
+      } else {
+        var d = prima && prima.v ? c.prendi(prima.v) : null;
+        h += '<p class="tel-big">Cosa vedi?</p>' + (d ? disegnoSVG(d) : '<div class="tel-guarda"><p class="tel-sub">' + (prima && prima.v ? 'Il disegno sta arrivando…' : 'Il disegno non è arrivato: scrivi quello che vuoi!') + '</p></div>') +
+          '<p class="tel-sub">Scrivi cosa rappresenta il disegno.</p>';
+      }
+      return h + '<input id="sc-t" class="field sc-campo" data-ui="testo" data-invio="sc-testo" maxlength="60" autocomplete="off" autocapitalize="sentences" enterkeyhint="send" placeholder="' + (s.giro === 0 ? 'Es. Un gatto in bicicletta' : 'Secondo me è…') + '" value="' + esc(c.ui.testo || '') + '">' +
+        (c.ui.vuoto ? '<p class="err small" style="margin:0;text-align:center">Scrivi qualcosa prima di consegnare.</p>' : '') +
+        '<button type="button" class="btn primary big wide" data-act="sc-testo">Consegna</button>';
+    }
+    return top + '<p class="sc-cosa">' + (prima && prima.v ? (s.giro === 1 && n % 2 === 0 ? 'Disegna la tua frase:' : 'Disegna:') + ' <b>«' + esc(prima.v) + '»</b>' : 'Non è arrivata nessuna frase: <b>disegna quello che vuoi!</b>') + '</p>' +
+      '<div class="tela" data-tieni="tela-' + key + '"><canvas aria-label="Foglio da disegno: disegna col dito"></canvas></div>' + attrezziHTML(c) +
+      '<button type="button" class="btn primary big wide" data-act="sc-disegno">Consegna il disegno</button>';
+  }
+  function telSpettacolo(s, c) {
+    var sh = s.show, me = c.me, n = s.seats.length, mio = sh.c === me, capo = me === s.host, h;
+    h = '<div class="tel-guarda" style="padding:14px 10px 4px"><div class="tvico">👀</div><p class="tel-big">Guarda la TV!</p><p class="tel-sub">' +
+      (mio ? 'È il tuo quaderno.' : 'Il quaderno di ' + c.hn(sh.c) + '.') + ' Pagina ' + (Math.min(sh.k, s.giri - 1) + 1) + ' di ' + s.giri + '.</p></div>';
+    if (mio) {
+      var st = s.stelle[sh.c] || {}, voci = '';
+      for (var k = 1; k <= Math.min(sh.k, s.giri - 1); k++) {
+        var x = s.catene[sh.c].passi[k];
+        if (x.p === me || !x.v) continue;
+        var on = (x.t === 'disegno' ? st.d : st.t) === k, d = x.t === 'disegno' ? c.prendi(x.v) : null;
+        voci += '<div class="voce">' + (x.t === 'disegno' ? (d ? disegnoSVG(d) : '') + '<div class="t"><span>disegno di ' + c.hn(x.p) + '</span></div>' : '<div class="t"><b>«' + esc(x.v) + '»</b><span>di ' + c.hn(x.p) + '</span></div>') +
+          '<button type="button" class="st' + (on ? ' on' : '') + '" data-act="sc-stella" data-k="' + k + '" aria-pressed="' + on + '" aria-label="Preferito">⭐</button></div>';
+      }
+      h += '<section class="panel"><h2 class="h2">Le tue stelle</h2><p class="muted small" style="margin:0">Scegli il disegno e la frase che ti piacciono di più: una stella a chi li ha fatti.</p>' +
+        (voci ? '<div class="stelle-lista">' + voci + '</div>' : '<p class="muted small" style="margin:0">Le pagine compaiono qui man mano che le girate.</p>') + '</section>';
+    }
+    if (mio || capo) {
+      var t = sh.fine ? (sh.c + 1 < n ? 'Quaderno successivo ▶' : 'Classifica finale ▶') : sh.k < s.giri - 1 ? 'Gira pagina ▶' : 'Com\'è finita? ▶';
+      h += '<button type="button" class="btn primary big wide" data-act="sc-avanti">' + t + '</button>';
+    }
+    return h + c.emo(['😂', '😱', '👏', '😍', '🤯', '🙈']);
+  }
+  function telFine(s, c) {
+    var lista = classifica(s), me = c.me;
+    return '<div class="tel-guarda" style="padding:14px 10px 0"><div class="tvico">🏆</div><p class="tel-big">Che artisti!</p></div><ol class="classifica">' + lista.map(function (x, i) {
+      return '<li' + (x.p === me ? ' class="io"' : '') + '>' + (i + 1) + '. ' + c.pd(x.p) + c.hn(x.p) + '<b>' + stelle(x.punti) + '</b></li>';
+    }).join('') + '</ol>' + (me === s.host ? '<button type="button" class="btn primary big wide" data-act="tv-ancora">Rivincita</button>' : '<p class="tel-sub">Il capo può fare la rivincita.</p>') + c.emo();
+  }
+
+  /* ---------- il foglio da disegno ---------- */
+  function preparaTela(c) {
+    var cv = document.querySelector('.tela canvas');
+    if (!cv) return;
+    var g = cv.getContext('2d'), dpr = Math.min(3, window.devicePixelRatio || 1);
+    var W = Math.round(cv.clientWidth * dpr), H = Math.round(W * 0.75);
+    function linea(t, i) {
+      var k = cv.width / 400, p = t.p;
+      g.strokeStyle = INCHIOSTRI[t.c] || INCHIOSTRI[0]; g.lineWidth = spessore(t) * k; g.lineCap = 'round'; g.lineJoin = 'round';
+      g.beginPath();
+      if (i === 0) { g.moveTo(p[0] * k, p[1] * k); g.lineTo(p[0] * k + .01, p[1] * k); }
+      else { g.moveTo(p[2 * i - 2] * k, p[2 * i - 1] * k); g.lineTo(p[2 * i] * k, p[2 * i + 1] * k); }
+      g.stroke();
+    }
+    function ridisegna() {
+      g.fillStyle = CARTA; g.fillRect(0, 0, cv.width, cv.height);
+      (c.ui.tratti || []).forEach(function (t) { for (var i = 0; i < t.p.length / 2; i++) linea(t, i); });
+    }
+    cv._ridisegna = ridisegna;
+    if (W > 0 && (cv.width !== W || cv.height !== H)) { cv.width = W; cv.height = H; ridisegna(); }
+    if (cv._pronta) return;
+    cv._pronta = true;
+    var att = null;
+    function punto(e) { var r = cv.getBoundingClientRect(); return [(e.clientX - r.left) / r.width * 400, (e.clientY - r.top) / r.height * 300]; }
+    function aggiungi(e) {
+      var q = punto(e), p = att.p, lx = p[p.length - 2], ly = p[p.length - 1];
+      if (Math.hypot(q[0] - lx, q[1] - ly) < 1.4) return;
+      p.push(Math.max(0, Math.min(400, q[0])), Math.max(0, Math.min(300, q[1])));
+      linea(att, p.length / 2 - 1);
+    }
+    cv.addEventListener('pointerdown', function (e) {
+      if (c.ui.inviato) return;
+      e.preventDefault();
+      try { cv.setPointerCapture(e.pointerId); } catch (x) { /* ok */ }
+      var q = punto(e);
+      att = { c: c.ui.col == null ? 0 : c.ui.col, w: c.ui.sp == null ? 1 : c.ui.sp, p: [q[0], q[1]] };
+      (c.ui.tratti = c.ui.tratti || []).push(att);
+      linea(att, 0);
+    });
+    cv.addEventListener('pointermove', function (e) {
+      if (!att) return;
+      e.preventDefault();
+      var lista = e.getCoalescedEvents ? e.getCoalescedEvents() : null;
+      if (lista && lista.length) lista.forEach(aggiungi); else aggiungi(e);
+    });
+    var fine = function () { if (att) { att = null; c.render(); } };
+    cv.addEventListener('pointerup', fine);
+    cv.addEventListener('pointercancel', fine);
+  }
+  function consegnaTesto(c, auto) {
+    var s = c.s, el = document.getElementById('sc-t'), v = ((el ? el.value : c.ui.testo) || '').trim();
+    if (!v) { if (!auto) { c.ui.vuoto = true; c.render(); } return; }
+    c.ui.testo = v; c.ui.inviato = chiaveGiro(s); c.ui.vuoto = false;
+    c.manda({ type: 'testo', v: v });
+    c.effetto('compra'); c.vibra(30); c.render();
+  }
+  function consegnaDisegno(c) {
+    var s = c.s, mp = K.mioPasso(s, c.me), nome = 'd-' + s.createdAt.toString(36) + '-' + mp.c + '-' + s.giro;
+    c.metti(nome, K.codifica(c.ui.tratti || []));
+    c.ui.inviato = chiaveGiro(s);
+    c.manda({ type: 'disegno', v: nome });
+    c.effetto('compra'); c.vibra(30); c.render();
+  }
+
+  /* ---------- regole ---------- */
+  function regole() {
+    return '<p>Il telefono senza fili, ma disegnato. Serve uno schermo grande (TV, tablet o computer) e un telefono a testa: da ' + K.MIN + ' a ' + K.MAX + ' giocatori.</p>' +
+      '<h3>Il quaderno</h3><ul>' +
+      '<li>Ognuno ha un quaderno e sulla prima pagina scrive qualcosa da disegnare (se non ha idee, il telefono ne suggerisce).</li>' +
+      '<li>Se siete in numero pari, ognuno disegna la sua frase; se siete in numero dispari, il quaderno passa subito a chi sta dopo.</li>' +
+      '<li>Poi i quaderni girano: chi riceve un disegno scrive cosa vede, chi riceve una frase la disegna. Si vede solo l\'ultima pagina.</li>' +
+      '<li>Si gira finché ogni quaderno torna a chi l\'ha cominciato (al massimo 9 pagine, 5 nella partita corta). L\'ultima pagina è sempre una frase.</li>' +
+      '<li>Tutti scrivono e disegnano insieme, a tempo. Quando il tempo scade, la pagina resta com\'è. Nei disegni niente lettere né numeri!</li></ul>' +
+      '<h3>Lo spettacolo</h3><ul>' +
+      '<li>Sulla TV si sfogliano i quaderni uno alla volta: le frasi si scrivono da sole e i disegni si ridisegnano tratto per tratto.</li>' +
+      '<li>Il padrone del quaderno (o il capo) gira le pagine dal telefono, e tutti possono mandare emoji alla TV.</li>' +
+      '<li>Il padrone sceglie il disegno e la frase che gli piacciono di più: una stella a chi li ha fatti. Vince chi ha più stelle.</li></ul>';
+  }
+
+  TV.app({
+    cartella: 'scarabocchi', nome: 'Scarabocchi', titoloHTML: 'Scara<span>bocchi</span>', argomento: 'scarabocchi/v1', memoria: 'sc-', motore: K, tema: 'scarabocchi',
+    sotto: 'Il telefono senza fili disegnato. Sulla TV, coi telefoni: scrivi, disegna col dito, indovina. Alla fine la TV rimette in scena ogni quaderno, tratto per tratto.',
+    regole: regole,
+    fase: function (s) { return s.status === 'gameOver' ? 'Fine' : s.fase === 'spettacolo' ? 'Lo spettacolo' : 'Pagina ' + (s.giro + 1) + ' di ' + s.giri; },
+    opzioniTel: function (s, c) {
+      var t = s.opz.tempo;
+      return '<div class="row-between"><span class="lab">Tempo</span><div class="seg" role="group" aria-label="Tempo">' +
+        [['veloce', 'Veloce'], ['normale', 'Normale'], ['lento', 'Con calma']].map(function (x) { return '<button type="button" data-act="sc-tempo" data-v="' + x[0] + '" aria-pressed="' + (t === x[0]) + '">' + x[1] + '</button>'; }).join('') + '</div></div>' +
+        '<div class="row-between"><span class="lab">Partita corta (5 pagine)</span><div class="seg" role="group" aria-label="Partita corta">' +
+        [[false, 'No'], [true, 'Sì']].map(function (x) { return '<button type="button" data-act="sc-corta" data-v="' + (x[0] ? 1 : 0) + '" aria-pressed="' + (s.opz.corta === x[0]) + '">' + x[1] + '</button>'; }).join('') + '</div></div>' +
+        '<p class="muted small" style="margin:0">' + K.TEMPI[t].testo + ' secondi per scrivere, ' + K.TEMPI[t].disegno + ' per disegnare.</p>';
+    },
+    tv: function (s, c) { return s.status === 'gameOver' ? tvFine(s, c) : s.fase === 'spettacolo' ? tvSpettacolo(s, c) : tvGioco(s, c); },
+    tel: function (s, c) { return s.status === 'gameOver' ? telFine(s, c) : s.fase === 'spettacolo' ? telSpettacolo(s, c) : telGioco(s, c); },
+    dopo: function (c) { if (c.modo === 'tel') preparaTela(c); },
+    x: function (nome, d, c) { if (c.modo === 'tv' && c.s && c.s.fase === 'spettacolo') c.render(); },
+    ogniTick: function (c) {
+      var s = c.s;
+      if (c.modo !== 'tel' || s.status !== 'playing' || s.fase !== 'gioca' || c.me < 0) return;
+      var mp = K.mioPasso(s, c.me);
+      if (!mp.x || mp.x.ok || c.ui.inviato === chiaveGiro(s) || c.ora() < s.scade - 700) return;
+      if (mp.x.t === 'disegno') consegnaDisegno(c);
+      else consegnaTesto(c, true);
+    },
+    profilo: function (s, me) { var w = (s.result && s.result.winners) || []; return { vinto: w.length === 1 && w[0] === me }; },
+    suoni: function (prima, s, c) {
+      if (s.status === 'waiting' && prima.status === 'waiting' && s.seats.length > prima.seats.length) c.effetto('click');
+      if (s.status === 'playing' && s.fase === 'gioca' && (prima.status !== 'playing' || prima.giro !== s.giro)) { c.effetto('turno'); c.vibra(90); }
+      else if (c.modo === 'tv' && s.fase === 'gioca' && prima.fase === 'gioca' && fatti(s) > fatti(prima)) c.effetto('click');
+      if (s.fase === 'spettacolo' && prima.fase !== 'spettacolo') c.effetto('evoca');
+      if (s.show && prima.show && (s.show.k !== prima.show.k || s.show.c !== prima.show.c)) c.effetto('carta');
+      if (s.show && s.show.fine && !(prima.show && prima.show.fine && prima.show.c === s.show.c)) {
+        var cat = s.catene[s.show.c];
+        if (K.uguali(cat.passi[0].v, cat.passi[s.giri - 1].v)) { c.effetto('vittoria'); if (c.modo === 'tv') c.festa(['🎯', '✨', '🎉']); } else c.effetto('compra');
+      }
+      if (JSON.stringify(s.stelle) !== JSON.stringify(prima.stelle) && s.status === 'playing') c.effetto('punti');
+      if (s.status === 'gameOver' && prima.status !== 'gameOver') { c.effetto('vittoria'); if (c.modo === 'tv') c.festa(['🎨', '⭐', '🎉', '✏️']); }
+    },
+    azioni: {
+      'sc-tempo': function (el, c) { c.manda({ type: 'opz', tempo: el.getAttribute('data-v') }); },
+      'sc-corta': function (el, c) { c.manda({ type: 'opz', corta: el.getAttribute('data-v') === '1' }); },
+      'sc-idea': function (el, c) { c.ui.testo = idee(c)[+el.getAttribute('data-i')] || ''; c.ui.vuoto = false; c.render(); },
+      'sc-idee': function (el, c) { c.ui.idee = null; c.render(); },
+      'sc-testo': function (el, c) { consegnaTesto(c, false); },
+      'sc-disegno': function (el, c) { consegnaDisegno(c); },
+      'sc-col': function (el, c) { c.ui.col = +el.getAttribute('data-v'); c.render(); },
+      'sc-sp': function (el, c) { c.ui.sp = +el.getAttribute('data-v'); c.render(); },
+      'sc-annulla': function (el, c) { (c.ui.tratti || []).pop(); var cv = document.querySelector('.tela canvas'); if (cv && cv._ridisegna) cv._ridisegna(); c.render(); },
+      'sc-pulisci': function (el, c) { c.ui.tratti = []; var cv = document.querySelector('.tela canvas'); if (cv && cv._ridisegna) cv._ridisegna(); c.render(); },
+      'sc-avanti': function (el, c) { c.manda({ type: 'avanti' }); c.vibra(20); },
+      'sc-avanti-tv': function (el, c) { c.manda({ type: 'avanti' }); },
+      'sc-stella': function (el, c) { c.manda({ type: 'stella', k: +el.getAttribute('data-k') }); c.vibra(20); }
+    }
+  });
+})();
+</script>
+</body>
+</html>
