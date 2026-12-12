@@ -566,7 +566,7 @@
     }
     function telEntraHTML(s) {
       var A = root.Avatar, mio = A && A.mio ? A.svg(A.mio(), { testa: true }) : '';
-      if (s.status !== 'waiting') return '<div class="tel-guarda"><div class="tvico">📺</div><p class="tel-big">La partita è già cominciata</p><p class="tel-sub">Aspetta la prossima: quando il capo fa la rivincita puoi entrare anche tu.</p></div>';
+      if (s.status === 'gameOver' || (s.status !== 'waiting' && !cfg.entraDopo)) return '<div class="tel-guarda"><div class="tvico">📺</div><p class="tel-big">' + (s.status === 'gameOver' ? 'La partita è finita' : 'La partita è già cominciata') + '</p><p class="tel-sub">Aspetta la prossima: quando il capo fa la rivincita puoi entrare anche tu.</p></div>';
       if (s.seats.length >= M.MAX) return '<div class="tel-guarda"><div class="tvico">🙈</div><p class="tel-big">Il tavolo è pieno</p><p class="tel-sub">Siete già in ' + M.MAX + '.</p></div>';
       return '<section class="panel"><div class="tel-io"><span class="fig" style="--pc:' + c.colore(s.seats.length) + '">' + (mio || '<span class="ini">?</span>') + '</span><div><div class="lab">Entri nella partita</div><b>' + mostraCodice(s.id) + '</b></div></div>' +
         '<label class="lab" for="nm">Il tuo nome</label><input id="nm" class="field" maxlength="16" autocomplete="nickname" enterkeyhint="go" placeholder="Come ti chiamano?" value="' + esc(ui.nome) + '">' +
