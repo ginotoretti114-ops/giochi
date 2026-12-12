@@ -49,6 +49,17 @@ https://ginotoretti114-ops.github.io/giochi/
   sulle pedine degli altri le rimanda a casa, vince chi porta per primo al centro tutte e quattro le sue. Online,
   sullo stesso telefono o contro il computer (da 1 a 3 bot).
 
+Sulla TV, coi telefoni come telecomandi (vedi «Giochi sulla TV» più sotto):
+
+- **Scarabocchi** (`scarabocchi/`): da 3 a 12, il telefono senza fili disegnato (come Telestrations): si scrive, si
+  disegna col dito, si indovina; alla fine la TV sfoglia i quaderni e ridisegna ogni scarabocchio tratto per tratto.
+- **Sintonia** (`sintonia/`): da 2 a 12, una manopola tra due opposti (come Wavelength): il sensitivo vede il bersaglio,
+  la squadra gira la manopola dal telefono e la TV la mostra dal vivo; a squadre o tutti insieme.
+- **Agenti** (`agenti/`): da 4 a 12, parole in codice (come Codenames): Volpi contro Gufi, i capi vedono la mappa
+  segreta sul telefono, le carte si girano sulla TV. Attenti alla talpa.
+- **Quizzone** (`quizzone/`): da 2 a 20, il quiz a tempo (come Kahoot!): quattro pulsanti sul telefono, punti per la
+  velocità, «più vicino vince» col cursore, classifica animata e podio.
+
 Tutte le pagine hanno musica di sottofondo ed effetti sonori, con un pulsante per scegliere tra musica ed
 effetti, solo effetti o niente (la scelta vale per tutti i giochi).
 
@@ -102,13 +113,13 @@ Non c'è niente da compilare: quello che finisce sul ramo `main` va online da so
 2. Aggiungi una voce all'array `GIOCHI` in `index.html` (e, se serve, nelle file `FILE`) e una a `DEF` in `lib/partite.js`.
 3. Tutti i giochi stanno sullo stesso sito, quindi condividono la memoria del browser:
    - usa un prefisso tuo per `localStorage` (Gran Bazar usa `gb-…`, Sottozero `sz-…`, Piccante `pc-…`,
-     Diavolerie `dv-…`, Sette Stelle `ss-…`, Polvere e Piombo `pp-…`, Stalla Matta `sm-…`, Valanga `va-…`, Visioni `vi-…`, Cupole `cu-…`, Due Imperi `di-…`, Ludo `lu-…`; la scelta dell'audio è `sala-audio`, comune a tutti);
+     Diavolerie `dv-…`, Sette Stelle `ss-…`, Polvere e Piombo `pp-…`, Stalla Matta `sm-…`, Valanga `va-…`, Visioni `vi-…`, Cupole `cu-…`, Due Imperi `di-…`, Ludo `lu-…`, Scarabocchi `sc-…`, Sintonia `si-…`, Agenti `ag-…`, Quizzone `qz-…`; la scelta dell'audio è `sala-audio`, comune a tutti);
    - per l'online usa argomenti MQTT tuoi (Gran Bazar usa `granbazar/v1/<partita>/state`, Sottozero `sottozero/v1/…`,
      Piccante `piccante/v1/…`, Diavolerie `diavolerie/v1/…`, Sette Stelle `settestelle/v1/…`, Polvere e Piombo `polvereepiombo/v1/…`,
-     Stalla Matta `stallamatta/v1/…`, Valanga `valanga/v1/…`, Visioni `visioni/v1/…`, Cupole `cupole/v1/…`, Due Imperi `dueimperi/v1/…`, Ludo `ludo/v1/…`).
-4. Per un gioco online a turni conviene partire da `lib/stanze.js`, come fa Sottozero.
+     Stalla Matta `stallamatta/v1/…`, Valanga `valanga/v1/…`, Visioni `visioni/v1/…`, Cupole `cupole/v1/…`, Due Imperi `dueimperi/v1/…`, Ludo `ludo/v1/…`, Scarabocchi `scarabocchi/v1/…`, Sintonia `sintonia/v1/…`, Agenti `agenti/v1/…`, Quizzone `quizzone/v1/…`).
+4. Per un gioco online a turni conviene partire da `lib/stanze.js`, come fa Sottozero; per un gioco sulla TV coi telefoni, da `lib/tv.js` (come Scarabocchi).
 5. Per i suoni includi `../lib/suoni.js`, scegli la musica con `Suoni.tema('nome')` (temi: `sala`, `bazar`,
-   `sottozero`, `piccante`, `diavolerie`, `settestelle`, `polvere`, `stalla`, `valanga`, `visioni`, `cupole`, `dueimperi`, `ludo`; per aggiungerne uno basta una voce in `THEMES`), metti il pulsante con
+   `sottozero`, `piccante`, `diavolerie`, `settestelle`, `polvere`, `stalla`, `valanga`, `visioni`, `cupole`, `dueimperi`, `ludo`, `scarabocchi`, `sintonia`, `agenti`, `quizzone`; per aggiungerne uno basta una voce in `THEMES`), metti il pulsante con
    `Suoni.bottone()` e suona gli effetti con `Suoni.effetto('carta')` o `Suoni.sequenza([...])`
    (effetti: `click`, `carta`, `mescola`, `dadi`, `anima`, `moneta`, `compra`, `evoca`, `ruba`, `scarta`, `turno`,
    `vittoria`, `errore`, `punti`, `fuoco`). I browser fanno partire l'audio solo dopo il primo tocco sulla pagina.
@@ -312,6 +323,26 @@ tabellone gira in modo che il tuo colore stia in basso a sinistra (sullo stesso 
 saltellano casella per casella. I bot (`LudoBot` in `ludo/bot.js`) danno un valore a ogni mossa: uscire, mangiare,
 mettersi al sicuro, scappare dalle pedine che stanno dietro; il facile muove a caso.
 
+## Giochi sulla TV
+
+`lib/tv.js` (con `lib/tv.css` e il QR di `lib/qrcode.min.js`, licenza MIT) fa la parte comune. Sulla TV, sul tablet o sul
+computer collegato alla TV si apre il gioco e si tocca «Usa questo schermo» (`#schermo`): compare un QR col link
+`#partita-<codice>` e il codice da scrivere a mano. Ognuno lo inquadra col telefono e scrive il nome; il primo che entra
+è il capo e dal telefono sceglie le opzioni e avvia la partita, così la TV non va mai toccata (se la si tocca, i
+pulsanti in alto fanno schermo intero, regole, nuova partita).
+
+Lo schermo è l'unico che applica le regole: tiene lo stato, lo pubblica conservato su `<argomento>/<codice>/state`
+(con `v` e `nonce` come `lib/stanze.js`, così il telefono lo ritrova in «Le tue partite») e lo salva nel browser, così
+ricaricando la pagina della TV la partita continua. Ogni telefono scrive solo nella sua casella
+`<argomento>/<codice>/in/<dispositivo>`: la coda delle mosse numerate, che lo schermo applica una volta sola e conferma
+in `s.ack` (gli errori tornano in `s.errori` e il telefono li mostra). Per le cose veloci c'è `live` (le emoji che
+volano sulla TV, la manopola di Sintonia che gira dal vivo), per i dati grandi `x/<nome>` (i disegni di Scarabocchi).
+Le scadenze (il tempo per disegnare, per rispondere) le misura l'orologio della TV, e i telefoni lo conoscono.
+
+Le pagine chiamano `TV.app({...})` e scrivono solo i pezzi del loro gioco (`tv` e `tel`, più opzioni, azioni,
+suoni). Sulla TV le animazioni d'entrata (carte che si girano, disegni che si ridisegnano, podio) ripartono da dove
+erano quando la pagina si ridisegna (`c.anim`); sul telefono la tela del disegno resta com'è (`data-tieni`).
+
 ## Collaudo
 
 ```
@@ -338,6 +369,11 @@ node due-imperi/test/motore.test.js            # carte, disposizioni, costi, ese
 node due-imperi/test/bot.test.js               # bot che non sbirciano, supremazie, livelli in ordine di forza
 node ludo/test/motore.test.js                  # uscire col 6, mangiare, caselle sicure, colonna di casa, tre 6 + 400 partite
 node ludo/test/bot.test.js                     # i bot dei tre livelli uno contro l'altro, in due e in quattro
+node scarabocchi/test/motore.test.js           # chi disegna cosa con pari e dispari, tempo, stelle, disegni + 200 partite
+node sintonia/test/motore.test.js              # fasce, lato, recupero, spareggio, tutti insieme + 300 partite
+node agenti/test/motore.test.js                # chiave, indizi vietati, tentativi, talpa, vittoria + 400 partite
+node quizzone/test/motore.test.js              # domande, punti per la velocità e le serie, più vicino vince + 200 partite
+node lib/test/tv.test.js                       # schermo e telefoni con un server finto: ingresso, mosse una volta sola, QR
 node lib/test/profilo.test.js                  # esperienza, medaglie, sfide del giorno e unione tra dispositivi
 node lib/test/stanze.test.js                   # codici delle partite online: come nascono, si leggono e si mostrano
 PARTITE=3000 node gran-bazar/test/motore.test.js
