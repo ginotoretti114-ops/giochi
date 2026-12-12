@@ -31,12 +31,13 @@
     { id: 'ludo', nome: 'Ludo', bot: true },
     // tv: si gioca sulla TV coi telefoni (lib/tv.js), serve un gruppo: niente sfide del giorno né Giramondo
     { id: 'scarabocchi', nome: 'Scarabocchi', bot: false, tv: true },
-    { id: 'sintonia', nome: 'Sintonia', bot: false, tv: true }
+    { id: 'sintonia', nome: 'Sintonia', bot: false, tv: true },
+    { id: 'agenti', nome: 'Agenti', bot: false, tv: true }
   ];
   var ICONE = {
     'gran-bazar': ['🐪', '💎'], 'sottozero': ['❄️', '🧊'], 'piccante': ['🌶️', '🌋'],
     'diavolerie': ['😈', '🔮'], 'sette-stelle': ['🌠', '🌌'], 'polvere-e-piombo': ['🐎', '🏜️'],
-    'stalla-matta': ['🦄', '🌈'], 'valanga': ['🏔️', '🌨️'], 'visioni': ['🌙', '🗝️'], 'cupole': ['🏛️', '🔵'], 'dueimperi': ['⚔️', '🏺'], 'ludo': ['🎲', '🏠'], 'scarabocchi': ['✏️', '🎨'], 'sintonia': ['🔮', '🎯']
+    'stalla-matta': ['🦄', '🌈'], 'valanga': ['🏔️', '🌨️'], 'visioni': ['🌙', '🗝️'], 'cupole': ['🏛️', '🔵'], 'dueimperi': ['⚔️', '🏺'], 'ludo': ['🎲', '🏠'], 'scarabocchi': ['✏️', '🎨'], 'sintonia': ['🔮', '🎯'], 'agenti': ['🕵️', '🦊']
   };
   var XP_LOCALE = 10, XP_FINITA = 20, XP_VITTORIA = 30, XP_SFIDA = 40, XP_TUTTE = 60;
   var MOLT = { facile: 0.5, medio: 0.75, difficile: 1 }, RANGO = { facile: 1, medio: 2, difficile: 3 };

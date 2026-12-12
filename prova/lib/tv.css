@@ -200,7 +200,8 @@ body.tv-schermo #app { max-width: none; padding: 0; }
 .tv-scritta span { color: var(--gioco); }
 .tv-sotto { text-align: center; font-size: 1.7em; color: var(--muted); margin: 0; }
 .tv-sotto b { color: var(--text); }
-.tv-toast { position: fixed; left: 50%; bottom: 2.5em; transform: translateX(-50%); z-index: 25; font-size: min(1.18vw, 2.1vh); }
+.tv-toast { position: fixed; left: 50%; bottom: 2.5em; transform: translateX(-50%); z-index: 45; font-size: 10px; width: max-content; max-width: 92vw; text-align: center; }
+body.tv-schermo .tv-toast { font-size: min(1.18vw, 2.1vh); }
 .tv-toast div { font-size: 1.6em; padding: .6em 1.2em; border-radius: 1em; background: var(--panel); border: .08em solid var(--line); box-shadow: 0 1em 3em rgba(0, 0, 0, .4); animation: tvpop .5s cubic-bezier(.2, 1.6, .4, 1) both; }
 /* le reazioni dell'avatar (lib/avatar.js) sulla TV si vedono da lontano */
 body.tv-schermo #av-palco { top: 14vh; zoom: 2.2; }
