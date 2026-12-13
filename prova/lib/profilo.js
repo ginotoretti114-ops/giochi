@@ -33,12 +33,13 @@
     { id: 'scarabocchi', nome: 'Scarabocchi', bot: false, tv: true },
     { id: 'sintonia', nome: 'Sintonia', bot: false, tv: true },
     { id: 'agenti', nome: 'Agenti', bot: false, tv: true },
-    { id: 'quizzone', nome: 'Quizzone', bot: false, tv: true }
+    { id: 'quizzone', nome: 'Quizzone', bot: false, tv: true },
+    { id: 'ultima', nome: 'Ultima', bot: false, tv: true }
   ];
   var ICONE = {
     'gran-bazar': ['🐪', '💎'], 'sottozero': ['❄️', '🧊'], 'piccante': ['🌶️', '🌋'],
     'diavolerie': ['😈', '🔮'], 'sette-stelle': ['🌠', '🌌'], 'polvere-e-piombo': ['🐎', '🏜️'],
-    'stalla-matta': ['🦄', '🌈'], 'valanga': ['🏔️', '🌨️'], 'visioni': ['🌙', '🗝️'], 'cupole': ['🏛️', '🔵'], 'dueimperi': ['⚔️', '🏺'], 'ludo': ['🎲', '🏠'], 'scarabocchi': ['✏️', '🎨'], 'sintonia': ['🔮', '🎯'], 'agenti': ['🕵️', '🦊'], 'quizzone': ['❓', '🏆']
+    'stalla-matta': ['🦄', '🌈'], 'valanga': ['🏔️', '🌨️'], 'visioni': ['🌙', '🗝️'], 'cupole': ['🏛️', '🔵'], 'dueimperi': ['⚔️', '🏺'], 'ludo': ['🎲', '🏠'], 'scarabocchi': ['✏️', '🎨'], 'sintonia': ['🔮', '🎯'], 'agenti': ['🕵️', '🦊'], 'quizzone': ['❓', '🏆'], 'ultima': ['🃏', '🔥']
   };
   var XP_LOCALE = 10, XP_FINITA = 20, XP_VITTORIA = 30, XP_SFIDA = 40, XP_TUTTE = 60;
   var MOLT = { facile: 0.5, medio: 0.75, difficile: 1 }, RANGO = { facile: 1, medio: 2, difficile: 3 };

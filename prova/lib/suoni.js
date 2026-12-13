@@ -150,6 +150,10 @@
     quizzone: { bpm: 128, steps: 8, root: 64, scale: [0, 2, 4, 5, 7, 9, 11], prog: [[0, 4, 7], [-3, 0, 4], [-7, -3, 0], [-5, -1, 2]],
       bass: [1, 0, 1, 0, 1, 0, 5, 0], arp: [0, 1, 2, 1, 0, 1, 2, 3], drums: ['k', 'h', 's', 'h', 'k', 'h', 's', 'h'],
       lead: { type: 'square', gain: 0.1, decay: 0.2, filter: 3200 }, arpI: { type: 'triangle', gain: 0.1, decay: 0.14 }, bassI: { type: 'triangle', gain: 0.44, decay: 0.2 }, mel: 0.5 },
+    // Ultima: festa da tavolo, misolidio, veloce e saltellante.
+    ultima: { bpm: 124, steps: 8, root: 62, scale: [0, 2, 4, 5, 7, 9, 10], prog: [[0, 4, 7], [-2, 2, 5], [-7, -3, 0], [0, 4, 7]],
+      bass: [1, 0, 1, 1, 0, 1, 5, 0], arp: [0, 2, 1, 2, 0, 3, 1, 2], drums: ['k', 'h', 's', 'h', 'k', 'k', 's', 'c'],
+      lead: { type: 'square', gain: 0.09, decay: 0.18, filter: 3000 }, arpI: { type: 'triangle', gain: 0.1, decay: 0.12 }, bassI: { type: 'triangle', gain: 0.46, decay: 0.18 }, mel: 0.5 },
     // Due Imperi: marcia antica, solenne (dorico), con tamburi bassi.
     dueimperi: { bpm: 84, steps: 8, root: 57, scale: [0, 2, 3, 5, 7, 9, 10], prog: [[0, 3, 7], [-2, 2, 5], [-4, 0, 3], [-5, -2, 2]],
       bass: [1, 0, 1, 0, 5, 0, 1, 0], arp: [0, null, 1, null, 2, null, 1, null], drums: ['k', '', 'd', 'k', 's', '', 'd', ''],
