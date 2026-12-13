@@ -44,20 +44,20 @@ function duel(a, b, exp) {
 const out = {};
 // prima il gioco base, poi con l'espansione Campo estivo. Con Campo estivo, su 1000 partite il difficile
 // batte il medio circa 57 volte su 100; con 160 partite il caso sposta di qualche punto, quindi qui basta che non perda nettamente.
-for (const exp of [[], ['campo']]) {
+for (const exp of [[], ['campo'], ['krampus']]) {
   for (const [a, b] of [['medio', 'facile'], ['difficile', 'facile'], ['difficile', 'medio']]) {
     const r = duel(a, b, exp);
-    out[(exp.length ? 'Campo estivo, ' : '') + a + ' contro ' + b] = `${(r.rate * 100).toFixed(0)}% (${r.done}/${N} finite, ${r.turns.toFixed(0)} turni)`;
+    out[(exp.length ? { campo: 'Campo estivo', krampus: 'Notte dei Krampus' }[exp[0]] + ', ' : '') + a + ' contro ' + b] = `${(r.rate * 100).toFixed(0)}% (${r.done}/${N} finite, ${r.turns.toFixed(0)} turni)`;
     assert.ok(r.done >= N * 0.97, 'troppe partite senza fine');
     const min = exp.length && b === 'medio' ? 0.45 : 0.55;
-    assert.ok(r.rate > min, `${a} dovrebbe battere ${b}${exp.length ? ' con Campo estivo' : ''}: ${(r.rate * 100).toFixed(0)}%`);
+    assert.ok(r.rate > min, `${a} dovrebbe battere ${b}${exp.length ? ' con ' + exp[0] : ''}: ${(r.rate * 100).toFixed(0)}%`);
   }
 }
 // a quattro: un bot per livello più un medio
 let wins = { facile: 0, medio: 0, difficile: 0 };
 for (let g = 0; g < N / 2; g++) {
   const lv = K.shuffle(['facile', 'medio', 'difficile', 'medio']);
-  const s = play(lv, g % 2 ? ['campo'] : []);
+  const s = play(lv, [[], ['campo'], ['krampus'], ['campo', 'krampus']][g % 4]);
   if (s.status === 'gameOver') wins[lv[s.result.winner]]++;
 }
 console.log('OK bot:', out);

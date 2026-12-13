@@ -92,6 +92,27 @@ test('Campo estivo: le sue carte entrano solo se la partita la sceglie', () => {
   const rv = K.rematch(fine);
   assert.ok(rv.ok && rv.state.exp[0] === 'campo' && K.blockCount(rv.state) === 129, 'la rivincita tiene l\'espansione');
 });
+test('Notte dei Krampus: le sue carte entrano solo se la partita la sceglie, anche insieme a Campo estivo', () => {
+  const kr = (x) => x.exp === 'krampus';
+  assert.strictEqual(K.BLOCK.filter(kr).reduce((a, b) => a + b.x, 0), 29);
+  assert.strictEqual(K.DEMONS.filter(kr).length, 5);
+  assert.strictEqual(K.CANDLES.filter(kr).length, 1);
+  assert.ok(K.BLOCK.filter(kr).every((x) => x.n === 7 ? x.k === 'A' : x.k !== 'A'), 'gli animali col 7, i bambini con gli altri numeri');
+  assert.ok([].concat(K.BLOCK, K.DEMONS, K.CANDLES).filter(kr).every((x) => K.text(x) && x.o == null), 'ogni carta ha il suo testo, e sono tutte nostre');
+  assert.deepStrictEqual(K.espansioni(['krampus', 'boh', 'campo', 'krampus']), ['krampus', 'campo']);
+  for (let n = 2; n <= 5; n++) {
+    const s = K.startLocal(Array.from({ length: n }, (_, i) => 'G' + i), ['krampus']);
+    const tutto = s.deck.concat(s.block, s.ddeck, s.candle).concat(...Object.values(s.hand));
+    assert.ok(tutto.every((u) => K.info(u).exp !== 'campo'), 'niente Campo estivo se non scelto');
+    assert.strictEqual(K.blockCount(s), 129);
+    assert.strictEqual(K.demonCount(s), 25);
+    const due = K.startLocal(Array.from({ length: n }, (_, i) => 'G' + i), ['campo', 'krampus']);
+    assert.strictEqual(K.blockCount(due), 158);
+    assert.strictEqual(K.demonCount(due), 30);
+  }
+  const r = K.setExp(K.newGame({ name: 'Ospite', key: 'k1' }), ['krampus', 'campo']);
+  assert.ok(r.ok && r.state.exp.join() === 'krampus,campo');
+});
 
 /* ---------- turno ---------- */
 test('si tira, si compra, si evoca una volta; poi si passa', () => {
@@ -459,6 +480,127 @@ test('Campo estivo: i demoni e la Lanterna del Campo', () => {
   assert.deepStrictEqual(s.souls, [6, 5, 5]);
 });
 
+/* ---------- Notte dei Krampus ---------- */
+const nessuno = ['malvagia', 'malvagia', 'malvagia'];   // candele col 9, 10 e 11: per le prove col 6 e l'8
+test('Notte dei Krampus: Stella, Noemi, Irene, Nicola, Martino', () => {
+  let s = mk({ cards: { 0: ['stella.1'] }, candle: nessuno });
+  s = roll(s, 0, 3, 5); // 8: l'unica bambina del Quartiere è gratis
+  assert.deepStrictEqual(s.cards[0], ['stella.1', 'gianna.1']);
+  assert.strictEqual(s.souls[0], 5);
+  s = mk({ cards: { 0: ['stella.1'] }, candle: nessuno, block: ['paolo.1', 'gianna.1', 'rosina.1', 'paolo.2', 'paolo.3'] });
+  s = roll(s, 0, 3, 5); // due bambine: si sceglie
+  assert.strictEqual(s.prompt.fx, 'gainGirl');
+  s = run(s, [[0, ans(['rosina.1'])]]);
+  assert.deepStrictEqual(s.cards[0], ['stella.1', 'rosina.1']);
+  s = mk({ cards: { 0: ['noemi.1', 'paolo.1', 'paolo.2', 'gianna.5'] } });
+  s = roll(s, 0, 2, 3); // 5: due bambine e due bambini, due coppie
+  assert.strictEqual(s.souls[0], 5 + 4);
+  s = mk({ cards: { 0: ['noemi.1'] } });
+  s = roll(s, 0, 2, 3); // senza bambini nessuna coppia
+  assert.strictEqual(s.souls[0], 5);
+  s = mk({ cards: { 0: ['irene.1'] }, block: ['paolo.1', 'gianna.1', 'fido.1', 'paolo.2', 'micio.1'] });
+  s = roll(s, 0, 1, 3); // 4: tre bambini nel Quartiere
+  assert.strictEqual(s.souls[0], 5 + 3);
+  s = mk({ cards: { 0: ['nicola.1'] }, souls: [5, 2, 4] });
+  s = roll(s, 0, 4, 5); // 9: 3 anime, e 1 a chi ne ha meno
+  assert.deepStrictEqual(s.souls, [8, 3, 4]);
+  s = mk({ cards: { 0: ['nicola.1'] }, souls: [1, 2, 2] });
+  s = roll(s, 0, 4, 5); // pari: 1 a tutti e due
+  assert.deepStrictEqual(s.souls, [4, 3, 3]);
+  s = mk({ cards: { 0: ['martino.1', 'paolo.1'], 1: ['gianna.1', 'gianna.2', 'paolo.2'], 2: ['fido.1', 'rosina.1', 'rosina.2', 'tito.1'] } });
+  s = roll(s, 0, 6, 6); // 12: otto bambini in tutto, al massimo 6 anime
+  assert.strictEqual(s.souls[0], 5 + 6);
+});
+test('Notte dei Krampus: Bianca, Silvestro, Gelindo, Giulio', () => {
+  let s = mk({ cards: { 0: ['bianca.1'], 1: ['rosina.1'], 2: ['nina.1'] } });
+  s = roll(s, 0, 4, 6); // 10: palla di neve a chi ha un dolce
+  assert.deepStrictEqual(s.souls, [6, 4, 5]);
+  s = mk({ cards: { 0: ['bianca.1'], 1: ['rosina.1'], 2: ['nina.1'] }, demons: { 1: ['custode'] } });
+  s = roll(s, 0, 4, 6); // lo Spettro Custode protegge
+  assert.deepStrictEqual(s.souls, [5, 5, 5]);
+  s = mk({ cards: { 0: ['silvestro.1'] }, candle: nessuno, souls: [5, 3, 0] });
+  s = roll(s, 0, 2, 4); // 6: i botti, gli altri perdono 1 (se ne hanno), lui ne prende 1
+  assert.deepStrictEqual(s.souls, [6, 2, 0]);
+  assert.ok(s.log.some((e) => e.t === 'lose' && e.s === 1 && e.c === 'silvestro.1'));
+  s = mk({ cards: { 0: ['gelindo.1'], 1: ['rosina.1', 'nina.1'] } });
+  s = roll(s, 0, 5, 6); // 11: l'unica dolce si ruba da sola
+  assert.deepStrictEqual(s.cards[0], ['gelindo.1', 'rosina.1']);
+  assert.deepStrictEqual(s.cards[1], ['nina.1']);
+  s = mk({ cards: { 0: ['gelindo.1'], 1: ['rosina.1', 'nina.1'] }, demons: { 1: ['gemelle'] } });
+  s = roll(s, 0, 5, 6); // con le Diavolesse Gemelle anche Nina è dolce: si sceglie
+  assert.strictEqual(s.prompt.fx, 'stealSweet');
+  assert.deepStrictEqual(s.prompt.opts.sort(), ['nina.1', 'rosina.1']);
+  s = run(s, [[0, ans(['nina.1'])]]);
+  assert.deepStrictEqual(s.cards[0], ['gelindo.1', 'nina.1']);
+  s = mk({ cards: { 0: ['giulio.1', 'fido.1'] } });
+  s = roll(s, 0, 1, 2); // 3: lo slittino porta Fido, che con un bambino dà 2 anime
+  assert.strictEqual(s.souls[0], 5 + 2);
+  s = mk({ cards: { 0: ['giulio.1', 'fido.1', 'pinguino.1'] } });
+  s = roll(s, 0, 1, 2);
+  assert.strictEqual(s.prompt.fx, 'sled');
+  s = run(s, [[0, ans(['pinguino.1'])]]);
+  assert.strictEqual(s.souls[0], 5 + 2); // due tipi di animali
+});
+test('Notte dei Krampus: gli animali col 7', () => {
+  let s = mk({ cards: { 0: ['pinguino.1', 'pinguino.2', 'fido.1'] } });
+  s = roll(s, 0, 3, 4); // due tipi di animali: 2 a pinguino; Fido senza bambini niente
+  assert.strictEqual(s.souls[0], 5 + 4);
+  s = mk({ cards: { 0: ['orsopolare.1'] } });
+  s = roll(s, 0, 3, 4); // nel suo turno
+  assert.strictEqual(s.souls[0], 5 + 4);
+  s = mk({ cards: { 1: ['orsopolare.1'] } });
+  s = roll(s, 0, 3, 4); // negli altri turni dorme
+  assert.deepStrictEqual(s.souls, [5, 5, 5]);
+  s = mk({ cards: { 0: ['volpe.1'], 1: ['fido.1', 'fido.2'], 2: ['fido.3'] } });
+  s = roll(s, 0, 3, 4); // ruba 1 a chi ha più animali (non a chi ne ha quanti lei)
+  assert.deepStrictEqual(s.souls, [6, 4, 5]);
+  s = mk({ cards: { 0: ['pettirosso.1'] }, souls: [3, 6, 2] });
+  s = roll(s, 0, 3, 4); // uno solo è più ricco
+  assert.deepStrictEqual(s.souls, [4, 6, 2]);
+  s = mk({ cards: { 0: ['foca.1'], 1: ['foca.2', 'nina.1'] } });
+  s = roll(s, 0, 3, 4); // la foca non vuole pesti
+  assert.deepStrictEqual(s.souls, [8, 5, 5]);
+  s = mk({ cards: { 0: ['renna.1'] }, deck: ['gianna.2', 'rosina.1'] });
+  s = roll(s, 0, 3, 4); // in cima una dolce: la porta la renna
+  assert.deepStrictEqual(s.cards[0], ['renna.1', 'rosina.1']);
+  s = mk({ cards: { 0: ['renna.1'] }, deck: ['gianna.2', 'nina.1'] });
+  s = roll(s, 0, 3, 4); // una peste: scartata
+  assert.deepStrictEqual(s.cards[0], ['renna.1']);
+  assert.ok(s.discard.indexOf('nina.1') >= 0);
+});
+test('Notte dei Krampus: i demoni e la Candela dell\'Avvento', () => {
+  let s = mk({ demons: { 0: ['krampus'] }, candle: nessuno, cards: { 1: ['nina.1', 'carla.1', 'dora.1', 'tina.1'], 2: ['rosina.1'] } });
+  s = roll(s, 0, 3, 5); // 8: 1 anima per peste, al massimo 3
+  assert.deepStrictEqual(s.souls, [8, 2, 5]);
+  s = mk({ demons: { 0: ['krampus'] }, candle: nessuno, cards: { 1: ['nina.1', 'carla.1'] }, souls: [5, 1, 5] });
+  s = roll(s, 0, 3, 5); // quello che manca arriva dalla riserva
+  assert.deepStrictEqual(s.souls, [7, 0, 5]);
+  s = mk({ demons: { 1: ['regelo'] } });
+  assert.strictEqual(K.buyCost(s, 0), 4);
+  assert.strictEqual(K.buyCost(s, 1), 3);
+  s.demons[0] = ['sabba'];
+  assert.strictEqual(K.buyCost(s, 0), 3, 'col Barone Sabba: 2 + 1');
+  s = mk({ demons: { 0: ['pupazzo'] }, block: ['paolo.1', 'gianna.1', 'fido.1', 'paolo.2', 'micio.1'] });
+  s = roll(s, 0, 4, 5); // 9: 2 anime per ogni bambino nel Quartiere
+  assert.strictEqual(s.souls[0], 5 + 6);
+  s = mk({ demons: { 1: ['elfo'] } });
+  s = run(s, [[0, { type: 'buy', i: 0 }]]); // compra un altro: l'Elfo prende 1 anima
+  assert.deepStrictEqual(s.souls, [2, 6, 5]);
+  s = mk({ demons: { 1: ['elfo'] }, turn: 1 });
+  s = run(s, [[1, { type: 'buy', i: 0 }]]); // le sue compere no
+  assert.strictEqual(s.souls[1], 2);
+  s = mk({ demons: { 0: ['babau'] }, cards: { 0: ['paolo.1'], 1: ['paolo.2', 'paolo.3'], 2: ['paolo.4'] } });
+  s = roll(s, 0, 1, 3); // 4: 2 anime da chi ha più carte
+  assert.deepStrictEqual(s.souls, [7, 3, 5]);
+  s = mk({ candle: ['avvento', 'principiante', 'principiante'], turn: 1 });
+  s = roll(s, 1, 1, 3); // 4 tirato da un altro: la corona raccoglie lo stesso
+  assert.deepStrictEqual(s.souls, [6, 5, 5]);
+  s = mk({ candle: ['avvento', 'principiante', 'principiante'], turn: 2 });
+  s = roll(s, 2, 6, 6); // 12
+  assert.deepStrictEqual(s.souls, [6, 5, 5]);
+  assert.deepStrictEqual(K.info('avvento').nums, [2, 4, 9, 12], 'quattro numeri, il 25% dei tiri come le altre candele');
+});
+
 /* ---------- simulazione ---------- */
 function noNested(x, path) {
   if (x === undefined) throw new Error('undefined in ' + path);
@@ -470,9 +612,10 @@ let wins = 0, turnsTot = 0, moves = 0, longest = 0, prompts = 0;
 const seenFx = new Set();
 for (let g = 0; g < N; g++) {
   const n = 2 + (g % 4);
-  let s = K.startLocal(Array.from({ length: n }, (_, i) => 'G' + i), g % 2 ? ['campo'] : []);
+  const exps = [[], ['campo'], ['krampus'], ['campo', 'krampus']][Math.floor(g / 4) % 4];
+  let s = K.startLocal(Array.from({ length: n }, (_, i) => 'G' + i), exps);
   const B0 = K.blockCount(s), D0 = K.demonCount(s);
-  assert.strictEqual(B0, g % 2 ? 129 : 100);
+  assert.strictEqual(B0, 100 + 29 * exps.length);
   let guard = 0;
   while (s.status === 'playing' && s.turnNo < 400) {
     const actor = K.nextActor(s);
