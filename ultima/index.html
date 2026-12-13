@@ -1,0 +1,806 @@
+<!DOCTYPE html>
+<html lang="it" data-stili="no">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Ultima</title>
+<meta name="description" content="Il gioco di carte in cui vince chi resta senza, sulla TV coi telefoni: la tua mano sta sul telefono, il tavolo sulla TV. Lanci le carte col dito e volano sul mucchio; con una carta sola grida «Ultima!».">
+<meta name="theme-color" content="#131833">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Crect x='2.5' y='5' width='9.5' height='14.5' rx='2' fill='%23f2bd4b' transform='rotate(-15 7 12)'/%3E%3Crect x='7.3' y='4' width='9.5' height='14.5' rx='2' fill='%2358b884'/%3E%3Crect x='12' y='5' width='9.5' height='14.5' rx='2' fill='%234f9be6' transform='rotate(15 17 12)'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Rozha+One&display=swap">
+<script src="../lib/ambiente.js"></script>
+<script src="../lib/temi.js"></script>
+<link rel="stylesheet" href="../lib/temi.css">
+<link rel="stylesheet" href="../lib/tv.css">
+<style>
+/* Ultima: un tavolo ovale di notte e carte nostre nei quattro colori tenui di Sole, Foglia, Goccia e Luna.
+   Le carte sono in CSS e SVG e si ridimensionano con --w (la larghezza della carta). */
+:root { --gioco: #f5aa3e; --w: 5em; --crema: #fdf6e6;
+  --k0: #f2bd4b; --k1: #58b884; --k2: #4f9be6; --k3: #ad82e3;
+  --kd0: #b8841f; --kd1: #2f8358; --kd2: #2a6cb0; --kd3: #7651b0; --alone2: rgba(173, 130, 227, .14); }
+.ul-k0 { --cc: var(--k0); --cd: var(--kd0); }
+.ul-k1 { --cc: var(--k1); --cd: var(--kd1); }
+.ul-k2 { --cc: var(--k2); --cd: var(--kd2); }
+.ul-k3 { --cc: var(--k3); --cd: var(--kd3); }
+.ul-ico { display: inline-block; width: 1em; height: 1em; fill: currentColor; flex: none; vertical-align: -.15em; }
+
+/* ---------- le carte ---------- */
+.ul-c { position: relative; display: inline-block; vertical-align: top; flex: none; overflow: hidden; width: var(--w); height: calc(var(--w) * 1.5); border-radius: calc(var(--w) * .12);
+  background: linear-gradient(155deg, var(--cc) 0%, var(--cd) 100%); color: var(--crema); font-family: var(--font-display);
+  box-shadow: inset 0 0 0 calc(var(--w) * .045) rgba(253, 246, 230, .92), 0 calc(var(--w) * .04) calc(var(--w) * .12) rgba(5, 7, 26, .45); }
+.ul-c::after { content: ''; position: absolute; inset: 0; background: radial-gradient(120% 60% at 18% 0%, rgba(255, 255, 255, .3), transparent 55%); pointer-events: none; }
+.ul-filig { position: absolute; width: calc(var(--w) * .95); height: calc(var(--w) * .95); right: calc(var(--w) * -.28); bottom: calc(var(--w) * -.2); fill: currentColor; color: var(--crema); opacity: .13; }
+.ul-med { position: absolute; left: 50%; top: 50%; width: calc(var(--w) * .6); height: calc(var(--w) * .6); background: var(--crema); border-radius: calc(var(--w) * .13); transform: translate(-50%, -50%) rotate(45deg);
+  box-shadow: inset 0 0 0 calc(var(--w) * .03) var(--cd), 0 0 0 calc(var(--w) * .035) rgba(253, 246, 230, .35); }
+.ul-num { position: absolute; inset: 0; display: grid; place-items: center; padding-top: calc(var(--w) * .07); font: calc(var(--w) * .52)/1 var(--font-display); color: var(--cd); }
+.ul-num.sotto { text-decoration: underline; text-decoration-thickness: calc(var(--w) * .035); text-underline-offset: calc(var(--w) * .04); }
+.ul-num.piu { font-size: calc(var(--w) * .38); }
+.ul-az { position: absolute; left: 50%; top: 50%; width: calc(var(--w) * .44); height: calc(var(--w) * .44); transform: translate(-50%, -50%); color: var(--cd); fill: currentColor; }
+.ul-ang { position: absolute; left: calc(var(--w) * .1); top: calc(var(--w) * .09); display: grid; justify-items: center; gap: calc(var(--w) * .02); line-height: 1; }
+.ul-ang b { font: calc(var(--w) * .22)/1 var(--font-display); color: var(--crema); text-shadow: 0 1px 0 rgba(5, 7, 26, .25); }
+.ul-ang svg { width: calc(var(--w) * .15); height: calc(var(--w) * .15); fill: currentColor; color: var(--crema); }
+.ul-ang .ul-az-p { width: calc(var(--w) * .2); height: calc(var(--w) * .2); }
+.ul-ang.giu { left: auto; top: auto; right: calc(var(--w) * .1); bottom: calc(var(--w) * .09); transform: rotate(180deg); }
+.ul-jolly { background: linear-gradient(155deg, #2e3770, #141a38); }
+.ul-fiore { position: absolute; left: 50%; top: 50%; width: calc(var(--w) * .9); height: calc(var(--w) * .9); transform: translate(-50%, -50%); }
+.ul-scelto { position: absolute; left: 50%; bottom: calc(var(--w) * .1); width: calc(var(--w) * .34); height: calc(var(--w) * .34); transform: translateX(-50%); border-radius: 50%; background: var(--cc); display: grid; place-items: center; box-shadow: 0 0 0 calc(var(--w) * .03) var(--crema); }
+.ul-scelto svg { width: 64%; height: 64%; fill: currentColor; color: var(--crema); }
+.ul-dorso { position: relative; display: inline-grid; place-items: center; vertical-align: top; flex: none; overflow: hidden; width: var(--w); height: calc(var(--w) * 1.5); border-radius: calc(var(--w) * .12);
+  background: repeating-linear-gradient(45deg, rgba(245, 170, 62, .1) 0 calc(var(--w) * .05), transparent 0 calc(var(--w) * .13)), linear-gradient(155deg, #29326a, #11162f);
+  box-shadow: inset 0 0 0 calc(var(--w) * .045) #f5aa3e, inset 0 0 0 calc(var(--w) * .085) #1b2246, 0 calc(var(--w) * .03) calc(var(--w) * .1) rgba(5, 7, 26, .5); }
+.ul-dorso b { font: calc(var(--w) * .3)/1 var(--font-display); color: #f5aa3e; transform: rotate(-56deg); }
+.ul-dorso.vuoto { opacity: .25; }
+.ul-chip { display: inline-flex; align-items: center; gap: .4em; padding: .32em .85em; border-radius: 2em; background: var(--cc); color: #131833; font: 700 1.15em/1 var(--font-body); white-space: nowrap; }
+.ul-chip svg { width: 1.15em; height: 1.15em; fill: currentColor; }
+.ul-chip.piu { background: transparent; color: var(--saffron); border: .14em solid var(--saffron); }
+.ul-cartina { display: inline-block; width: 9px; height: 13px; border-radius: 2px; background: linear-gradient(155deg, #29326a, #11162f); box-shadow: inset 0 0 0 1.5px #f5aa3e; vertical-align: -2px; }
+
+/* ---------- TV ---------- */
+.ul-tv { position: relative; flex: 1; min-height: 0; }
+.ul-tavolo { position: absolute; left: 50%; top: 50%; width: 62em; height: 28em; transform: translate(-50%, -50%); }
+.ul-panno { position: absolute; inset: 3.2em 5.8em; border-radius: 50%; background: radial-gradient(ellipse at 50% 42%, #29336f 0%, #1d2453 55%, #161c41 100%);
+  box-shadow: inset 0 0 0 .45em #2d3772, inset 0 0 4em rgba(0, 0, 0, .45), 0 0 4.5em -.6em var(--cc), 0 1.6em 3em rgba(0, 0, 0, .4); }
+.ul-giro { position: absolute; inset: 4.3em 7em; pointer-events: none; }
+.ul-giro svg { display: block; width: 100%; height: 100%; overflow: visible; }
+.ul-giro .anello { fill: none; stroke: rgba(245, 170, 62, .42); stroke-width: 2.4; stroke-dasharray: 1.5 15; stroke-linecap: round; animation: ul-scorre 1.1s linear infinite; }
+.ul-giro.indietro .anello { animation-direction: reverse; }
+@keyframes ul-scorre { to { stroke-dashoffset: -33; } }
+.ul-giro .fr { fill: none; stroke: var(--saffron); stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; opacity: .2; animation: ul-freccia 1.6s ease-in-out infinite; }
+@keyframes ul-freccia { 0%, 100% { opacity: .2; } 30% { opacity: .95; } }
+.ul-posto { position: absolute; z-index: 2; transform: translate(-50%, -50%); display: flex; align-items: center; gap: .7em; }
+.ul-posto.dx { flex-direction: row-reverse; }
+.ul-dati { display: grid; justify-items: start; gap: .3em; min-width: 7.5em; max-width: 10.5em; }
+.ul-posto.dx .ul-dati { justify-items: end; }
+.ul-posto .tv-fig { font-size: .7em; }
+.ul-posto.turno .tv-fig { box-shadow: 0 0 0 .42em var(--saffron), 0 0 2.6em .7em rgba(245, 170, 62, .6); animation: ul-batte 1.3s ease-in-out var(--dl, 0s) infinite; }
+@keyframes ul-batte { 50% { transform: scale(1.08); } }
+.ul-nm { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font: 700 1.3em/1.1 var(--font-body); }
+.ul-posto.turno .ul-nm { color: var(--saffron); }
+.ul-vent { --w: 1.4em; display: flex; align-items: flex-end; height: 2.6em; padding-left: .15em; }
+.ul-posto.dx .ul-vent { flex-direction: row-reverse; }
+.ul-posto.dx .ul-vent > b { margin: 0 .5em 0 0; }
+.ul-vent .ul-dorso { margin-left: -1.02em; transform-origin: 50% 120%; transform: rotate(var(--r)); }
+.ul-vent .ul-dorso:first-child { margin-left: 0; }
+.ul-vent .ul-dorso b { display: none; }
+.ul-vent > b { margin-left: .5em; font: 1.6em/1 var(--font-display); }
+.ul-tag { padding: .35em .8em; border-radius: 2em; font: 700 1.05em/1 var(--font-body); white-space: nowrap; }
+.ul-tag.si { background: var(--saffron); color: var(--on-saffron); animation: tvpop .5s cubic-bezier(.2, 1.6, .4, 1) both; }
+.ul-tag.occhio { border: .14em solid var(--saffron); color: var(--saffron); animation: ul-respira 1s ease-in-out infinite; }
+@keyframes ul-respira { 50% { transform: scale(1.07); } }
+.ul-pt { font-size: 1.05em; color: var(--muted); }
+.ul-pt b { color: var(--text); }
+.ul-centro { position: absolute; left: 50%; top: 41%; transform: translate(-50%, -50%); display: flex; align-items: center; gap: 3.4em; }
+.ul-mazzo { --w: 5.8em; position: relative; width: var(--w); height: calc(var(--w) * 1.5); }
+.ul-mazzo .ul-dorso { position: absolute; left: 0; top: 0; }
+.ul-mazzo .ul-quante { top: calc(100% + 2.3em); }
+.ul-quante { position: absolute; z-index: 1; left: 50%; top: calc(100% + 1.4em); display: flex; gap: .4em; transform: translateX(-50%); font-size: 1.15em; color: var(--muted); white-space: nowrap; }
+.ul-pila { --w: 7em; position: relative; width: var(--w); height: calc(var(--w) * 1.5); }
+.ul-pila .ul-c { position: absolute; left: 0; top: 0; transform: translate(var(--x), var(--y)) rotate(var(--rot)); }
+.ul-pila .ul-cima { animation: ul-arriva .45s cubic-bezier(.2, 1.3, .4, 1) both; }
+@keyframes ul-arriva { from { opacity: 0; transform: translate(var(--x), var(--y)) rotate(var(--rot)) scale(1.2); } 60% { opacity: 1; } to { opacity: 1; transform: translate(var(--x), var(--y)) rotate(var(--rot)) scale(1); } }
+.ul-alone { position: absolute; inset: -1.2em -1.1em; border-radius: 1.5em; border: .32em solid var(--cc); box-shadow: 0 0 2.4em .2em var(--cc), inset 0 0 1.6em var(--cc); opacity: .8; }
+.ul-dice { position: absolute; left: 50%; top: 76%; transform: translate(-50%, -50%); display: grid; justify-items: center; gap: .45em; text-align: center; white-space: nowrap; }
+.ul-dice .chi { font: 2.3em/1.1 var(--font-display); }
+.ul-dice .chi b { font-weight: 400; color: var(--saffron); }
+.ul-dice .riga { display: flex; gap: .6em; justify-content: center; align-items: center; }
+.ul-conto { position: absolute; inset: -.6em -2.2em -1.6em; z-index: 6; display: grid; align-content: center; justify-items: center; gap: .9em; padding: 1em 2em;
+  background: rgba(12, 15, 38, .84); -webkit-backdrop-filter: blur(.3em); backdrop-filter: blur(.3em); animation: tvpop .5s both; }
+.ul-righe { display: grid; gap: .55em; width: min(70em, 100%); }
+.ul-riga { display: grid; grid-template-columns: 4em 13em 1fr 5em; align-items: center; gap: 1em; padding: .45em 1.1em; border-radius: 1em; background: var(--panel); border: .08em solid var(--line); animation: tvpop .5s cubic-bezier(.2, 1.4, .4, 1) both; }
+.ul-riga.vince { border-color: var(--saffron); box-shadow: 0 0 1.4em rgba(245, 170, 62, .3); }
+.ul-riga .tv-fig { font-size: .5em; }
+.ul-riga .nm { display: grid; gap: .2em; min-width: 0; }
+.ul-riga .nm b { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 1.35em; }
+.ul-riga .nm span { color: var(--muted); font-size: 1.05em; }
+.ul-barra { height: .45em; border-radius: .3em; background: var(--raise); overflow: hidden; }
+.ul-barra i { display: block; height: 100%; border-radius: .3em; background: var(--saffron); }
+.ul-riga .carte { display: flex; flex-wrap: wrap; align-items: center; gap: .3em; }
+.ul-riga .carte span.nota { color: var(--muted); font-size: 1.2em; }
+.ul-riga .pt { font: 2em/1 var(--font-display); text-align: right; }
+.ul-riga.vince .pt { color: var(--saffron); }
+.ul-sala-regole { margin: 1.2em 0 0; text-align: center; font-size: 1.45em; color: var(--muted); }
+.ul-sala-regole b { color: var(--text); }
+
+/* gli effetti sulla TV stanno sopra la pagina: non toccano lo stato, solo da guardare */
+.ul-fx { position: fixed; left: 0; top: 0; z-index: 26; pointer-events: none; font-size: min(1.18vw, 2.1vh); }
+.ul-vola { transform: translate(-50%, -50%); will-change: transform; }
+.ul-vola > * { box-shadow: 0 1.2em 2.4em rgba(5, 7, 26, .55); }
+.ul-schizzo { width: 1em; height: 1em; border-radius: 50%; border: .4em solid var(--col); transform: translate(-50%, -50%); animation: ul-schizzo .7s cubic-bezier(.2, .7, .3, 1) both; }
+@keyframes ul-schizzo { from { transform: translate(-50%, -50%) scale(1); opacity: .95; } to { transform: translate(-50%, -50%) scale(16); opacity: 0; border-width: .05em; } }
+.ul-scintilla { width: .8em; height: .8em; border-radius: .2em; background: var(--col); transform: translate(-50%, -50%); animation: ul-scintilla .8s cubic-bezier(.15, .7, .3, 1) both; }
+@keyframes ul-scintilla { to { transform: translate(calc(-50% + var(--dx)), calc(-50% + var(--dy))) rotate(220deg) scale(.3); opacity: 0; } }
+.ul-onda { width: 4em; height: 4em; border-radius: 50%; background: radial-gradient(circle, var(--col) 0%, transparent 68%); transform: translate(-50%, -50%); mix-blend-mode: screen; animation: ul-onda 1.1s ease-out both; }
+@keyframes ul-onda { from { transform: translate(-50%, -50%) scale(.5); opacity: .9; } to { transform: translate(-50%, -50%) scale(40); opacity: 0; } }
+.ul-scritta { display: flex; align-items: center; gap: .25em; white-space: nowrap; transform: translate(-50%, -50%); font: 4.4em/1 var(--font-display); color: var(--crema);
+  text-shadow: 0 .06em 0 rgba(5, 7, 26, .6), 0 0 .6em rgba(5, 7, 26, .7); animation: ul-scritta 1.4s cubic-bezier(.2, 1.4, .4, 1) both; }
+.ul-scritta svg { width: .9em; height: .9em; fill: currentColor; }
+@keyframes ul-scritta { 0% { transform: translate(-50%, -50%) scale(.3); opacity: 0; } 25% { transform: translate(-50%, -50%) scale(1.06); opacity: 1; } 75% { transform: translate(-50%, -50%) scale(1); opacity: 1; } 100% { transform: translate(-50%, -62%) scale(.96); opacity: 0; } }
+.ul-timbro { display: flex; align-items: center; gap: .2em; white-space: nowrap; transform: translate(-50%, -50%) rotate(-12deg); padding: .14em .45em .06em; border: .12em solid var(--saffron); border-radius: .35em;
+  background: rgba(19, 24, 51, .88); font: 2.6em/1 var(--font-display); color: var(--saffron); animation: ul-timbro 1.35s cubic-bezier(.2, 1.5, .4, 1) both; }
+.ul-timbro svg { width: .8em; height: .8em; }
+@keyframes ul-timbro { 0% { transform: translate(-50%, -50%) rotate(-12deg) scale(2.6); opacity: 0; } 22% { transform: translate(-50%, -50%) rotate(-12deg) scale(1); opacity: 1; } 80% { opacity: 1; } 100% { transform: translate(-50%, -50%) rotate(-12deg) scale(1); opacity: 0; } }
+.ul-pop { transform: translate(-50%, -50%); white-space: nowrap; font: 3.4em/1 var(--font-display); color: var(--saffron); text-shadow: 0 .05em 0 rgba(5, 7, 26, .6); animation: ul-pop 1.25s ease-out both; }
+@keyframes ul-pop { 0% { transform: translate(-50%, -20%) scale(.4); opacity: 0; } 25% { transform: translate(-50%, -60%) scale(1.1); opacity: 1; } 100% { transform: translate(-50%, -150%) scale(1); opacity: 0; } }
+.ul-grido { z-index: 27; text-align: center; transform: translate(-50%, -50%); animation: ul-grido 1.9s cubic-bezier(.2, 1.4, .4, 1) both; }
+.ul-grido b { display: block; font: 12em/.9 var(--font-display); color: var(--saffron); text-shadow: 0 .04em 0 #8a5410, 0 0 .4em rgba(245, 170, 62, .55); }
+.ul-grido b.medio { font-size: 8em; }
+.ul-grido span { display: block; margin-top: .2em; font: 700 2.6em/1.2 var(--font-body); color: var(--crema); text-shadow: 0 0 .5em rgba(5, 7, 26, .8); }
+@keyframes ul-grido { 0% { transform: translate(-50%, -50%) scale(.2) rotate(-8deg); opacity: 0; } 18% { transform: translate(-50%, -50%) scale(1.08) rotate(2deg); opacity: 1; } 30% { transform: translate(-50%, -50%) scale(1) rotate(0); } 80% { opacity: 1; } 100% { transform: translate(-50%, -50%) scale(1.15); opacity: 0; } }
+/* il faro: un fascio di luce dal centro del tavolo verso chi deve giocare (resta acceso tra un disegno e l'altro) */
+#ul-faro { position: fixed; left: 50%; top: 50%; z-index: 3; width: 170vmax; height: 170vmax; pointer-events: none; opacity: 0; mix-blend-mode: screen; transform: translate(-50%, -50%);
+  transition: transform .75s cubic-bezier(.3, .9, .3, 1), opacity .5s;
+  background: conic-gradient(from 74deg, transparent 0deg, rgba(245, 170, 62, .1) 8deg, rgba(245, 170, 62, .2) 16deg, rgba(245, 170, 62, .1) 24deg, transparent 32deg);
+  -webkit-mask: radial-gradient(closest-side, transparent 11%, #000 15%, #000 32%, transparent 50%); mask: radial-gradient(closest-side, transparent 11%, #000 15%, #000 32%, transparent 50%); }
+#ul-faro.on { opacity: 1; }
+
+/* ---------- telefono ---------- */
+.ul-tel { display: grid; gap: 10px; min-height: calc(100svh - 96px); grid-template-rows: auto auto auto 1fr; }
+.ul-info { display: flex; align-items: center; gap: 16px; padding: 12px 14px; border-radius: 16px; background: var(--panel); border: 1px solid var(--line); }
+.ul-mini { --w: 54px; position: relative; flex: none; }
+.ul-mini::before { content: ''; position: absolute; inset: -5px; border-radius: 13px; border: 3px solid var(--cc); box-shadow: 0 0 14px var(--cc); }
+.ul-stato { flex: 1; min-width: 0; display: grid; gap: 5px; }
+.ul-stato .chi { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font: 22px/1.1 var(--font-display); }
+.ul-stato .chi.tu { color: var(--saffron); font-size: 28px; }
+.ul-stato .sub { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; font-size: 14px; color: var(--muted); }
+.ul-stato .sub .ul-chip { font-size: 13px; padding: 4px 9px; }
+.ul-altri { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; }
+.ul-altri > span { display: inline-flex; align-items: center; gap: 5px; padding: 5px 10px; border-radius: 999px; background: var(--panel); border: 1px solid var(--line); font-size: 14px; }
+.ul-altri > span.turno { border-color: var(--saffron); color: var(--saffron); }
+.ul-altri .uno { color: var(--saffron); }
+.ul-azioni { display: grid; gap: 10px; }
+.ul-msg { margin: 0; text-align: center; color: var(--muted); }
+.ul-msg b { color: var(--text); }
+.ul-msg.forte { font: 22px/1.2 var(--font-display); color: var(--text); }
+.ul-grida { justify-self: center; width: 128px; height: 128px; border-radius: 50%; border: 0; cursor: pointer; touch-action: manipulation;
+  background: radial-gradient(circle at 35% 30%, #ffd796, var(--saffron) 55%, #c47a17); color: var(--on-saffron); font: 30px/1 var(--font-display);
+  box-shadow: 0 0 0 7px rgba(245, 170, 62, .22), 0 12px 30px rgba(245, 170, 62, .4); animation: ul-respira 1.1s ease-in-out infinite; }
+.ul-grida:active { transform: scale(.94); }
+.ul-detto { justify-self: center; padding: 6px 14px; border-radius: 999px; background: rgba(245, 170, 62, .16); color: var(--saffron); font-weight: 700; }
+.ul-becca { padding: 14px; border-radius: 16px; border: 3px solid var(--saffron); background: rgba(245, 170, 62, .1); color: var(--saffron); font: 700 19px/1.2 var(--font-body); cursor: pointer; animation: ul-respira 1s ease-in-out infinite; }
+.ul-colori { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.ul-colori button { min-height: 92px; display: grid; place-items: center; align-content: center; gap: 4px; border: 0; border-radius: 16px; cursor: pointer;
+  background: linear-gradient(155deg, var(--cc), var(--cd)); color: var(--crema); font: 700 18px/1 var(--font-body); box-shadow: inset 0 0 0 3px rgba(253, 246, 230, .5); }
+.ul-colori svg { width: 40px; height: 40px; fill: currentColor; }
+.ul-colori button:active { transform: scale(.96); }
+.ul-scelta { position: fixed; inset: 0; z-index: 40; display: grid; align-items: end; justify-items: center; padding: 16px 16px calc(16px + env(safe-area-inset-bottom)); background: rgba(8, 10, 28, .74); }
+.ul-scelta .box { width: 100%; max-width: 480px; display: grid; gap: 12px; padding: 16px; border-radius: 20px; background: var(--panel); border: 1px solid var(--line); animation: tvpop .35s cubic-bezier(.2, 1.4, .4, 1) both; }
+.ul-scelta h2 { margin: 0; text-align: center; font: 24px/1.1 var(--font-display); }
+.ul-scelta .chi { display: grid; gap: 8px; }
+.ul-scelta .vista { --w: 48px; display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; }
+.ul-scelta .vista.grande { --w: 70px; }
+.ul-classifica { display: grid; gap: 6px; }
+.ul-classifica > div { display: grid; grid-template-columns: 26px 12px 1fr auto; align-items: center; gap: 8px; padding: 8px 12px; border-radius: 12px; background: var(--panel); border: 1px solid var(--line); }
+.ul-classifica > div.io { border-color: var(--saffron); }
+.ul-classifica b { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ul-casa { display: grid; gap: 8px; }
+.ul-interr { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 2px 10px; padding: 10px 12px; text-align: left; border-radius: 12px; border: 1.5px solid var(--line); background: transparent; color: var(--text); cursor: pointer; font: 15px/1.25 var(--font-body); }
+.ul-interr span { grid-column: 1; color: var(--muted); font-size: 13px; }
+.ul-interr i { grid-column: 2; grid-row: 1 / 3; position: relative; width: 42px; height: 24px; border-radius: 12px; background: var(--raise); transition: background .2s; }
+.ul-interr i::after { content: ''; position: absolute; left: 3px; top: 3px; width: 18px; height: 18px; border-radius: 50%; background: var(--muted); transition: transform .2s, background .2s; }
+.ul-interr[aria-pressed="true"] { border-color: var(--saffron); }
+.ul-interr[aria-pressed="true"] i { background: rgba(245, 170, 62, .35); }
+.ul-interr[aria-pressed="true"] i::after { transform: translateX(18px); background: var(--saffron); }
+/* la mano: le carte a ventaglio, quelle che vanno si alzano e brillano; si trascinano in su per lanciarle */
+.ul-mano { align-self: end; position: sticky; bottom: 0; z-index: 5; margin: 4px -12px 0; padding: 34px 6px calc(10px + env(safe-area-inset-bottom)); background: linear-gradient(to top, var(--table) 72%, rgba(19, 24, 51, 0)); }
+.ul-fila { --w: min(100px, 24vw, 12.5svh); position: relative; height: calc(var(--w) * 1.5); }
+.ul-fila + .ul-fila { margin-top: calc(var(--w) * -.92); }
+.ul-presa { --step: min(var(--w) * .66, (100% - var(--w) - 36px) / max(1, var(--m) - 1)); position: absolute; top: 0; left: calc(50% - (var(--w) + (var(--m) - 1) * var(--step)) / 2 + var(--i) * var(--step));
+  width: var(--w); height: calc(var(--w) * 1.5); padding: 0; border: 0; border-radius: calc(var(--w) * .12); background: none; cursor: pointer;
+  touch-action: none; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; -webkit-tap-highlight-color: transparent;
+  transform-origin: 50% 100%; transform: translateY(calc(var(--y) - var(--su, 0px))) rotate(var(--r)); transition: transform .25s cubic-bezier(.3, 1.4, .5, 1); }
+.ul-presa .ul-c { display: block; }
+.ul-presa.gioc { --su: 14px; }
+.ul-presa.gioc .ul-c { box-shadow: inset 0 0 0 calc(var(--w) * .045) rgba(253, 246, 230, .92), 0 0 0 2px rgba(245, 170, 62, .9), 0 6px 18px rgba(245, 170, 62, .45); }
+.ul-presa.no .ul-c { filter: saturate(.45) brightness(.68); }
+.ul-presa.sel { --su: 34px; z-index: 3; }
+.ul-presa.presa { z-index: 10; transition: none; }
+.ul-presa.pronta .ul-c { box-shadow: 0 0 0 3px var(--saffron), 0 0 30px 6px rgba(245, 170, 62, .7); }
+.ul-presa.nuova .ul-c { animation: ul-nuova 1.8s ease-out; }
+@keyframes ul-nuova { 0% { box-shadow: 0 0 0 4px var(--crema), 0 0 26px 8px rgba(253, 246, 230, .8); } }
+.ul-presa:focus-visible { outline: 3px solid var(--saffron); outline-offset: 3px; }
+.ul-vuota { margin: 0; padding: 30px 0; text-align: center; color: var(--muted); }
+@media (prefers-reduced-motion: reduce) {
+  .ul-giro .anello, .ul-giro .fr, .ul-posto.turno .tv-fig, .ul-grida, .ul-becca, .ul-tag.occhio { animation: none; }
+  #ul-faro { transition: none; }
+}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<div id="layer"></div>
+<script src="../lib/profilo.js"></script>
+<script src="../lib/avatar.js"></script>
+<script src="../lib/conti.js"></script>
+<script src="motore.js"></script>
+<script src="../lib/mqtt.min.js"></script>
+<script src="../lib/stanze.js"></script>
+<script src="../lib/qrcode.min.js"></script>
+<script src="../lib/suoni.js"></script>
+<script src="../lib/tv.js"></script>
+<script>
+(function () {
+  'use strict';
+  var K = window.Ultima, esc = TV.esc, CA = K.CARTE;
+  var COL = ['#f2bd4b', '#58b884', '#4f9be6', '#ad82e3'];
+
+  /* ---------- i disegni: semi, simboli, carte ---------- */
+  var SEMI = [
+    '<circle cx="12" cy="12" r="4.7"/><path d="M12 1.9v2.7M12 19.4v2.7M1.9 12h2.7M19.4 12h2.7M4.9 4.9l1.9 1.9M17.2 17.2l1.9 1.9M4.9 19.1l1.9-1.9M17.2 6.8l1.9-1.9" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round"/>',
+    '<path d="M19.8 3.4C10.6 3 4.3 8.5 4.3 15.7c0 1.5.3 2.9.8 4.1 7.6.2 14.3-5.6 14.7-16.4z"/><path d="M5.3 19.5C8.4 14.6 11.9 11.1 15.8 8.6" fill="none" stroke="rgba(10,14,40,.32)" stroke-width="1.5" stroke-linecap="round"/>',
+    '<path d="M12 2.5s-7 8-7 12.5a7 7 0 0 0 14 0C19 10.5 12 2.5 12 2.5z"/>',
+    '<path d="M15.5 2.5a9.5 9.5 0 1 0 6 16.8A8 8 0 0 1 15.5 2.5z"/>'
+  ];
+  var AZ = {
+    salta: '<path d="M2.6 5.6c0-.9 1-1.4 1.7-.9l7.3 5.6v-4.7c0-.9 1-1.4 1.7-.9l7.6 5.8c.6.5.6 1.4 0 1.9l-7.6 5.8c-.7.5-1.7 0-1.7-.9v-4.7l-7.3 5.6c-.7.5-1.7 0-1.7-.9z"/><rect x="19.8" y="5" width="2.4" height="14" rx="1.2"/>',
+    giro: '<path d="M4.8 11A7.4 7.4 0 0 1 17.6 6.6" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/><path d="M18.4 2.6v4.6h-4.6" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M19.2 13A7.4 7.4 0 0 1 6.4 17.4" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/><path d="M5.6 21.4v-4.6h4.6" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>'
+  };
+  var MINIFIORE = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="7.5" cy="7.5" r="4.6" style="fill:var(--k0)"/><circle cx="16.5" cy="7.5" r="4.6" style="fill:var(--k1)"/><circle cx="16.5" cy="16.5" r="4.6" style="fill:var(--k2)"/><circle cx="7.5" cy="16.5" r="4.6" style="fill:var(--k3)"/></svg>';
+  function seme(c, cls) { return '<svg' + (cls ? ' class="' + cls + '"' : '') + ' viewBox="0 0 24 24" aria-hidden="true">' + SEMI[c] + '</svg>'; }
+  function azIco(n, cls) { return '<svg class="' + cls + '" viewBox="0 0 24 24" aria-hidden="true">' + AZ[n] + '</svg>'; }
+  function fiore(piu4) {
+    var h = '<svg class="ul-fiore" viewBox="0 0 100 100" aria-hidden="true">';
+    [45, 135, 225, 315].forEach(function (a, i) {
+      h += '<path d="M50 50C38 41 35 19 50 7c15 12 12 34 0 43z" style="fill:var(--k' + i + ')" transform="rotate(' + a + ' 50 50)"/>' +
+        '<g transform="rotate(' + a + ' 50 50) translate(50 27) rotate(' + (-a) + ') translate(-6 -6) scale(.5)" style="color:#fdf6e6;fill:#fdf6e6">' + SEMI[i] + '</g>';
+    });
+    h += '<circle cx="50" cy="50" r="' + (piu4 ? 15 : 11) + '" fill="#fdf6e6"/>';
+    h += piu4 ? '<text x="50" y="51.5" text-anchor="middle" dominant-baseline="central" font-family="Rozha One, Georgia, serif" font-size="19" fill="#1b2246">+4</text>' :
+      '<path d="M50 41l2.6 6.4 6.4 2.6-6.4 2.6L50 59l-2.6-6.4-6.4-2.6 6.4-2.6z" fill="#f5aa3e"/>';
+    return h + '</svg>';
+  }
+  function carta(id, cls, stile, scelto) {
+    var k = CA[id], v = k.v, st = stile ? ' style="' + stile + '"' : '';
+    if (k.c === 4) {
+      var aj = v === K.PIU4 ? '<b>+4</b>' : MINIFIORE;
+      return '<span class="ul-c ul-jolly' + (cls ? ' ' + cls : '') + '"' + st + '>' + fiore(v === K.PIU4) + '<span class="ul-ang">' + aj + '</span><span class="ul-ang giu">' + aj + '</span>' +
+        (scelto >= 0 ? '<span class="ul-scelto">' + seme(scelto) + '</span>' : '') + '</span>';
+    }
+    var az = v === K.SALTA ? 'salta' : v === K.GIRO ? 'giro' : '', testo = v === K.PIU2 ? '+2' : String(v);
+    var centro = az ? azIco(az, 'ul-az') : '<b class="ul-num' + (v === 6 || v === 9 ? ' sotto' : '') + (v === K.PIU2 ? ' piu' : '') + '">' + testo + '</b>';
+    var ang = (az ? azIco(az, 'ul-az-p') : '<b>' + testo + '</b>') + seme(k.c);
+    return '<span class="ul-c ul-k' + k.c + (cls ? ' ' + cls : '') + '"' + st + '>' + seme(k.c, 'ul-filig') + '<span class="ul-med"></span>' + centro +
+      '<span class="ul-ang">' + ang + '</span><span class="ul-ang giu">' + ang + '</span></span>';
+  }
+  function dorso(cls, stile) { return '<span class="ul-dorso' + (cls ? ' ' + cls : '') + '"' + (stile ? ' style="' + stile + '"' : '') + '><b>Ultima</b></span>'; }
+  function colChip(col) { return '<span class="ul-chip ul-k' + col + '">' + seme(col) + K.COLORI[col] + '</span>'; }
+  function ordina(m) { return m.slice().sort(function (a, b) { var x = CA[a], y = CA[b]; return x.c - y.c || x.v - y.v || a - b; }); }
+  // il mucchio: ogni carta un po' storta, sempre allo stesso modo
+  function rotPila(id, i) { return ((id * 47 + i * 29) % 37) - 18; }
+  function spostaPila(id, i) { return [((id * 13 + i * 7) % 9 - 4) * .1, ((id * 11 + i * 5) % 7 - 3) * .1]; }
+  function errN(s, c) { return (s && s.errori && c.dev && s.errori[c.dev] && s.errori[c.dev].n) || 0; }
+
+  /* ---------- TV ---------- */
+  function postoHTML(s, c, p) {
+    var n = s.seats.length, th = (90 + p * 360 / n) * Math.PI / 180, x = 50 + 50 * Math.cos(th), y = 50 + 50 * Math.sin(th);
+    var m = s.mani[p] ? s.mani[p].length : 0, tocca = s.fase !== 'fine-mano' && s.turno === p, k = Math.min(m, 14), mezzo = (k - 1) / 2, vent = '';
+    for (var i = 0; i < k; i++) vent += dorso('', '--r:' + ((i - mezzo) * Math.min(7, 60 / k)).toFixed(1) + 'deg');
+    var tag = m === 1 ? (s.detto[p] ? '<div class="ul-tag si">Ultima!</div>' : '<div class="ul-tag occhio">Una carta!</div>') : '';
+    return '<div class="ul-posto' + (tocca ? ' turno' : '') + (Math.cos(th) > .35 ? ' dx' : '') + '" data-seat="' + p + '" style="left:' + x.toFixed(2) + '%;top:' + y.toFixed(2) + '%;--dl:' + (-((Date.now() / 1000) % 1.3)).toFixed(2) + 's">' +
+      c.fig(p, '', null, p === s.host ? '<span class="badge">👑</span>' : '') + '<div class="ul-dati"><div class="ul-nm">' + c.hn(p) + '</div>' +
+      '<div class="ul-vent">' + vent + '<b>' + m + '</b></div>' + tag + (s.opz.meta && !tag ? '<div class="ul-pt"><b>' + (s.punti[p] || 0) + '</b> punti</div>' : '') + '</div></div>';
+  }
+  // il giro: puntini che scorrono e frecce che si accendono nel verso del gioco
+  function giroHTML(s, c) {
+    var W = 480, H = 194, cx = W / 2, cy = H / 2, rx = 230, ry = 87, dl = c.dal('giro'), h = '';
+    for (var k = 0; k < 8; k++) {
+      var t = k * Math.PI / 4, x = cx + rx * Math.cos(t), y = cy + ry * Math.sin(t);
+      var a = Math.atan2(ry * Math.cos(t), -rx * Math.sin(t)) * 180 / Math.PI + (s.dir < 0 ? 180 : 0);
+      h += '<path class="fr" d="M-6-7 3 0-6 7" transform="translate(' + x.toFixed(1) + ' ' + y.toFixed(1) + ') rotate(' + a.toFixed(1) + ')" style="animation-delay:' + ((s.dir > 0 ? k : 7 - k) * .2 - dl).toFixed(2) + 's"/>';
+    }
+    return '<div class="ul-giro' + (s.dir < 0 ? ' indietro' : '') + '"><svg viewBox="0 0 ' + W + ' ' + H + '" preserveAspectRatio="none" aria-hidden="true">' +
+      '<ellipse class="anello" cx="' + cx + '" cy="' + cy + '" rx="' + rx + '" ry="' + ry + '" style="animation-delay:' + (-dl).toFixed(2) + 's"/>' + h + '</svg></div>';
+  }
+  function mazzoHTML(s) {
+    var n = s.mazzo.length, k = n ? Math.min(4, 1 + Math.floor(n / 25)) : 0, h = '';
+    for (var i = 0; i < k; i++) h += dorso('', 'transform:translate(' + (-i * .14).toFixed(2) + 'em,' + (-i * .14).toFixed(2) + 'em)');
+    return '<div class="ul-mazzo" id="ul-mazzo">' + (k ? h : '<span class="ul-dorso vuoto"></span>') + '<span class="ul-quante">' + n + ' nel mazzo</span></div>';
+  }
+  function pilaHTML(s, c) {
+    var L = s.scarti.length, h = '';
+    for (var i = Math.max(0, L - 6); i < L; i++) {
+      var id = s.scarti[i], cima = i === L - 1, sp = spostaPila(id, i);
+      var st = '--rot:' + rotPila(id, i) + 'deg;--x:' + sp[0].toFixed(2) + 'em;--y:' + sp[1].toFixed(2) + 'em' + (cima ? ';' + c.anim('cima-' + L + '-' + id, .44) : '');
+      h += carta(id, cima ? 'ul-cima' : '', st, cima && CA[id].c === 4 ? s.colore : -1);
+    }
+    return '<div class="ul-pila ul-k' + s.colore + '" id="ul-pila"><div class="ul-alone"></div>' + h + '<span class="ul-quante">' + colChip(s.colore) + (s.pesca > 0 ? ' <span class="ul-chip piu">+' + s.pesca + '</span>' : '') + '</span></div>';
+  }
+  function diceHTML(s, c) {
+    var t = s.turno, chi;
+    if (s.fase === 'colore') chi = c.hn(t) + ' <b>sceglie il colore</b>';
+    else if (s.fase === 'sfida') chi = c.hn(t) + ': <b>sfida o pesca 4?</b>';
+    else if (s.fase === 'pescata') chi = c.hn(t) + ' <b>ha pescato…</b>';
+    else chi = 'Tocca a <b>' + c.hn(t) + '</b>';
+    return '<div class="chi">' + chi + (s.pesca > 0 && s.fase === 'gioca' ? ' · <b>+' + s.pesca + '</b> da pescare' : '') + '</div>';
+  }
+  function contoHTML(s, c) {
+    var f = s.fineMano, meta = s.opz.meta, k = 'conto-' + s.mano, w = s.seats.length <= 6 ? 2.3 : 1.75;
+    var ord = s.seats.map(function (g, p) { return p; }).sort(function (a, b) { return a === f.p ? -1 : b === f.p ? 1 : (f.per[b] - f.per[a]) || a - b; });
+    var righe = ord.map(function (p, i) {
+      var mie = ordina(s.mani[p]);
+      var carte = p === f.p ? '<span class="nota">Nessuna carta!</span>' : mie.slice(0, 12).map(function (id) { return carta(id); }).join('') + (mie.length > 12 ? '<span class="nota">+' + (mie.length - 12) + '</span>' : '');
+      var bar = meta ? '<div class="ul-barra"><i style="width:' + Math.min(100, s.punti[p] / meta * 100).toFixed(1) + '%"></i></div>' : '';
+      return '<div class="ul-riga' + (p === f.p ? ' vince' : '') + '" style="' + c.anim(k + '-' + p, .25 + i * .12) + '">' + c.fig(p) +
+        '<div class="nm"><b>' + c.hn(p) + '</b><span>' + s.punti[p] + ' punti</span>' + bar + '</div><div class="carte" style="--w:' + w + 'em">' + carte + '</div>' +
+        '<div class="pt">' + (p === f.p ? '+' + f.tot : f.per[p]) + '</div></div>';
+    }).join('');
+    return '<div class="ul-conto"><p class="tv-scritta">' + c.hn(f.p) + ' <span>chiude la mano!</span></p><div class="ul-righe">' + righe + '</div>' +
+      '<p class="tv-sotto">Si vince a <b>' + meta + '</b> punti · la prossima mano parte tra <b>' + c.secondi(s.prossima) + '</b> secondi</p></div>';
+  }
+  function tvGioco(s, c) {
+    return '<div class="ul-tv ul-k' + s.colore + '"><div class="ul-tavolo" id="ul-tavolo"><div class="ul-panno"></div>' + giroHTML(s, c) +
+      '<div class="ul-centro">' + mazzoHTML(s) + pilaHTML(s, c) + '</div><div class="ul-dice">' + diceHTML(s, c) + '</div>' +
+      s.seats.map(function (g, p) { return postoHTML(s, c, p); }).join('') + '</div>' + (s.fase === 'fine-mano' && s.fineMano ? contoHTML(s, c) : '') + '</div>';
+  }
+  function tvFine(s, c) {
+    var w = s.result.winners[0], f = s.fineMano || { per: [], tot: 0 };
+    var lista = K.classifica(s).map(function (p) { return { p: p, punti: s.opz.meta ? s.punti[p] : p === w ? f.tot : f.per[p] || 0 }; });
+    var fmt = function (x) { return s.opz.meta ? x.punti + ' punti' : x.p === w ? '+' + x.punti + ' punti' : x.punti + ' in mano'; };
+    return '<p class="tv-scritta">' + c.hn(w) + ' <span>vince!</span></p>' + c.podio(lista, fmt) + '<div class="tv-piede"><b>' + c.hn(s.host) + '</b> 👑 può fare la rivincita dal telefono</div>';
+  }
+  function riassunto(o) {
+    var casa = [['accumulo', 'Accumulo'], ['settezero', 'Sette e zero'], ['volo', 'Al volo'], ['finche', 'Pesca finché puoi']].filter(function (x) { return o[x[0]]; }).map(function (x) { return x[1]; });
+    return (o.meta ? 'Si vince a <b>' + o.meta + '</b> punti' : 'Si gioca <b>una mano sola</b>') + (casa.length ? ' · regole della casa: <b>' + casa.join(', ') + '</b>' : '');
+  }
+  function salaTV(s, c) {
+    var bol = s.seats.map(function (g, p) { return c.bolla(p, { badge: p === s.host ? '<span class="badge">👑</span>' : '', st: p === s.host ? 'il capo' : '' }); }).join('');
+    for (var k = s.seats.length; k < K.MIN; k++) bol += '<div class="tv-bolla vuota"><span class="tv-fig"></span><div class="nm">Giocatore ' + (k + 1) + '</div></div>';
+    return '<div class="tv-bolle">' + bol + '</div><p class="ul-sala-regole">' + riassunto(s.opz) + '</p>';
+  }
+
+  /* ---------- effetti sulla TV: le cose nuove della partita (s.ev) diventano carte che volano ---------- */
+  var coda = [], timer = null;
+  function q(sel) { return document.querySelector(sel); }
+  function pos(el) { var r = el.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2, w: r.width, h: r.height }; }
+  function figDi(p) { return q('.ul-posto[data-seat="' + p + '"] .tv-fig'); }
+  function fx(cls, html, x, y, durata, stile) {
+    var el = document.createElement('div');
+    el.className = 'ul-fx ' + cls; el.setAttribute('aria-hidden', 'true');
+    el.style.left = x + 'px'; el.style.top = y + 'px';
+    if (stile) for (var k in stile) el.style.setProperty(k, stile[k]);
+    el.innerHTML = html || '';
+    document.body.appendChild(el);
+    setTimeout(function () { if (el.parentNode) el.parentNode.removeChild(el); }, durata);
+    return el;
+  }
+  function vola(html, da, a, o) {
+    var el = fx('ul-vola', html, da.x, da.y, (o.delay || 0) + o.dur + 80, { '--w': o.w + 'px' });
+    if (!el.animate) { el.style.display = 'none'; return; }
+    var dx = a.x - da.x, dy = a.y - da.y;
+    el.animate([
+      { transform: 'translate(-50%,-50%) rotate(' + o.r0 + 'deg) scale(' + o.s0 + ')', opacity: o.o0 == null ? 1 : o.o0 },
+      { transform: 'translate(-50%,-50%) translate(' + (dx * .5).toFixed(1) + 'px,' + (dy * .5 - o.arco).toFixed(1) + 'px) rotate(' + ((o.r0 + o.r1) / 2).toFixed(1) + 'deg) scale(' + ((o.s0 + o.s1) / 2 * 1.12).toFixed(3) + ')', opacity: 1, offset: .5 },
+      { transform: 'translate(-50%,-50%) translate(' + dx.toFixed(1) + 'px,' + dy.toFixed(1) + 'px) rotate(' + o.r1 + 'deg) scale(' + o.s1 + ')', opacity: o.o1 == null ? 1 : o.o1 }
+    ], { duration: o.dur, delay: o.delay || 0, easing: 'cubic-bezier(.35,.6,.3,1)', fill: 'both' });
+  }
+  function schizzo(P, col) {
+    fx('ul-schizzo', '', P.x, P.y, 800, { '--col': col });
+    for (var i = 0; i < 12; i++) {
+      var a = i / 12 * Math.PI * 2 + Math.random() * .4, d = 5 + Math.random() * 6;
+      fx('ul-scintilla', '', P.x, P.y, 900, { '--col': col, '--dx': (Math.cos(a) * d).toFixed(2) + 'em', '--dy': (Math.sin(a) * d).toFixed(2) + 'em' });
+    }
+  }
+  function grido(html) { fx('ul-grido', html, window.innerWidth / 2, window.innerHeight * .46, 2000); }
+  function dorsoVola(da, a, i, o) {
+    o = o || {};
+    vola(dorso(), da, a, { w: o.w || da.w, r0: 0, r1: Math.round(Math.random() * 40 - 20), s0: o.s0 || 1, s1: o.s1 || .3, o1: .25, dur: o.dur || 520, delay: i * (o.passo || 85), arco: o.arco || 50 });
+  }
+  function effetto(e, c) {
+    var s = c.s, pila = q('#ul-pila'), mazzo = q('#ul-mazzo'), A = pila && pos(pila), M = mazzo && pos(mazzo), P, Q, i, k, col;
+    function F(p) { var el = figDi(p); return el ? pos(el) : null; }
+    switch (e.t) {
+      case 'gioca':
+        P = F(e.p); k = CA[e.c]; col = COL[e.col != null ? e.col : k.c];
+        if (!P || !A) return 0;
+        i = s.scarti.lastIndexOf(e.c);
+        vola(carta(e.c), P, A, { w: A.w, r0: Math.round(Math.random() * 80 - 40), r1: i >= 0 ? rotPila(e.c, i) : 0, s0: .42, s1: 1, dur: 470, arco: 80 });
+        if (e.volo) fx('ul-timbro', 'Al volo!', P.x, P.y - P.h * .9, 1350);
+        setTimeout(function () {
+          schizzo(A, col); c.effetto('carta');
+          if (k.c === 4) { fx('ul-onda', '', A.x, A.y, 1200, { '--col': col }); fx('ul-scritta', seme(e.col) + K.COLORI[e.col], A.x, A.y - A.h * .95, 1500, { color: col }); }
+          if (k.v === K.PIU2 || k.v === K.PIU4) fx('ul-pop', k.v === K.PIU2 ? '+2' : '+4', A.x + A.w * .9, A.y - A.h * .3, 1300);
+        }, 450);
+        return 420;
+      case 'pesca':
+        P = F(e.p);
+        if (!P || !M || !e.k) return 0;
+        k = Math.min(e.k, 8);
+        for (i = 0; i < k; i++) dorsoVola(M, P, i);
+        c.effetto(e.k > 1 ? 'mescola' : 'scarta');
+        if (e.k >= 2) setTimeout(function () { fx('ul-pop', '+' + e.k, P.x, P.y - P.h * .6, 1300); }, 300 + k * 60);
+        return 160 + k * 85;
+      case 'salta':
+        P = F(e.p);
+        if (!P) return 0;
+        fx('ul-timbro', azIco('salta', 'ul-ico') + 'Salta!', P.x, P.y, 1400); c.effetto('scarta');
+        return 450;
+      case 'giro':
+        if (A) fx('ul-scritta', azIco('giro', 'ul-ico') + 'Cambio giro!', A.x, A.y + A.h * .2, 1500);
+        c.effetto('ruba');
+        return 500;
+      case 'colore':
+        if (!A) return 0;
+        col = COL[e.col];
+        fx('ul-onda', '', A.x, A.y, 1200, { '--col': col }); fx('ul-scritta', seme(e.col) + K.COLORI[e.col], A.x, A.y - A.h * .95, 1500, { color: col });
+        c.effetto('anima');
+        return 450;
+      case 'ultima':
+        P = F(e.p);
+        grido('<b>Ultima!</b><span>' + c.hn(e.p) + '</span>');
+        if (P) schizzo(P, '#f5aa3e');
+        c.effetto('compra');
+        return 900;
+      case 'beccato':
+        P = F(e.p);
+        if (P) fx('ul-timbro', 'Beccato!', P.x, P.y, 1500);
+        c.effetto('ruba');
+        return 650;
+      case 'sfida':
+        grido('<b class="medio">Sfida!</b><span>' + c.hn(e.p) + ' contro ' + c.hn(e.da) + '</span>');
+        c.effetto('evoca');
+        setTimeout(function () { grido('<b class="medio">' + (e.bluff ? 'Bluff!' : 'Era pulito!') + '</b><span>' + (e.bluff ? c.hn(e.da) + ' pesca 4 carte' : c.hn(e.p) + ' pesca 6 carte') + '</span>'); c.effetto(e.bluff ? 'punti' : 'errore'); }, 1100);
+        return 1900;
+      case 'scambio':
+        P = F(e.p); Q = F(e.q);
+        if (P && Q) for (i = 0; i < 3; i++) { dorsoVola(P, Q, i, { w: P.w * .6, s0: .9, s1: .5 }); dorsoVola(Q, P, i, { w: P.w * .6, s0: .9, s1: .5 }); }
+        if (A) fx('ul-scritta', 'Scambio!', A.x, A.y + A.h * .2, 1400);
+        c.effetto('ruba');
+        return 700;
+      case 'ruota':
+        s.seats.forEach(function (g, p) {
+          var n = s.seats.length, da = F(p), a = F(((p + e.dir) % n + n) % n);
+          if (da && a) dorsoVola(da, a, 0, { w: da.w * .6, s0: .9, s1: .5 });
+        });
+        if (A) fx('ul-scritta', 'Le mani girano!', A.x, A.y + A.h * .2, 1500);
+        c.effetto('ruba');
+        return 700;
+      case 'via':
+        if (A) fx('ul-scritta', 'Mano ' + e.mano, A.x, A.y - A.h * .95, 1600);
+        if (M) s.seats.forEach(function (g, p) { var a = F(p); if (a) for (var j = 0; j < 2; j++) dorsoVola(M, a, p * 2 + j, { passo: 55, dur: 480, arco: 30 }); });
+        c.effetto('mescola');
+        return 700;
+      case 'rimescola':
+        if (M) fx('ul-pop', 'Rimescolo!', M.x, M.y - M.h * .6, 1300);
+        c.effetto('mescola');
+        return 400;
+      case 'mano':
+        c.festa(['🃏', '✨', '🎉', '⭐']); c.effetto('vittoria');
+        return 500;
+      case 'forza':
+        P = F(e.p);
+        if (P) fx('ul-timbro', 'Turno saltato', P.x, P.y, 1400);
+        return 300;
+    }
+    return 0;
+  }
+  function prossimoEffetto(c) {
+    var e = coda.shift();
+    if (!e) { timer = null; return; }
+    var t = 0;
+    try { t = effetto(e, c) || 0; } catch (x) { if (window.console) console.error(x); }
+    timer = setTimeout(function () { prossimoEffetto(c); }, coda.length > 5 ? Math.min(t, 150) : t);
+  }
+  function fxTV(c) {
+    var s = c.s;
+    if (!s || s.status === 'waiting') { if (s) c.ui.evT = s.nev; return; }
+    if (c.ui.evT == null || s.nev < c.ui.evT) { c.ui.evT = s.nev; return; }
+    var nuovi = s.ev.filter(function (e) { return e.n > c.ui.evT; });
+    if (!nuovi.length) return;
+    c.ui.evT = s.nev;
+    coda = coda.concat(nuovi);
+    if (coda.length > 12) coda = coda.slice(-12);
+    if (!timer) prossimoEffetto(c);
+  }
+  function faro(c) {
+    var s = c.s, f = document.getElementById('ul-faro');
+    var acceso = c.modo === 'tv' && s && s.status === 'playing' && s.fase !== 'fine-mano', tav = acceso && q('#ul-tavolo'), fig = acceso && figDi(s.turno);
+    if (!tav || !fig) { if (f) f.classList.remove('on'); return; }
+    if (!f) { f = document.createElement('div'); f.id = 'ul-faro'; f.setAttribute('aria-hidden', 'true'); document.body.appendChild(f); }
+    var T = pos(tav), P = pos(fig), ang = Math.atan2(P.y - T.y, P.x - T.x) * 180 / Math.PI, prima = c.ui.faro;
+    if (prima != null) { while (ang - prima > 180) ang -= 360; while (ang - prima < -180) ang += 360; }
+    c.ui.faro = ang;
+    f.style.left = T.x + 'px'; f.style.top = T.y + 'px';
+    f.style.transform = 'translate(-50%,-50%) rotate(' + ang.toFixed(1) + 'deg)';
+    f.classList.add('on');
+  }
+
+  /* ---------- telefono ---------- */
+  var PERCHE = { piu2: 'Pesca due', piu4: 'Jolly pesca quattro', accumulo: 'Accumulo', beccato: 'Beccato! Non hai detto «Ultima!»', sfida: 'Sfida persa' };
+  function fxTel(c) {
+    var s = c.s, me = c.me;
+    if (!s || s.status === 'waiting' || me < 0) return;
+    if (c.ui.evTel == null || s.nev < c.ui.evTel) { c.ui.evTel = s.nev; return; }
+    var nuovi = s.ev.filter(function (e) { return e.n > c.ui.evTel; }), ridisegna = false;
+    c.ui.evTel = s.nev;
+    nuovi.forEach(function (e) {
+      if (e.t === 'pesca' && e.p === me && e.k && PERCHE[e.perche]) { c.avviso(PERCHE[e.perche] + ': peschi ' + e.k + (e.k === 1 ? ' carta' : ' carte')); c.vibra([70, 40, 140]); }
+      else if (e.t === 'beccato' && e.da === me) c.avviso('Beccato! ' + c.nome(e.p) + ' pesca 2 carte');
+      else if (e.t === 'sfida' && e.p === me) { c.ui.vedi = { mano: e.mano, da: e.da, bluff: e.bluff, fino: Date.now() + 6000 }; ridisegna = true; }
+      else if (e.t === 'scambio' && (e.p === me || e.q === me)) c.avviso('Hai scambiato le carte con ' + c.nome(e.p === me ? e.q : e.p));
+      else if (e.t === 'ruota') c.avviso('Le mani passano avanti!');
+      else if (e.t === 'salta' && e.p === me) { c.avviso('Salti il turno!'); c.vibra(90); }
+    });
+    if (ridisegna) setTimeout(function () { c.render(); }, 0);
+  }
+  function coloriHTML(act) {
+    return '<div class="ul-colori">' + K.COLORI.map(function (n, i) { return '<button type="button" class="ul-k' + i + '" data-act="' + act + '" data-v="' + i + '">' + seme(i) + n + '</button>'; }).join('') + '</div>';
+  }
+  function infoHTML(s, c) {
+    var mio = s.turno === c.me, top = s.scarti[s.scarti.length - 1];
+    var chi = mio ? '<div class="chi tu">Tocca a te!</div>' : '<div class="chi">Tocca a ' + c.hn(s.turno) + '</div>';
+    var sub = colChip(s.colore) + (s.pesca > 0 ? '<span class="ul-chip piu">+' + s.pesca + ' da pescare</span>' : '') + '<span>' + (s.dir > 0 ? '↻' : '↺') + ' poi ' + c.hn(K.dopo(s, s.turno)) + '</span>';
+    return '<div class="ul-info"><div class="ul-mini ul-k' + s.colore + '">' + carta(top, '', '', CA[top].c === 4 ? s.colore : -1) + '</div><div class="ul-stato">' + chi + '<div class="sub">' + sub + '</div></div></div>';
+  }
+  function altriHTML(s, c) {
+    return '<div class="ul-altri">' + s.seats.map(function (g, p) {
+      if (p === c.me) return '';
+      var n = s.mani[p].length;
+      return '<span class="' + (s.turno === p ? 'turno' : '') + '">' + c.pd(p) + c.hn(p) + ' <i class="ul-cartina"></i><b class="' + (n === 1 ? 'uno' : '') + '">' + n + '</b></span>';
+    }).join('') + '</div>';
+  }
+  function selHTML(c) {
+    return c.ui.sel != null ? '<div class="btnrow"><button type="button" class="btn primary big" data-act="ul-gioca">Gioca questa</button><button type="button" class="btn big" data-act="ul-desel">Annulla</button></div>' : '';
+  }
+  function azioniHTML(s, c, gioc) {
+    var me = c.me, mio = s.turno === me, n = s.mani[me].length, x = s.scoperto, h = '';
+    if (x >= 0 && x !== me && s.mani[x].length === 1 && !s.detto[x]) h += '<button type="button" class="ul-becca" data-act="ul-becca">🫵 Becca ' + c.hn(x) + '! Non ha detto «Ultima!»</button>';
+    if (!s.detto[me] && (n === 1 || (n === 2 && mio && (s.fase === 'gioca' || s.fase === 'pescata')))) h += '<button type="button" class="ul-grida" data-act="ul-ultima">Ultima!</button>';
+    else if (s.detto[me] && n === 1) h += '<span class="ul-detto">Hai detto «Ultima!» ✓</span>';
+    if (mio) {
+      if (s.fase === 'colore') h += '<p class="ul-msg forte">La prima carta è un Jolly: scegli tu il colore</p>' + coloriHTML('ul-colore');
+      else if (s.fase === 'sfida') h += '<p class="ul-msg forte">' + c.hn(s.sfida.da) + ' ti ha calato un Jolly pesca quattro!</p>' +
+        '<p class="ul-msg">Se pensi che bluffi (aveva il colore che c\'era in cima) sfidalo: se hai ragione pesca lui 4 carte, se no ne peschi 6.</p>' +
+        '<div class="btnrow"><button type="button" class="btn primary big" data-act="ul-sfida">Sfida!</button><button type="button" class="btn big" data-act="ul-pesca">Pesca 4</button></div>';
+      else if (s.fase === 'pescata') h += '<p class="ul-msg forte">Hai pescato una carta che va: la giochi?</p>' +
+        '<div class="btnrow"><button type="button" class="btn primary big" data-act="ul-gioca-pescata">Giocala</button><button type="button" class="btn big" data-act="ul-tieni">Tienila</button></div>';
+      else if (s.pesca > 0) h += '<p class="ul-msg forte">Ti arrivano <b>+' + s.pesca + '</b>!</p><p class="ul-msg">' +
+        (gioc.length ? 'Rispondi con ' + (K.cima(s).v === K.PIU2 ? 'un Pesca due o un Jolly pesca quattro' : 'un Jolly pesca quattro') + ', oppure pesca.' : 'Non hai niente per rispondere: pesca.') + '</p>' +
+        selHTML(c) + '<button type="button" class="btn ' + (gioc.length ? '' : 'primary ') + 'big wide" data-act="ul-pesca">Pesca ' + s.pesca + '</button>';
+      else if (c.ui.sel != null) h += selHTML(c);
+      else if (gioc.length) h += '<p class="ul-msg">Trascina in su una carta che brilla per lanciarla sul tavolo, oppure toccala.</p><button type="button" class="btn wide" data-act="ul-pesca">Pesca una carta</button>';
+      else h += '<p class="ul-msg forte">Nessuna carta va</p><button type="button" class="btn primary big wide" data-act="ul-pesca">Pesca una carta</button>';
+    } else {
+      if (gioc.length) h += '<p class="ul-msg forte">Al volo! Hai la carta identica: lanciala!</p>' + selHTML(c);
+      else h += '<p class="ul-msg">Aspetta il tuo turno: intanto guarda la TV.</p>';
+      if (c.ui.forza) h += '<button type="button" class="btn sm" data-act="ul-forza">⏭ ' + c.hn(s.turno) + ' non risponde: salta il turno</button>';
+      h += c.emo(['😂', '😱', '😈', '👏', '🔥', '🙈']);
+    }
+    return h;
+  }
+  function manoHTML(s, c, gioc) {
+    var me = c.me, mio = s.turno === me, via = c.ui.via, nuove = c.ui.nuove || {}, ora = Date.now();
+    var carte = ordina(s.mani[me]).filter(function (id) { return !(via && via.id === id); });
+    if (!carte.length) return '<div class="ul-mano"><p class="ul-vuota">Niente carte in mano!</p></div>';
+    var nr = carte.length <= 8 ? 1 : carte.length <= 16 ? 2 : 3, per = Math.ceil(carte.length / nr), righe = [];
+    for (var i = 0; i < carte.length; i += per) righe.push(carte.slice(i, i + per));
+    var chiave = 'mano-' + carte.join('.') + '-' + gioc.join('.') + '-' + c.ui.sel + '-' + mio + '-' + (c.ui.giro || 0);
+    return '<div class="ul-mano" data-tieni="' + chiave + '">' + righe.map(function (r) {
+      var m = r.length, mezzo = (m - 1) / 2;
+      return '<div class="ul-fila" style="--m:' + m + '">' + r.map(function (id, j) {
+        var g = gioc.indexOf(id) >= 0, d = j - mezzo, rot = d * Math.min(2.2, 16 / m), y = d * d * Math.min(1.6, 10 / m);
+        var cls = 'ul-presa' + (g ? ' gioc' : '') + (mio && !g ? ' no' : '') + (c.ui.sel === id ? ' sel' : '') + (nuove[id] && ora - nuove[id] < 2500 ? ' nuova' : '');
+        return '<button type="button" class="' + cls + '" data-act="ul-sel" data-c="' + id + '" style="--i:' + j + ';--r:' + rot.toFixed(1) + 'deg;--y:' + y.toFixed(1) + 'px" aria-label="' + esc(K.nome(id)) + (g ? ' (si può giocare)' : '') + '">' + carta(id) + '</button>';
+      }).join('') + '</div>';
+    }).join('') + '</div>';
+  }
+  function sceltaHTML(s, c) {
+    var sc = c.ui.scegli, body;
+    if (sc.cosa === 'col') body = '<h2>Che colore scegli?</h2>' + coloriHTML('ul-col');
+    else body = '<h2>Con chi scambi le carte?</h2><div class="chi">' + s.seats.map(function (g, p) {
+      return p === c.me ? '' : '<button type="button" class="btn big wide" data-act="ul-chi" data-v="' + p + '">' + c.pd(p) + ' ' + c.hn(p) + ' · ' + s.mani[p].length + (s.mani[p].length === 1 ? ' carta' : ' carte') + '</button>';
+    }).join('') + '</div>';
+    return '<div class="ul-scelta" role="dialog" aria-modal="true"><div class="box"><div class="vista grande">' + carta(sc.id) + '</div>' + body + '<button type="button" class="btn wide" data-act="ul-annulla">Annulla</button></div></div>';
+  }
+  function vediHTML(s, c) {
+    var v = c.ui.vedi;
+    return '<div class="ul-scelta" role="dialog" aria-modal="true"><div class="box"><h2>' + (v.bluff ? 'Bluff! ' + c.hn(v.da) + ' pesca 4' : 'Era pulito: peschi 6') + '</h2>' +
+      '<p class="ul-msg">Le carte di ' + c.hn(v.da) + ':</p><div class="vista">' + ordina(v.mano).map(function (id) { return carta(id); }).join('') + '</div>' +
+      '<button type="button" class="btn wide" data-act="ul-chiudi-vedi">Chiudi</button></div></div>';
+  }
+  function telGioco(s, c) {
+    var gioc = K.giocabili(s, c.me);
+    if (c.ui.sel != null && gioc.indexOf(c.ui.sel) < 0) c.ui.sel = null;
+    if (c.ui.scegli && gioc.indexOf(c.ui.scegli.id) < 0) c.ui.scegli = null;
+    return '<div class="ul-tel">' + infoHTML(s, c) + altriHTML(s, c) + '<div class="ul-azioni">' + azioniHTML(s, c, gioc) + '</div>' + manoHTML(s, c, gioc) + '</div>' +
+      (c.ui.scegli ? sceltaHTML(s, c) : '') + (c.ui.vedi ? vediHTML(s, c) : '');
+  }
+  function telConto(s, c) {
+    var f = s.fineMano, me = c.me, io = f.p === me, ord = K.classifica(s);
+    var h = '<div class="tel-guarda"><div class="tvico">' + (io ? '🏆' : '🃏') + '</div><p class="tel-big' + (io ? ' acc' : '') + '">' + (io ? 'Hai chiuso tu!' : c.hn(f.p) + ' ha chiuso') + '</p>' +
+      '<p class="tel-sub">' + (io ? 'Prendi <b>' + f.tot + '</b> punti dalle carte degli altri.' : 'Le tue carte valgono <b>' + f.per[me] + '</b> punti per ' + c.hn(f.p) + '.') + '</p></div>';
+    h += '<div class="ul-classifica">' + ord.map(function (p, i) { return '<div class="' + (p === me ? 'io' : '') + '"><span>' + (i + 1) + '.</span>' + c.pd(p) + '<b>' + c.hn(p) + '</b><span>' + s.punti[p] + ' punti</span></div>'; }).join('') + '</div>';
+    h += '<p class="tel-sub">Si vince a ' + s.opz.meta + ' punti. La prossima mano parte tra ' + c.secondi(s.prossima) + ' secondi.</p>';
+    if (me === s.host) h += '<button type="button" class="btn primary big wide" data-act="ul-avanti">Prossima mano ▶</button>';
+    return h + c.emo();
+  }
+  function telFine(s, c) {
+    var me = c.me, w = s.result.winners[0], pos = K.classifica(s).indexOf(me) + 1, f = s.fineMano || { per: [] };
+    return '<div class="tel-guarda"><div class="tvico">' + (w === me ? '🏆' : pos <= 3 ? '🎉' : '👏') + '</div><p class="tel-big' + (w === me ? ' acc' : '') + '">' + (w === me ? 'Hai vinto!' : 'Vince ' + c.hn(w)) + '</p>' +
+      '<p class="tel-sub">' + (s.opz.meta ? 'Sei ' + pos + '° con <b>' + s.punti[me] + '</b> punti.' : w === me ? 'Hai chiuso per primo.' : 'Sei ' + pos + '°: in mano avevi ' + (f.per[me] || 0) + ' punti.') + '</p></div>' +
+      (me === s.host ? '<button type="button" class="btn primary big wide" data-act="tv-ancora">Rivincita</button>' : '<p class="tel-sub">Il capo può fare la rivincita.</p>') + c.emo();
+  }
+  var CASA = [
+    { k: 'accumulo', n: 'Accumulo', d: 'A un +2 si risponde con un +2 o un +4, a un +4 con un +4: chi non risponde pesca tutto.' },
+    { k: 'settezero', n: 'Sette e zero', d: 'Col 7 scambi le carte con chi vuoi, con lo 0 tutte le mani passano avanti.' },
+    { k: 'volo', n: 'Al volo', d: 'Con la carta identica a quella in cima giochi anche fuori turno.' },
+    { k: 'finche', n: 'Pesca finché puoi', d: 'Si pesca fino a trovare una carta che va.' }
+  ];
+  function opzioniTel(s) {
+    var o = s.opz;
+    return '<div class="row-between"><span class="lab">Si vince</span><div class="seg" role="group" aria-label="Quando si vince">' +
+      [[0, 'Una mano'], [200, 'A 200'], [500, 'A 500']].map(function (x) { return '<button type="button" data-act="ul-meta" data-v="' + x[0] + '" aria-pressed="' + (o.meta === x[0]) + '">' + x[1] + '</button>'; }).join('') + '</div></div>' +
+      '<span class="lab">Regole della casa (se volete)</span><div class="ul-casa">' + CASA.map(function (x) {
+        return '<button type="button" class="ul-interr" data-act="ul-casa" data-k="' + x.k + '" aria-pressed="' + !!o[x.k] + '"><b>' + x.n + '</b><span>' + x.d + '</span><i></i></button>';
+      }).join('') + '</div>';
+  }
+  function regole() {
+    return '<p>Il gioco di carte in cui vince chi resta senza. Serve uno schermo grande e un telefono a testa, da ' + K.MIN + ' a ' + K.MAX + ' giocatori: la tua mano sta sul telefono, il tavolo sulla TV.</p>' +
+      '<h3>Le carte</h3><ul><li>108 carte in quattro colori: <b>Sole</b> (giallo), <b>Foglia</b> (verde), <b>Goccia</b> (azzurro) e <b>Luna</b> (lilla). Per colore: uno 0, due di ogni numero da 1 a 9, due <b>Salta</b>, due <b>Cambio giro</b> e due <b>Pesca due</b>. Poi 4 <b>Jolly</b> e 4 <b>Jolly pesca quattro</b>.</li>' +
+      '<li>Si parte con 7 carte a testa; la prima del mazzo si scopre sul tavolo e fa il suo effetto.</li></ul>' +
+      '<h3>Il tuo turno</h3><ul><li>Giochi una carta dello <b>stesso colore</b>, dello <b>stesso numero</b> o con lo <b>stesso simbolo</b> di quella in cima. Il Jolly va sempre, e il colore lo scegli tu.</li>' +
+      '<li>Sul telefono trascini la carta in su (oppure la tocchi e premi «Gioca questa»): vola sul tavolo della TV.</li>' +
+      '<li>Se non puoi (o non vuoi) giocare, peschi una carta: se va bene puoi giocarla subito.</li></ul>' +
+      '<h3>Le carte speciali</h3><ul><li><b>Salta</b>: il prossimo salta il turno. <b>Cambio giro</b>: si gira al contrario. <b>Pesca due</b>: il prossimo pesca 2 carte e salta il turno.</li>' +
+      '<li><b>Jolly pesca quattro</b>: scegli il colore, il prossimo pesca 4 carte e salta il turno. Si può giocare solo se non hai carte del colore in cima… ma puoi bluffare! Chi deve pescare può <b>sfidarti</b>: se bluffavi peschi tu 4 carte (e lui gioca), se no ne pesca 6 lui.</li>' +
+      '<li>In due, Salta e Cambio giro ti fanno rigiocare, e dopo un Pesca due rigiochi tu.</li></ul>' +
+      '<h3>«Ultima!»</h3><ul><li>Quando ti resta una carta premi <b>Ultima!</b> (puoi farlo anche mentre giochi la penultima). Se te ne dimentichi e qualcuno ti becca prima che il giocatore dopo cominci il turno, peschi 2 carte.</li></ul>' +
+      '<h3>I punti</h3><ul><li>Chi resta senza carte chiude la mano e prende i punti delle carte rimaste agli altri: i numeri valgono il loro numero, Salta, Cambio giro e Pesca due 20, i Jolly 50. Se l\'ultima carta è un Pesca due o un Jolly pesca quattro, il prossimo pesca prima del conto.</li>' +
+      '<li>Vince chi arriva per primo a 500 punti. Il capo può scegliere anche 200 o una mano sola.</li></ul>' +
+      '<h3>Regole della casa (il capo le accende se volete)</h3><ul>' + CASA.map(function (x) { return '<li><b>' + x.n + '</b>: ' + x.d + (x.k === 'accumulo' ? ' Con l\'accumulo il Jolly pesca quattro non si sfida e si gioca solo senza carte del colore in cima.' : '') + '</li>'; }).join('') + '</ul>' +
+      '<p class="muted small">Se qualcuno non risponde, dopo 45 secondi il capo può saltargli il turno.</p>';
+  }
+
+  /* ---------- la mano: trascinare per lanciare ---------- */
+  function lancia(c, id, el, dx, dy) {
+    var s = c.s, k = CA[id];
+    if (id == null || K.giocabili(s, c.me).indexOf(id) < 0) return;
+    if (k.c === 4 || (s.opz.settezero && k.v === 7 && s.mani[c.me].length > 1)) {
+      if (el) el.style.transform = '';
+      c.ui.sel = id; c.ui.scegli = { id: id, cosa: k.c === 4 ? 'col' : 'chi' }; c.vibra(10); c.render();
+      return;
+    }
+    mandaCarta(c, id, {}, el, dx, dy);
+  }
+  function mandaCarta(c, id, extra, el, dx) {
+    el = el || q('.ul-presa[data-c="' + id + '"]');
+    if (el && el.animate) {
+      var da = el.style.transform || getComputedStyle(el).transform;
+      if (!da || da === 'none') da = 'translate(0,0)';
+      el.classList.add('presa');
+      el.animate([{ transform: da, opacity: 1 }, { transform: 'translate(' + (dx || 0) + 'px,' + Math.round(-window.innerHeight * .9) + 'px) rotate(' + ((dx || 0) / 8).toFixed(1) + 'deg) scale(.85)', opacity: .1 }],
+        { duration: 340, easing: 'cubic-bezier(.4,.2,.6,1)', fill: 'forwards' });
+    }
+    c.ui.via = { id: id, err: errN(c.s, c), t: Date.now() };
+    c.ui.sel = null; c.ui.scegli = null;
+    var m = { type: 'gioca', c: id };
+    for (var x in extra) m[x] = extra[x];
+    c.manda(m); c.vibra(25); c.effetto('carta');
+    setTimeout(function () { c.render(); }, 350);
+  }
+  function agganciaMano(c) {
+    var mano = q('.ul-mano');
+    if (!mano || mano._ok) return;
+    mano._ok = true;
+    var presa = null;
+    mano.addEventListener('pointerdown', function (ev) {
+      var b = ev.target.closest && ev.target.closest('.ul-presa');
+      if (!b || !b.classList.contains('gioc') || ev.button > 0) return;
+      presa = { el: b, id: +b.getAttribute('data-c'), x: ev.clientX, y: ev.clientY, pid: ev.pointerId, mosso: false, pronta: false, dx: 0, dy: 0 };
+      try { b.setPointerCapture(ev.pointerId); } catch (e) { /* ok */ }
+    });
+    mano.addEventListener('pointermove', function (ev) {
+      if (!presa || ev.pointerId !== presa.pid) return;
+      var dx = ev.clientX - presa.x, dy = ev.clientY - presa.y;
+      if (!presa.mosso && Math.abs(dx) + Math.abs(dy) < 9) return;
+      if (!presa.mosso) { presa.mosso = true; presa.el.classList.add('presa'); }
+      presa.dx = dx; presa.dy = dy;
+      presa.el.style.transform = 'translate(' + dx + 'px,' + dy + 'px) rotate(' + (dx / 14).toFixed(1) + 'deg) scale(1.12)';
+      var pronta = dy < -70;
+      if (pronta !== presa.pronta) { presa.pronta = pronta; presa.el.classList.toggle('pronta', pronta); if (pronta) c.vibra(8); }
+      ev.preventDefault();
+    });
+    function lascia(ev, annulla) {
+      if (!presa || ev.pointerId !== presa.pid) return;
+      var p = presa;
+      presa = null;
+      if (!p.mosso) return;   // un tocco: ci pensa il click, che seleziona la carta
+      c.ui.noClick = Date.now();
+      p.el.classList.remove('pronta');
+      if (!annulla && p.dy < -70) lancia(c, p.id, p.el, p.dx, p.dy);
+      else { p.el.classList.remove('presa'); p.el.style.transform = ''; }
+    }
+    mano.addEventListener('pointerup', function (ev) { lascia(ev, false); });
+    mano.addEventListener('pointercancel', function (ev) { lascia(ev, true); });
+  }
+
+  TV.app({
+    cartella: 'ultima', nome: 'Ultima', titoloHTML: 'Ultima<span>!</span>', argomento: 'ultima/v1', memoria: 'ul-', motore: K, tema: 'ultima',
+    sotto: 'Il gioco di carte in cui vince chi resta senza: la tua mano sta sul telefono, il tavolo sulla TV. Lanci le carte col dito e volano sul mucchio; con una carta sola grida «Ultima!».',
+    regole: regole, opzioniTel: opzioniTel, salaTV: salaTV,
+    fase: function (s) { return s.status === 'gameOver' ? 'Fine' : 'Mano ' + s.mano + (s.opz.meta ? ' · si vince a ' + s.opz.meta : ' · una mano sola'); },
+    tv: function (s, c) { return s.status === 'gameOver' ? tvFine(s, c) : tvGioco(s, c); },
+    tel: function (s, c) { return s.status === 'gameOver' ? telFine(s, c) : s.fase === 'fine-mano' && s.fineMano ? telConto(s, c) : telGioco(s, c); },
+    ogniTick: function (c) {
+      var s = c.s, cambia = false;
+      if (!s || s.status !== 'playing' || c.modo !== 'tel') return;
+      if (c.ui.vedi && Date.now() > c.ui.vedi.fino) { c.ui.vedi = null; cambia = true; }
+      if (c.ui.via && Date.now() - c.ui.via.t > 6000) { c.ui.via = null; cambia = true; }
+      var f = c.me === s.host && s.turno !== c.me && s.fase !== 'fine-mano' && c.ora() - s.dalTurno > K.FORZA;
+      if (f !== !!c.ui.forza) { c.ui.forza = f; cambia = true; }
+      if (cambia) c.render();
+    },
+    dopo: function (c) {
+      faro(c);
+      if (c.modo === 'tv') fxTV(c);
+      else if (c.modo === 'tel') { fxTel(c); agganciaMano(c); }
+    },
+    profilo: function (s, me) { var w = (s.result && s.result.winners) || []; return { vinto: w.indexOf(me) >= 0 }; },
+    suoni: function (prima, s, c) {
+      var me = c.me;
+      if (s.status === 'waiting' && prima.status === 'waiting' && s.seats.length > prima.seats.length) c.effetto('click');
+      if (s.status === 'playing' && prima.status === 'waiting') c.ui.evT = 0;   // la prima mano si vede distribuire
+      if (c.modo === 'tel' && me >= 0 && s.status === 'playing' && s.mani[me]) {
+        var pr = (prima.status === 'playing' && prima.mani && prima.mani[me]) || [], ora = Date.now();
+        c.ui.nuove = c.ui.nuove || {};
+        s.mani[me].forEach(function (id) { if (pr.indexOf(id) < 0) c.ui.nuove[id] = ora; });
+        if (c.ui.via && (s.mani[me].indexOf(c.ui.via.id) < 0 || errN(s, c) > c.ui.via.err)) c.ui.via = null;
+        var tocca = s.turno === me && s.fase !== 'fine-mano', era = prima.status === 'playing' && prima.turno === me && prima.fase !== 'fine-mano' && prima.mano === s.mano;
+        if (tocca && !era) { c.effetto('turno'); c.vibra([30, 50, 30]); }
+      }
+      if (s.status === 'gameOver' && prima.status !== 'gameOver') {
+        c.effetto('vittoria');
+        if (c.modo === 'tv') c.festa(['🏆', '🃏', '🎉', '✨']);
+        else if (s.result && s.result.winners.indexOf(me) >= 0) c.vibra([60, 40, 60, 40, 160]);
+      }
+    },
+    azioni: {
+      'ul-meta': function (el, c) { c.manda({ type: 'opz', meta: +el.getAttribute('data-v') }); },
+      'ul-casa': function (el, c) { var k = el.getAttribute('data-k'), m = { type: 'opz' }; m[k] = !c.s.opz[k]; c.manda(m); },
+      'ul-sel': function (el, c) {
+        if (Date.now() - (c.ui.noClick || 0) < 450) return;
+        var s = c.s, id = +el.getAttribute('data-c');
+        if (K.giocabili(s, c.me).indexOf(id) < 0) { c.vibra(10); if (s.turno === c.me && s.fase === 'gioca') c.avviso(K.errore(s, c.me, id) || 'Adesso questa non va.'); return; }
+        c.ui.sel = c.ui.sel === id ? null : id; c.vibra(8); c.render();
+      },
+      'ul-desel': function (el, c) { c.ui.sel = null; c.render(); },
+      'ul-gioca': function (el, c) { var id = c.ui.sel; if (id != null) lancia(c, id, q('.ul-presa[data-c="' + id + '"]'), 0, 0); },
+      'ul-gioca-pescata': function (el, c) { var id = c.s.pescata; lancia(c, id, q('.ul-presa[data-c="' + id + '"]'), 0, 0); },
+      'ul-col': function (el, c) { var sc = c.ui.scegli; if (sc) mandaCarta(c, sc.id, { col: +el.getAttribute('data-v') }); },
+      'ul-chi': function (el, c) { var sc = c.ui.scegli; if (sc) mandaCarta(c, sc.id, { chi: +el.getAttribute('data-v') }); },
+      'ul-annulla': function (el, c) { c.ui.scegli = null; c.render(); },
+      'ul-chiudi-vedi': function (el, c) { c.ui.vedi = null; c.render(); },
+      'ul-pesca': function (el, c) { c.ui.sel = null; c.manda({ type: 'pesca' }); c.vibra(15); c.effetto('scarta'); },
+      'ul-tieni': function (el, c) { c.manda({ type: 'tieni' }); c.vibra(10); },
+      'ul-sfida': function (el, c) { c.manda({ type: 'sfida' }); c.vibra([40, 30, 80]); },
+      'ul-colore': function (el, c) { c.manda({ type: 'colore', col: +el.getAttribute('data-v') }); c.vibra(20); },
+      'ul-ultima': function (el, c) { c.manda({ type: 'ultima' }); c.vibra([40, 40, 100]); c.effetto('compra'); },
+      'ul-becca': function (el, c) { c.manda({ type: 'becca' }); c.vibra([60, 30, 60]); },
+      'ul-avanti': function (el, c) { c.manda({ type: 'avanti' }); },
+      'ul-forza': function (el, c) { c.manda({ type: 'forza' }); }
+    }
+  });
+})();
+</script>
+</body>
+</html>

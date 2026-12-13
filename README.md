@@ -59,6 +59,9 @@ Sulla TV, coi telefoni come telecomandi (vedi «Giochi sulla TV» più sotto):
   segreta sul telefono, le carte si girano sulla TV. Attenti alla talpa.
 - **Quizzone** (`quizzone/`): da 2 a 20, il quiz a tempo (come Kahoot!): quattro pulsanti sul telefono, punti per la
   velocità, «più vicino vince» col cursore, classifica animata e podio.
+- **Ultima** (`ultima/`): da 2 a 10, il gioco di carte in cui vince chi resta senza (come Uno, regole fedeli e carte
+  nostre: Sole, Foglia, Goccia e Luna). La mano sta sul telefono e la carta si lancia col dito sul tavolo della TV;
+  «Ultima!» con una carta sola, sfida al Jolly pesca quattro, punti fino a 500 e quattro regole della casa a scelta.
 
 Tutte le pagine hanno musica di sottofondo ed effetti sonori, con un pulsante per scegliere tra musica ed
 effetti, solo effetti o niente (la scelta vale per tutti i giochi).
@@ -113,13 +116,13 @@ Non c'è niente da compilare: quello che finisce sul ramo `main` va online da so
 2. Aggiungi una voce all'array `GIOCHI` in `index.html` (e, se serve, nelle file `FILE`) e una a `DEF` in `lib/partite.js`.
 3. Tutti i giochi stanno sullo stesso sito, quindi condividono la memoria del browser:
    - usa un prefisso tuo per `localStorage` (Gran Bazar usa `gb-…`, Sottozero `sz-…`, Piccante `pc-…`,
-     Diavolerie `dv-…`, Sette Stelle `ss-…`, Polvere e Piombo `pp-…`, Stalla Matta `sm-…`, Valanga `va-…`, Visioni `vi-…`, Cupole `cu-…`, Due Imperi `di-…`, Ludo `lu-…`, Scarabocchi `sc-…`, Sintonia `si-…`, Agenti `ag-…`, Quizzone `qz-…`; la scelta dell'audio è `sala-audio`, comune a tutti);
+     Diavolerie `dv-…`, Sette Stelle `ss-…`, Polvere e Piombo `pp-…`, Stalla Matta `sm-…`, Valanga `va-…`, Visioni `vi-…`, Cupole `cu-…`, Due Imperi `di-…`, Ludo `lu-…`, Scarabocchi `sc-…`, Sintonia `si-…`, Agenti `ag-…`, Quizzone `qz-…`, Ultima `ul-…`; la scelta dell'audio è `sala-audio`, comune a tutti);
    - per l'online usa argomenti MQTT tuoi (Gran Bazar usa `granbazar/v1/<partita>/state`, Sottozero `sottozero/v1/…`,
      Piccante `piccante/v1/…`, Diavolerie `diavolerie/v1/…`, Sette Stelle `settestelle/v1/…`, Polvere e Piombo `polvereepiombo/v1/…`,
-     Stalla Matta `stallamatta/v1/…`, Valanga `valanga/v1/…`, Visioni `visioni/v1/…`, Cupole `cupole/v1/…`, Due Imperi `dueimperi/v1/…`, Ludo `ludo/v1/…`, Scarabocchi `scarabocchi/v1/…`, Sintonia `sintonia/v1/…`, Agenti `agenti/v1/…`, Quizzone `quizzone/v1/…`).
+     Stalla Matta `stallamatta/v1/…`, Valanga `valanga/v1/…`, Visioni `visioni/v1/…`, Cupole `cupole/v1/…`, Due Imperi `dueimperi/v1/…`, Ludo `ludo/v1/…`, Scarabocchi `scarabocchi/v1/…`, Sintonia `sintonia/v1/…`, Agenti `agenti/v1/…`, Quizzone `quizzone/v1/…`, Ultima `ultima/v1/…`).
 4. Per un gioco online a turni conviene partire da `lib/stanze.js`, come fa Sottozero; per un gioco sulla TV coi telefoni, da `lib/tv.js` (come Scarabocchi).
 5. Per i suoni includi `../lib/suoni.js`, scegli la musica con `Suoni.tema('nome')` (temi: `sala`, `bazar`,
-   `sottozero`, `piccante`, `diavolerie`, `settestelle`, `polvere`, `stalla`, `valanga`, `visioni`, `cupole`, `dueimperi`, `ludo`, `scarabocchi`, `sintonia`, `agenti`, `quizzone`; per aggiungerne uno basta una voce in `THEMES`), metti il pulsante con
+   `sottozero`, `piccante`, `diavolerie`, `settestelle`, `polvere`, `stalla`, `valanga`, `visioni`, `cupole`, `dueimperi`, `ludo`, `scarabocchi`, `sintonia`, `agenti`, `quizzone`, `ultima`; per aggiungerne uno basta una voce in `THEMES`), metti il pulsante con
    `Suoni.bottone()` e suona gli effetti con `Suoni.effetto('carta')` o `Suoni.sequenza([...])`
    (effetti: `click`, `carta`, `mescola`, `dadi`, `anima`, `moneta`, `compra`, `evoca`, `ruba`, `scarta`, `turno`,
    `vittoria`, `errore`, `punti`, `fuoco`). I browser fanno partire l'audio solo dopo il primo tocco sulla pagina.
@@ -373,6 +376,7 @@ node scarabocchi/test/motore.test.js           # chi disegna cosa con pari e dis
 node sintonia/test/motore.test.js              # fasce, lato, recupero, spareggio, tutti insieme + 300 partite
 node agenti/test/motore.test.js                # chiave, indizi vietati, tentativi, talpa, vittoria + 400 partite
 node quizzone/test/motore.test.js              # domande, punti per la velocità e le serie, più vicino vince + 200 partite
+node ultima/test/motore.test.js                # il mazzo, le carte speciali, la sfida al +4, «Ultima!», i punti, le regole della casa + 300 partite
 node lib/test/tv.test.js                       # schermo e telefoni con un server finto: ingresso, mosse una volta sola, QR
 node lib/test/profilo.test.js                  # esperienza, medaglie, sfide del giorno e unione tra dispositivi
 node lib/test/stanze.test.js                   # codici delle partite online: come nascono, si leggono e si mostrano
