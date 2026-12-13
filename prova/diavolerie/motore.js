@@ -72,7 +72,23 @@
     { id: 'rana', name: 'Rana del Lago', k: 'A', n: 7, x: 2, fx: 'perAnimal', v: 1, art: '🐸', exp: 'campo' },
     { id: 'lucciole', name: 'Lucciole', k: 'A', n: 7, x: 2, fx: 'fireflies', art: '🪲', prop: '✨', exp: 'campo' },
     { id: 'zanzare', name: 'Zanzare', k: 'A', n: 7, x: 1, fx: 'bite', art: '🦟', exp: 'campo' },
-    { id: 'cerbiatto', name: 'Cerbiatto', k: 'A', n: 7, x: 2, fx: 'perSweet', art: '🦌', exp: 'campo' }
+    { id: 'cerbiatto', name: 'Cerbiatto', k: 'A', n: 7, x: 2, fx: 'perSweet', art: '🦌', exp: 'campo' },
+    // Espansione «Notte dei Krampus» (exp: 'krampus'): carte nostre, per la notte d'inverno in cui i Krampus cercano le pesti.
+    { id: 'stella', name: 'Dolce Stella', k: 'G', t: 'S', n: 8, x: 2, fx: 'gainGirl', art: '👧🏽', prop: '⭐', exp: 'krampus' },
+    { id: 'noemi', name: 'Dolce Noemi', k: 'G', t: 'S', n: 5, x: 2, fx: 'perPair', v: 2, art: '👧🏻', prop: '🧤', exp: 'krampus' },
+    { id: 'bianca', name: 'Bianca la Peste', k: 'G', t: 'R', n: 10, x: 2, fx: 'snowball', art: '👧🏼', prop: '❄️', exp: 'krampus' },
+    { id: 'irene', name: 'Irene', k: 'G', t: null, n: 4, x: 2, fx: 'snowman', v: 1, art: '👧🏾', prop: '☃️', exp: 'krampus' },
+    { id: 'nicola', name: 'Dolce Nicola', k: 'B', t: 'S', n: 9, x: 2, fx: 'gift', v: 3, art: '👦🏼', prop: '🍬', exp: 'krampus' },
+    { id: 'giulio', name: 'Dolce Giulio', k: 'B', t: 'S', n: 3, x: 2, fx: 'sled', art: '👦🏾', prop: '🛷', exp: 'krampus' },
+    { id: 'gelindo', name: 'Gelindo la Peste', k: 'B', t: 'R', n: 11, x: 2, fx: 'stealSweet', art: '👦🏻', prop: '🧊', exp: 'krampus' },
+    { id: 'silvestro', name: 'Silvestro la Peste', k: 'B', t: 'R', n: 6, x: 2, fx: 'fireworks', art: '👦🏽', prop: '🎆', exp: 'krampus' },
+    { id: 'martino', name: 'Martino', k: 'B', t: null, n: 12, x: 2, fx: 'allKids', art: '👦🏿', prop: '🔔', exp: 'krampus' },
+    { id: 'pinguino', name: 'Pinguino', k: 'A', n: 7, x: 2, fx: 'perKind', art: '🐧', exp: 'krampus' },
+    { id: 'orsopolare', name: 'Orso Polare', k: 'A', n: 7, x: 1, fx: 'ownTurn', v: 4, art: '🐻‍❄️', prop: '💤', exp: 'krampus' },
+    { id: 'volpe', name: 'Volpe Artica', k: 'A', n: 7, x: 2, fx: 'foxSteal', art: '🦊', prop: '❄️', exp: 'krampus' },
+    { id: 'pettirosso', name: 'Pettirosso', k: 'A', n: 7, x: 2, fx: 'catchup', art: '🐦', exp: 'krampus' },
+    { id: 'foca', name: 'Foca', k: 'A', n: 7, x: 2, fx: 'collect', v: 3, req: 'noRotten', art: '🦭', exp: 'krampus' },
+    { id: 'renna', name: 'Renna', k: 'A', n: 7, x: 2, fx: 'reindeer', art: '🦌', prop: '🔔', exp: 'krampus' }
   ];
   /* Demoni: con n si attivano solo quando tira chi li ha evocati; con p hanno un potere sempre attivo. */
   var DEMONS = [
@@ -101,7 +117,13 @@
     { id: 'fatuo', name: 'Fuoco Fatuo', p: 'wisp', art: '💫', prop: '🌫️', exp: 'campo' },
     { id: 'piedone', name: 'Piedone', n: 4, fx: 'collect', v: 4, art: '🦍', prop: '🦶', exp: 'campo' },
     { id: 'bosco', name: 'Spirito del Bosco', p: 'sweetGain', art: '🌳', prop: '👁️', exp: 'campo' },
-    { id: 'caposcout', name: 'Capo Scout Senza Testa', n: 10, fx: 'tribute', art: '👔', prop: '⛺', exp: 'campo' }
+    { id: 'caposcout', name: 'Capo Scout Senza Testa', n: 10, fx: 'tribute', art: '👔', prop: '⛺', exp: 'campo' },
+    // Notte dei Krampus
+    { id: 'krampus', name: 'Krampus', n: 8, fx: 'naughty', art: '👹', prop: '⛓️', exp: 'krampus' },
+    { id: 'regelo', name: 'Re Gelo', p: 'frost', art: '🥶', prop: '👑', exp: 'krampus' },
+    { id: 'pupazzo', name: 'Pupazzo di Neve Maligno', n: 9, fx: 'snowman', v: 2, art: '☃️', prop: '😈', exp: 'krampus' },
+    { id: 'elfo', name: 'Elfo Dispettoso', p: 'elf', art: '🧝', prop: '🎄', exp: 'krampus' },
+    { id: 'babau', name: 'Il Babau', n: 4, fx: 'babau', art: '👤', prop: '🛏️', exp: 'krampus' }
   ];
   /* Candele: raccolgono 1 anima quando esce uno dei loro numeri, con chiunque tiri. Non si perdono mai.
      Come nell'originale: quella del principiante col 6 e l'8 (28%), le altre al 25%. */
@@ -111,12 +133,15 @@
     { id: 'buona', name: 'Candela Buona', nums: [3, 4, 5], fx: 'candle', o: 1 },
     { id: 'gentile', name: 'Candela Gentile', nums: [4, 7], fx: 'candle', o: 1 },
     { id: 'marcia', name: 'Candela Marcia', nums: [7, 10], fx: 'candle', o: 1 },
-    { id: 'lanterna', name: 'Lanterna del Campo', nums: [2, 5, 9], fx: 'candle', art: '🏮', exp: 'campo' }
+    { id: 'lanterna', name: 'Lanterna del Campo', nums: [2, 5, 9], fx: 'candle', art: '🏮', exp: 'campo' },
+    { id: 'avvento', name: 'Candela dell\'Avvento', nums: [2, 4, 9, 12], fx: 'candle', prop: '🌿', exp: 'krampus' }
   ];
   /* Espansioni: le loro carte (campo exp) entrano nei mazzi solo se la partita le ha scelte (s.exp). */
   var ESPANSIONI = [
     { id: 'campo', name: 'Campo estivo', pronta: true,
-      text: 'L\'estate in tenda: 9 bambini e bambine, 6 animali del bosco, 5 demoni e la Lanterna del Campo.' }
+      text: 'L\'estate in tenda: 9 bambini e bambine, 6 animali del bosco, 5 demoni e la Lanterna del Campo.' },
+    { id: 'krampus', name: 'Notte dei Krampus', pronta: true,
+      text: 'La notte d\'inverno in cui i Krampus vanno a caccia di pesti: 9 bambini e bambine, 6 animali della neve, 5 demoni e la Candela dell\'Avvento.' }
   ];
   function espansioni(list) {
     var ok = [];
@@ -136,7 +161,7 @@
   /* ---------- testi delle carte ---------- */
   function soulsTxt(v) { return v === 1 ? '1 anima' : v + ' anime'; }
   function orList(a) { return a.length > 1 ? a.slice(0, -1).join(', ') + ' o ' + a[a.length - 1] : String(a[0]); }
-  var REQ_TXT = { kid: 'Se hai almeno un bambino o una bambina', noKid: 'Se non hai nessun bambino e nessuna bambina', animals3: 'Se hai almeno 3 animali', pair: 'Se hai almeno 2 bambini oppure almeno 2 bambine', rotten3: 'Se hai almeno 3 bambini o bambine pesti', demon: 'Se hai almeno un demone evocato' };
+  var REQ_TXT = { kid: 'Se hai almeno un bambino o una bambina', noKid: 'Se non hai nessun bambino e nessuna bambina', animals3: 'Se hai almeno 3 animali', pair: 'Se hai almeno 2 bambini oppure almeno 2 bambine', rotten3: 'Se hai almeno 3 bambini o bambine pesti', demon: 'Se hai almeno un demone evocato', noRotten: 'Se non hai nessun bambino e nessuna bambina peste' };
   function text(I) {
     switch (I.fx) {
       case 'candle': return 'Raccogli 1 anima quando esce il ' + orList(I.nums) + ', chiunque tiri. Non si perde mai e non si può spegnere.';
@@ -187,6 +212,22 @@
       case 'fireflies': return 'Raccogli 1 anima per ogni numero della tua candela.';
       case 'perDemon': return 'Raccogli ' + soulsTxt(I.v) + ' per ogni tuo demone evocato.';
       case 'discardAnimal': return 'Scarta un animale di un altro giocatore.';
+      case 'gainGirl': return 'Prendi gratis una bambina del Quartiere.';
+      case 'perPair': return 'Raccogli ' + soulsTxt(I.v) + ' per ogni coppia tra un tuo bambino e una tua bambina.';
+      case 'snowball': return 'Ogni altro giocatore che ha almeno un bambino o una bambina dolce ti dà 1 anima (se non ne ha, arriva dalla riserva).';
+      case 'snowman': return 'Raccogli ' + soulsTxt(I.v) + ' per ogni bambino o bambina nel Quartiere.';
+      case 'gift': return 'Raccogli ' + soulsTxt(I.v) + '; tra gli altri giocatori, chi ha meno anime ne raccoglie 1.';
+      case 'sled': return 'Attiva uno dei tuoi animali.';
+      case 'stealSweet': return 'Ruba un bambino o una bambina dolce a un altro giocatore.';
+      case 'fireworks': return 'Ogni altro giocatore perde 1 anima (se ne ha) e tu ne raccogli 1.';
+      case 'allKids': return 'Raccogli 1 anima per ogni bambino e bambina in gioco, di tutti i giocatori (al massimo 6).';
+      case 'perKind': return 'Raccogli 1 anima per ogni tipo diverso di animale che hai.';
+      case 'ownTurn': return 'Nel tuo turno raccogli ' + soulsTxt(I.v) + '; nei turni degli altri dorme.';
+      case 'foxSteal': return 'Ruba 1 anima a ogni giocatore che ha più animali di te.';
+      case 'catchup': return 'Raccogli 1 anima per ogni giocatore che ha più anime di te.';
+      case 'reindeer': return 'Guarda la prima carta del mazzo del Quartiere: se è un bambino o una bambina dolce prendila, altrimenti scartala.';
+      case 'naughty': return 'Ogni altro giocatore ti dà 1 anima per ogni suo bambino o bambina peste, fino a 3 (se non ne ha, arrivano dalla riserva).';
+      case 'babau': return 'Ogni giocatore che ha più carte del Quartiere di te ti dà 2 anime.';
     }
     switch (I.p) {
       case 'twins': return 'I tuoi bambini e bambine contano sia come dolci sia come pesti.';
@@ -202,6 +243,8 @@
       case 'jester': return 'Ogni volta che un altro giocatore evoca un demone, raccogli 2 anime.';
       case 'wisp': return 'Ogni volta che esce un doppio, chiunque tiri, raccogli 1 anima.';
       case 'sweetGain': return 'Ogni volta che prendi un bambino o una bambina dolce, raccogli 1 anima.';
+      case 'frost': return 'Per gli altri giocatori comprare dal Quartiere costa 1 anima in più.';
+      case 'elf': return 'Ogni volta che un altro giocatore compra una carta dal Quartiere, raccogli 1 anima.';
     }
     return '';
   }
@@ -252,7 +295,7 @@
     for (var p = 0; p < s.seats.length; p++) if ((s.cards[p] || []).indexOf(uid) >= 0) return p;
     return -1;
   }
-  function buyCost(s, p) { return hasP(s, p, 'cheap') ? 2 : COST; }
+  function buyCost(s, p) { return (hasP(s, p, 'cheap') ? 2 : COST) + (others(s, p).some(function (q) { return hasP(s, q, 'frost'); }) ? 1 : 0); }   // Re Gelo: +1 a chi non lo ha
   function summonCost(s, p) { return others(s, p).some(function (q) { return hasP(s, q, 'tax4'); }) ? 4 : 3; }
   function reqOk(s, p, req) {
     if (req === 'kid') return count(s, p, kidsF) >= 1;
@@ -261,6 +304,7 @@
     if (req === 'pair') return count(s, p, asBoy) >= 2 || count(s, p, asGirl) >= 2;
     if (req === 'rotten3') return count(s, p, asRotten) >= 3;
     if (req === 'demon') return (s.demons[p] || []).length >= 1;
+    if (req === 'noRotten') return count(s, p, asRotten) === 0;
     return true;
   }
 
@@ -281,6 +325,7 @@
     pushLog(s, e);
     if (isAnimal(uid) && hasP(s, p, 'animalGain')) addSouls(s, p, 1, 'asinodeo');
     if (asSweet(s, p, uid) && hasP(s, p, 'sweetGain')) addSouls(s, p, 1, 'bosco');
+    if (how === 'buy') others(s, p).forEach(function (q) { if (hasP(s, q, 'elf')) addSouls(s, q, 1, 'elfo'); });   // Elfo Dispettoso
   }
   function drop(s, p, uid, by, src, quiet) {
     var i = s.cards[p].indexOf(uid);
@@ -332,11 +377,12 @@
   function prio(I) {
     switch (I.fx) {
       case 'cat': case 'alice': case 'tommy': case 'hawk': case 'gainBlock': case 'gainBoy': case 'annie':
-      case 'stealKid': case 'stealAnimal': case 'egg': case 'damian': case 'stealAny': case 'serpent': return 1;
-      case 'irwin': case 'leo': case 'destiny': return 2;
+      case 'stealKid': case 'stealAnimal': case 'egg': case 'damian': case 'stealAny': case 'serpent': case 'gainGirl': case 'stealSweet': case 'reindeer': return 1;
+      case 'irwin': case 'leo': case 'destiny': case 'sled': return 2;
       case 'perAnimal': case 'perSweet': case 'perRotten': case 'perCard': case 'pietro': case 'corvo': case 'bat': case 'beasts':
-      case 'perGirl': case 'perBoy': case 'poorest': case 'campfire': case 'fireflies': case 'perDemon': return 3;
-      case 'stealRich': case 'richTax': case 'bite': case 'tribute': return 4;
+      case 'perGirl': case 'perBoy': case 'poorest': case 'campfire': case 'fireflies': case 'perDemon':
+      case 'perPair': case 'snowman': case 'gift': case 'allKids': case 'perKind': case 'ownTurn': case 'catchup': return 3;
+      case 'stealRich': case 'richTax': case 'bite': case 'tribute': case 'snowball': case 'fireworks': case 'foxSteal': case 'naughty': case 'babau': return 4;
       case 'collect': case 'steal': return I.req ? 3 : 4;
       case 'sam': case 'goat': case 'alligator': case 'discardKid': case 'discardAnimal': case 'goldfish': return 5;
       case 'skunk': case 'purgeSweet': return 9;
@@ -563,6 +609,93 @@
         else if (list.length === 1) finish(s, p, I.fx, c, list);
         else ask(s, p, 'pick', c, { fx: I.fx, opts: list, may: false });
         break;
+      // Notte dei Krampus
+      case 'gainGirl':
+        list = s.block.filter(function (x) { return x && asGirl(s, p, x); });
+        if (!list.length) idle(s, p, c);
+        else if (list.length === 1) takeCard(s, p, list[0], c);
+        else ask(s, p, 'pick', c, { fx: 'gainGirl', opts: list, may: false });
+        break;
+      case 'perPair':
+        n = I.v * Math.min(count(s, p, asBoy), count(s, p, asGirl)) * dbl;
+        if (n) addSouls(s, p, n, c); else idle(s, p, c);
+        break;
+      case 'snowball':
+        list = others(s, p).filter(function (q) { return !shielded(s, q, p) && count(s, q, asSweet) > 0; });
+        if (!list.length) idle(s, p, c);
+        list.forEach(function (q) { takeSouls(s, p, q, 1, c); });
+        break;
+      case 'snowman':
+        n = I.v * s.block.filter(function (x) { return x && isKid(x); }).length * (I.cat === 'block' ? dbl : 1);
+        if (n) addSouls(s, p, n, c); else idle(s, p, c);
+        break;
+      case 'gift': {
+        addSouls(s, p, I.v * dbl, c);
+        var altri = others(s, p), poco = Math.min.apply(null, altri.map(function (q) { return s.souls[q]; }));
+        altri.forEach(function (q) { if (s.souls[q] === poco) addSouls(s, q, 1, c); });
+        break;
+      }
+      case 'sled':
+        list = s.cards[p].filter(isAnimal);
+        if (!list.length) idle(s, p, c);
+        else if (list.length === 1) s.queue.unshift({ s: p, c: list[0], via: c });
+        else ask(s, p, 'pick', c, { fx: 'sled', opts: list, may: false });
+        break;
+      case 'stealSweet':
+        list = kidTargets(s, p).filter(function (u) { return asSweet(s, ownerOf(s, u), u); });
+        if (!list.length) idle(s, p, c);
+        else if (list.length === 1) takeCard(s, p, list[0], c);
+        else ask(s, p, 'pick', c, { fx: 'stealSweet', opts: list, may: false });
+        break;
+      case 'fireworks':
+        others(s, p).forEach(function (q) { if (!shielded(s, q, p) && s.souls[q] > 0) { s.souls[q] -= 1; pushLog(s, { t: 'lose', s: q, n: 1, by: p, c: c }); } });
+        addSouls(s, p, dbl, c);
+        break;
+      case 'allKids': {
+        var tutti = 0;
+        order(s, p).forEach(function (q) { tutti += count(s, q, kidsF); });
+        addSouls(s, p, Math.min(6, tutti) * dbl, c);
+        break;
+      }
+      case 'perKind': {
+        var tipi = [];
+        s.cards[p].forEach(function (x) { if (isAnimal(x) && tipi.indexOf(typeOf(x)) < 0) tipi.push(typeOf(x)); });
+        addSouls(s, p, tipi.length, c);
+        break;
+      }
+      case 'ownTurn':
+        if (s.turn === p) addSouls(s, p, I.v, c); else idle(s, p, c);
+        break;
+      case 'foxSteal': {
+        var miei = count(s, p, animalsF);
+        list = others(s, p).filter(function (q) { return !shielded(s, q, p) && count(s, q, animalsF) > miei; });
+        if (!list.length) idle(s, p, c);
+        list.forEach(function (q) { takeSouls(s, p, q, 1, c); });
+        break;
+      }
+      case 'catchup':
+        n = others(s, p).filter(function (q) { return s.souls[q] > s.souls[p]; }).length;
+        if (n) addSouls(s, p, n, c); else idle(s, p, c);
+        break;
+      case 'reindeer': {
+        var r1 = draw(s);
+        if (!r1) { idle(s, p, c); break; }
+        if (isKid(r1) && info(r1).t === 'S') gain(s, p, r1, 'deck', c);
+        else { s.discard.push(r1); pushLog(s, { t: 'reveal', s: p, g: r1, c: c }); }
+        break;
+      }
+      case 'naughty':
+        list = others(s, p).filter(function (q) { return !shielded(s, q, p) && count(s, q, asRotten) > 0; });
+        if (!list.length) idle(s, p, c);
+        list.forEach(function (q) { takeSouls(s, p, q, Math.min(3, count(s, q, asRotten)), c); });
+        break;
+      case 'babau': {
+        var mie = s.cards[p].length;
+        list = others(s, p).filter(function (q) { return !shielded(s, q, p) && s.cards[q].length > mie; });
+        if (!list.length) idle(s, p, c);
+        list.forEach(function (q) { takeSouls(s, p, q, 2, c); });
+        break;
+      }
     }
   }
   // Completa un effetto dopo la scelta del giocatore (pick: carte scelte; vuoto = rinuncia).
@@ -582,7 +715,8 @@
         drop(s, p, c, p, c);
         takeCard(s, p, pick[0], c);
         break;
-      case 'stealKid': case 'stealAnimal': takeCard(s, p, pick[0], c); break;
+      case 'stealKid': case 'stealAnimal': case 'stealSweet': case 'gainGirl': takeCard(s, p, pick[0], c); break;
+      case 'sled': s.queue.unshift({ s: p, c: pick[0], via: c }); break;
       case 'discardKid': case 'discardAnimal': drop(s, ownerOf(s, pick[0]), pick[0], p, c); break;
       case 'sam':
         if (!pick.length) { pushLog(s, { t: 'pass', s: p, c: c }); break; }
