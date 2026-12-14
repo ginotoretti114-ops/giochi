@@ -142,6 +142,7 @@ h1, h2, h3 { text-wrap: balance; }
 .tab .tok.mossa:focus-visible .alone { stroke: var(--saffron); stroke-width: 2.2; }
 .tab .dadotab rect { fill: #f5aa3e; stroke: #a8651a; stroke-width: .6; }
 .tab .dadotab circle { fill: #2a1903; }
+.tab .dadotab.vecchio { opacity: .75; }
 .tab .dadotab.rolla { animation: rollaT .55s ease-out; transform-box: fill-box; transform-origin: center; }
 @keyframes rollaT { 0% { transform: rotate(-220deg) scale(.5); } 65% { transform: rotate(18deg) scale(1.18); } 100% { transform: none; } }
 .gioc { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-top: 10px; }
@@ -162,6 +163,7 @@ h1, h2, h3 { text-wrap: balance; }
 .dado i.on { background: #2a1903; }
 .dado.mini { --dw: 22px; box-shadow: inset 0 -2px 0 rgba(0, 0, 0, .18); }
 .dado.vuoto i { background: none; }
+.dado.vecchio { opacity: .72; }   /* l'ultimo tiro di chi ha giocato prima */
 .dado.rolla { animation: rolla .55s ease-out; }
 @keyframes rolla { 0% { transform: rotate(-220deg) scale(.5); } 65% { transform: rotate(18deg) scale(1.15); } 100% { transform: none; } }
 .tiro { display: flex; align-items: center; gap: 12px; }
@@ -351,8 +353,8 @@ table.score tr.win td { color: var(--saffron); font-weight: 700; }
     for (var i = 1; i <= 9; i++) h += '<i' + ((PIPS[d] || []).indexOf(i) >= 0 ? ' class="on"' : '') + '></i>';
     return '<span class="dado' + (d ? '' : ' vuoto') + (cls ? ' ' + cls : '') + '" role="img" aria-label="' + (d ? 'Dado: ' + d : 'Dado') + '">' + h + '</span>';
   }
-  function dadoSVG(d, x, y) {
-    var h = '<g transform="translate(' + x + ' ' + y + ')"><g class="dadotab" id="dado-tab"><rect x="-6.5" y="-6.5" width="13" height="13" rx="2.8"/>';
+  function dadoSVG(d, x, y, vecchio) {
+    var h = '<g transform="translate(' + x + ' ' + y + ')"><g class="dadotab' + (vecchio ? ' vecchio' : '') + '" id="dado-tab"><rect x="-6.5" y="-6.5" width="13" height="13" rx="2.8"/>';
     (PIPS[d] || []).forEach(function (i) { h += '<circle cx="' + (((i - 1) % 3) - 1) * 3.6 + '" cy="' + (Math.floor((i - 1) / 3) - 1) * 3.6 + '" r="1.25"/>'; });
     return h + '</g></g>';
   }
@@ -455,10 +457,10 @@ table.score tr.win td { color: var(--saffron); font-weight: 700; }
     [[0, '60,60 75,75 60,90'], [1, '60,60 90,60 75,75'], [2, '90,60 90,90 75,75'], [3, '60,90 90,90 75,75']].forEach(function (t) {
       h += '<polygon points="' + t[1] + '" fill="' + COL[t[0]].base + '"' + (inGioco.indexOf(t[0]) < 0 ? ' class="spento"' : '') + ' stroke="#141a3d" stroke-width=".6"/>';
     });
-    // il dado di chi è di turno, al centro della sua base
+    // il dado con l'ultimo tiro, al centro della base di chi l'ha fatto (vuoto solo prima del primo tiro)
     if (s.status === 'playing') {
-      var bt = BASE[colOf(s, s.turn)], ld = ultimoDado(s);
-      h += dadoSVG(ld || 0, bt[1] * 10 + 30, bt[0] * 10 + 30);
+      var ut = ultimoTiro(s), bt = BASE[colOf(s, ut ? ut.p : s.turn)];
+      h += dadoSVG(ut ? ut.d : 0, bt[1] * 10 + 30, bt[0] * 10 + 30, ut && ut.p !== s.turn);
     }
     // pedine: prima quelle ferme, sopra quelle che si possono muovere
     var gruppi = {}, lista = [];
@@ -485,14 +487,20 @@ table.score tr.win td { color: var(--saffron); font-weight: 700; }
       '<circle r="3.9" fill="url(#lu-p' + c + ')" stroke="' + COL[c].scuro + '" stroke-width=".8"/>' +
       '<circle r="1.9" fill="' + COL[c].scuro + '" opacity=".3"/><ellipse cx="-1.2" cy="-1.5" rx="1.3" ry=".75" fill="#fff" opacity=".45"/></g></g>';
   }
-  function ultimoDado(s) {
-    if (s.dado) return s.dado;
+  // l'ultimo tiro della partita, anche quello di chi ha giocato prima: { d: il numero, p: chi l'ha fatto }.
+  // Il dado resta su quel numero finché il prossimo non tira (prima si svuotava e il numero non si vedeva).
+  function ultimoTiro(s) {
+    if (s.dado) return { d: s.dado, p: s.turn };
     for (var i = s.log.length - 1; i >= 0; i--) {
       var e = s.log[i];
-      if (e.t === 'dado') return e.s === s.turn ? e.d : 0;
-      if (e.t === 'inizio') return 0;
+      if (e.t === 'dado') return { d: e.d, p: e.s };
+      if (e.t === 'inizio') return null;
     }
-    return 0;
+    return null;
+  }
+  function dadoTiro(s, t) { return dadoHTML(t ? t.d : 0, t && t.p !== s.turn ? 'vecchio' : ''); }
+  function ultimoTxt(s, P, t) {
+    return t && t.p !== s.turn ? '<p class="hint">Ultimo tiro: ' + (isMe(P, t.p) && !P.local ? '<b>tu</b> hai fatto' : '<b>' + hn(s, t.p) + '</b> ha fatto') + ' <b>' + t.d + '</b></p>' : '';
   }
   // che cosa fa la pedina k di chi gioca, col dado di adesso
   function descrizione(s, P, k) {
@@ -508,11 +516,12 @@ table.score tr.win td { color: var(--saffron); font-weight: 700; }
     return 'Avanza ' + dove + ' di ' + s.dado + (K.sicura(K.casella(s, p, a)) && a <= K.ULTIMA ? ' (casella sicura)' : '');
   }
   function giocatoriHTML(s, P) {
+    var ut = s.status === 'playing' ? ultimoTiro(s) : null;
     return '<div class="gioc">' + range(s.seats.length).map(function (p) {
       var turno = s.status === 'playing' && s.turn === p, c = colOf(s, p);
       var casa = s.pedine && s.pedine[p] ? K.aCasa(s, p) : 0;
       return '<div class="pl t-pannello' + (turno ? ' turn' : '') + (isMe(P, p) ? ' me' : '') + '">' + pdHTML(c) + '<span class="nm">' + (isMe(P, p) ? 'Tu' : hn(s, p)) + botTag(s, p) + '</span>' +
-        '<span class="cs" aria-label="' + casa + ' pedine a casa">🏠 ' + casa + '/4</span>' + (turno && ultimoDado(s) ? dadoHTML(ultimoDado(s), 'mini') : '') + '</div>';
+        '<span class="cs" aria-label="' + casa + ' pedine a casa">🏠 ' + casa + '/4</span>' + (ut && ut.p === p ? dadoHTML(ut.d, 'mini') : '') + '</div>';
     }).join('') + '</div>';
   }
   function cronacaHTML(s, P) {
@@ -530,12 +539,15 @@ table.score tr.win td { color: var(--saffron); font-weight: 700; }
     if (s.status === 'gameOver') return '<button type="button" class="btn primary wide" data-act="show-result">Risultato finale</button>';
     if (!isMine(s, P)) {
       var w = K.nextActor(s);
-      return '<div class="tiro">' + dadoHTML(ultimoDado(s)) + '<p class="hint"><b>' + hn(s, w) + '</b>' + (isBot(s, w) ? ' 🤖 ci pensa<span class="thinking">…</span>' : s.fase === 'muovi' ? ' sceglie la pedina…' : ' tira il dado…') + '</p></div>' + errHTML();
+      var ut0 = ultimoTiro(s);
+      return '<div class="tiro">' + dadoTiro(s, ut0) + '<p class="hint"><b>' + hn(s, w) + '</b>' + (isBot(s, w) ? ' 🤖 ci pensa<span class="thinking">…</span>' : s.fase === 'muovi' ? ' sceglie la pedina…' : ' tira il dado…') + '</p></div>' +
+        (s.fase === 'tira' ? ultimoTxt(s, P, ut0) : '') + errHTML();
     }
     if (!canAct(s, P)) return '<p class="hint">Senza connessione: aspetta che torni la rete per giocare.</p>';
     var chi = P.local ? '<b>' + hn(s, P.me) + '</b>, h' : 'H';
     if (s.fase === 'tira') {
-      return '<div class="tiro">' + dadoHTML(ultimoDado(s)) + '<button type="button" class="btn primary big" data-act="tira">🎲 Tira il dado</button></div>' +
+      var ut1 = ultimoTiro(s);
+      return '<div class="tiro">' + dadoTiro(s, ut1) + '<button type="button" class="btn primary big" data-act="tira">🎲 Tira il dado</button></div>' + ultimoTxt(s, P, ut1) +
         (s.sei ? '<p class="hint">' + chi + 'ai fatto 6: tiri ancora' + (s.sei === 2 ? '. Attento: al terzo 6 di fila il turno passa.' : '.') + '</p>' : '') + errHTML();
     }
     var ks = K.mosse(s, P.me, s.dado);
