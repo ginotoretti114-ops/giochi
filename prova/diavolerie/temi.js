@@ -313,6 +313,54 @@
         el(32, 43, 5.4, 5, p.beige) + el(32, 44.6, 2.6, 1.8, p.o, NS) + pa('M30 47.5c1.2.8 2.8.8 4 0', null, sw(1.4)) +
         oc(p, 26.5, 31, 2.7) + oc(p, 37.5, 31, 2.7) + pa('M23.2 28.6l-1.6-1.6M40.8 28.6l1.6-1.6', null, sw(1.4)) +
         ci(28.5, 22, 1.4, p.bianco, NS) + ci(35.5, 22.6, 1.2, p.bianco, NS) + ci(32, 19.4, 1, p.bianco, NS);
+    },
+    // Notte dei Krampus
+    pinguino: function (p) {   // con la sciarpa, sul ghiaccio
+      return el(32, 57, 20, 3.4, p.acqua) +
+        pa('M15 31c-4 4-5.5 10-3.5 15 3.5-1.5 5.5-5.5 5.5-10zM49 31c4 4 5.5 10 3.5 15-3.5-1.5-5.5-5.5-5.5-10z', p.nero) +
+        pa('M32 9c-10.5 0-16.5 10-16.5 24 0 12.5 6 21.5 16.5 21.5S48.5 45.5 48.5 33C48.5 19 42.5 9 32 9z', p.nero) +
+        pa('M32 33c-7 0-10 6-10 11.5 0 5.5 4 8.5 10 8.5s10-3 10-8.5C42 39 39 33 32 33z', p.bianco) +
+        el(32, 21.5, 9, 7.2, p.bianco) + oc(p, 27.8, 20.5, 1.9) + oc(p, 36.2, 20.5, 1.9) +
+        pa('M28.6 24.6l3.4 3.6 3.4-3.6z', p.arancio) +
+        pa('M19.5 30.5c8 3.6 17 3.6 25 0v4.6c-8 3.6-17 3.6-25 0z', p.rosso) + pa('M37.5 34.6l2.4 9 3.8-1.6-2.2-8.4z', p.rosso) +
+        pa('M24 54l-4.5 3.4h9zM40 54l4.5 3.4h-9z', p.arancio);
+    },
+    orsopolare: function (p) {   // dorme acciambellato sulla neve: «z z»
+      return el(32, 56.5, 25, 3.8, p.acqua) +
+        pa('M13 53c-1-12 8-22 22-22 12 0 21 7 21 15 0 4-3 7-7 7z', p.fantasma) + pa('M44 53c0-5 3-8 7-8', null, sw(1.8)) +
+        ci(13.5, 33.5, 3.2, p.fantasma) + ci(24.5, 32.5, 3.2, p.fantasma) + ci(19, 41, 9.5, p.fantasma) +
+        el(11.8, 43.5, 2.3, 1.7, p.o, NS) + pa('M11.8 45.2v1.6M10 47.6c.9.7 2.6.7 3.6 0', null, sw(1.2)) +
+        pa('M14.6 38.6c1.2 1 2.8 1 4 0M21.6 38.2c1.2 1 2.8 1 4 0', null, sw(1.6)) + ci(25, 43, 1.8, p.guance, NS) +
+        pa('M36 14h7l-7 8h7M47 6h5l-5 6h5', null, sw(2.2));
+    },
+    volpe: function (p) {   // la volpe bianca, con la coda a pennacchio
+      return pa('M43 53c10.5 1 16.5-8 13.5-19-2.5 6.5-8 9.5-13.5 9.5z', p.fantasma) + pa('M53 38c1.5 3.5 1.5 7-.5 10', null, sw(1.5)) +
+        pa('M19 55c-2.5-8.5 2-16.5 12.5-17.5 9-.8 14.5 5.5 13.5 14l-1.2 3.5z', p.fantasma) +
+        pa('M15.5 30.5l-2.5-17 10 8.2c3.2-1.1 6.8-1.1 10 0l10-8.2-2.5 17c0 7.4-6.1 12.5-12.5 12.5s-12.5-5.1-12.5-12.5z', p.fantasma) +
+        pa('M16.6 18.4l1.4 7.8 3.6-3.3zM47.4 18.4l-1.4 7.8-3.6-3.3z', p.rosa, NS) +
+        oc(p, 25.6, 29.5, 2) + oc(p, 38.4, 29.5, 2) + ci(32, 35.4, 1.9, p.o, NS) + pa('M32 37.3v1.4M29 39.4c1.2 1 3 .9 3-.6 0 1.5 1.8 1.6 3 .6', null, sw(1.3)) +
+        pa('M26 55v-4M36 55v-4', null, sw(1.6));
+    },
+    pettirosso: function (p) {   // tondo come una palla, sul ramo innevato
+      return pa('M5 51c15-4 36-4 54 1.5', null, st(p.marrone3, 3.6)) + pa('M12 48c7-2.4 14-2.6 21-1.2', null, st(p.bianco, 2.8)) +
+        pa('M44.5 36.5l13 3.8-11.8 5.2z', p.marrone2) + el(32, 34, 15, 13.5, p.marrone) +
+        pa('M19.5 33c0-7.5 5-12 11.5-12 4 0 7.2 1.8 8.5 5.2-6.4 1.2-10.4 6-10.4 12 0 3 .9 5.4 2.2 7.4-6.6-1-11.8-6.2-11.8-12.6z', p.arancio) +
+        oc(p, 27.2, 28.2, 1.9) + pa('M18.4 29.8l-5.6 1.7 5.6 1.7z', p.giallo) + pa('M29 47v4.5M35 47v4.5', null, sw(1.6)) + pa('M37 30c3-1 6 .5 7 3', null, sw(1.4));
+    },
+    foca: function (p) {   // sul ghiaccio, coi baffi e gli occhioni
+      return pa('M4 55.5h56v5H4z', p.acqua) +
+        pa('M10.5 55c0-13 7.5-24.5 18.5-24.5 9 0 14 5.8 14 12.6 0 4.6-1.6 7.4-.8 9.2 3 1 8.6.2 12.6-2.2-1 4.2-5.6 6.4-10.6 6.4H12z', p.grigio) +
+        pa('M30 46.5c4.2 1 7.2 4 8.2 8-4.2 0-7.2-2-9.2-5z', p.grigio2) + ci(27.5, 26.5, 11.5, p.grigio) +
+        oc(p, 22.8, 24.4, 2.6) + oc(p, 32.2, 24.4, 2.6) + el(27.5, 31, 4.8, 3.2, p.pallido) + el(27.5, 29.2, 1.9, 1.3, p.o, NS) +
+        pa('M22.6 31.4l-7.4-1M22.6 33l-7.2 1.8M32.4 31.4l7.4-1M32.4 33l7.2 1.8', null, sw(1.1));
+    },
+    renna: function (p) {   // le corna ramificate e il collare col campanello (il naso è marrone)
+      return pa('M22 19c-4.5-4-5.5-9.5-3.5-14M19.6 12.4l-5.2-3.2M20.6 8.2l3.8-4.2M42 19c4.5-4 5.5-9.5 3.5-14M44.4 12.4l5.2-3.2M43.4 8.2l-3.8-4.2', null, st(p.marrone3, 3)) +
+        pa('M18 24.5c-5-1.2-8.5.8-9.5 4 4.2 1.2 7.4 0 9.5-2.2zM46 24.5c5-1.2 8.5.8 9.5 4-4.2 1.2-7.4 0-9.5-2.2z', p.marrone) +
+        pa('M20 22c0-4.2 5.2-6.4 12-6.4s12 2.2 12 6.4v12c0 8.2-5.2 14.4-12 14.4S20 42.2 20 34z', p.marrone) +
+        el(32, 41.8, 7.6, 6, p.beige) + el(32, 38.8, 3.4, 2.4, p.marrone2) + oc(p, 26.4, 28.8, 2.1) + oc(p, 37.6, 28.8, 2.1) +
+        pa('M29.4 44.4c1.6 1.2 3.6 1.2 5.2 0') + pa('M20.5 48.6c7 4.2 16 4.2 23 0v4.4c-7 4.2-16 4.2-23 0z', p.rosso) +
+        ci(32, 57.2, 3.4, p.giallo) + pa('M30.2 58.6h3.6', null, sw(1.2));
     }
   };
 
@@ -459,6 +507,50 @@
         pa('M21 21c0-6 4.5-11 11-11s11 5 11 11z', p.marrone) + pa('M27.5 12.5l4.5 4 4.5-4', null, sw(1.6)) + pa('M21.5 19h21', null, st(p.rosso, 2.4)) +
         el(32, 22, 19, 4, p.marrone) + pa('M14 31c-1.5-1-2-2.5-1-4M50 31c1.5-1 2-2.5 1-4', null, st(p.grigio, 1.6));
     },
+    // Notte dei Krampus
+    krampus: function (p) {   // il diavolo peloso delle Alpi: corna lunghe, lingua di fuori e catene
+      var lume = p.fiamma || p.giallo;
+      return pa('M20.5 19c-6.5-4-9.5-11-7.5-17 4 5 9 8 13.5 9zM43.5 19c6.5-4 9.5-11 7.5-17-4 5-9 8-13.5 9z', p.osso) +
+        pa('M13.5 31c-2-8.5 3-15.5 10.5-17.5 5.4-1.6 10.6-1.6 16 0 7.5 2 12.5 9 10.5 17.5l-3-2 1 5-4-2v5l-4-3-2 5-3-4-3 4-2-5-4 3v-5l-4 2 1-5z', p.marrone2) +
+        pa('M22 28c0-5 4.4-8.4 10-8.4S42 23 42 28v6c0 6.4-4.4 10.4-10 10.4S22 40.4 22 34z', p.marrone) +
+        el(27, 29.6, 2.8, 2.1, lume) + ci(27, 29.6, 1, p.o, NS) + el(37, 29.6, 2.8, 2.1, lume) + ci(37, 29.6, 1, p.o, NS) +
+        pa('M23.4 25.6l6.2 2.2M40.6 25.6l-6.2 2.2', null, sw(2.2)) + pa('M26.5 36.8c3.6 2.2 7.4 2.2 11 0') +
+        pa('M30.6 38c-1.4 6.4-.4 12.6 3 16.8 2.4-3.4 2.6-9 .4-13.4z', p.lingua) + pa('M28 36.9l1.2 2.7 1.2-2.4M34.6 37.4l1 2.4 1.2-2.6', p.bianco, sw(1)) +
+        el(10, 52, 3.2, 2.1, null, st(p.grigio, 1.8)) + el(15.5, 55, 3.2, 2.1, null, st(p.grigio, 1.8)) + el(21, 52.6, 3.2, 2.1, null, st(p.grigio, 1.8)) +
+        el(43, 52.6, 3.2, 2.1, null, st(p.grigio, 1.8)) + el(48.5, 55, 3.2, 2.1, null, st(p.grigio, 1.8)) + el(54, 52, 3.2, 2.1, null, st(p.grigio, 1.8));
+    },
+    regelo: function (p) {   // la corona di ghiaccioli e la barba di brina
+      return pa('M16 22.5l4-14.5 5 9.5 3-12.5 4 11.5 4-11.5 3 12.5 5-9.5 4 14.5z', p.acqua) +
+        pa('M18 23.5h28v10c0 9-6 15-14 15s-14-6-14-15z', p.pallido) +
+        pa('M17.2 33c2 9.2 7 16.4 14.8 22.4 7.8-6 12.8-13.2 14.8-22.4-3 4-6.8 6-10 6l-4.8 6.2-4.8-6.2c-3.2 0-7-2-10-6z', p.fantasma) +
+        oc(p, 26, 29, 2.1) + oc(p, 38, 29, 2.1) + pa('M22 25.4l7 1.6M42 25.4l-7 1.6', null, st(p.blu, 2.4)) + pa('M28.4 37.4c2.2 1.3 5 1.3 7.2 0') +
+        pa(stella(52.5, 47, 5.4, 1.7, 6), p.acqua) + pa(stella(10.5, 50, 3.6, 1.2, 6), p.acqua);
+    },
+    pupazzo: function (p) {   // il pupazzo di neve con le corna e gli occhi di carbone accesi
+      var brace = p.fiamma || p.rosso;
+      return pa('M20.5 42l-12-8M12.2 36.8l-4.4 1.2M43.5 42l12-8M51.8 36.8l4.4 1.2', null, st(p.marrone3, 2.4)) +
+        ci(32, 47.5, 13, p.fantasma) + pa('M24.5 18.5l-3.4-8.2 6.4 4zM39.5 18.5l3.4-8.2-6.4 4z', p.rosso) + ci(32, 25, 10, p.fantasma) +
+        ci(28, 23, 2.2, p.nero) + ci(28, 23, .9, brace, NS) + ci(36, 23, 2.2, p.nero) + ci(36, 23, .9, brace, NS) +
+        pa('M24.8 19.4l5.2 2.2M39.2 19.4l-5.2 2.2', null, sw(2)) + pa('M32 25.6l9.4 2.2-9.4 2.2z', p.arancio) +
+        ci(26.6, 30.6, .9, p.o, NS) + ci(29.2, 31.8, .9, p.o, NS) + ci(32, 32.2, .9, p.o, NS) + ci(34.8, 31.8, .9, p.o, NS) + ci(37.4, 30.6, .9, p.o, NS) +
+        pa('M22.6 33.4c6.2 2.6 12.6 2.6 18.8 0v4.2c-6.2 2.6-12.6 2.6-18.8 0z', p.verde) + pa('M35.6 37l2.8 7.4 3.4-1.2-2-7.2z', p.verde) +
+        ci(32, 44, 1.7, p.nero, NS) + ci(32, 50.5, 1.7, p.nero, NS);
+    },
+    elfo: function (p) {   // il cappello a punta col sonaglio, le orecchie lunghe e l'occhiolino
+      var pelle = p.pelle[2];
+      return pa('M18.5 26c2-10.5 8.5-17.5 18.5-19.5 8-1.2 14 2 16 8.2-5.2-2-10-1-13.2 2.2 0 3.2-1 6-3 9.1z', p.verde) + ci(52.5, 15.5, 2.9, p.giallo) +
+        pa('M18 33l-12.5-6.5 4.5 11.6zM46 33l12.5-6.5-4.5 11.6z', pelle) +
+        pa('M19 31h26v4.4c0 9-6 15-13 15s-13-6-13-15z', pelle) + pa('M17 25.6h30v5.4H17z', p.rosso) +
+        pa('M23.4 36.4c1.6-1.5 3.8-1.5 5.4 0') + oc(p, 38, 36.2, 2.1) + ci(23, 41.4, 2.1, p.guance, NS) + ci(41, 41.4, 2.1, p.guance, NS) +
+        pa('M26 43.2c4 3.6 8.4 3.6 12 0') + pa('M20 49.6l4 6 4-5 4 6 4-6 4 5 4-6z', p.rosso);
+    },
+    babau: function (p) {   // l'ombra sotto il letto: solo gli occhi e i denti
+      var lume = p.fiamma || p.giallo;
+      return pa('M6 38h52v15H6z', p.nero) + pa('M4 24.5c10-3.4 46-3.4 56 0v7H4z', p.blu) + pa('M4 31.5h56v6.5H4z', p.marrone) +
+        pa('M7 38v15M57 38v15', null, sw(3)) + pa('M12 27c3-1 6-1 9 0M41 27c3-1 6-1 9 0', null, st(p.acqua, 1.6)) +
+        el(24, 45, 3.6, 2.5, lume) + ci(24.6, 45.2, 1.1, p.o, NS) + el(40, 45, 3.6, 2.5, lume) + ci(39.4, 45.2, 1.1, p.o, NS) +
+        pa('M25 50.5l2.6 2.4 2.4-2.4 2.4 2.4 2.4-2.4 2.4 2.4 2.6-2.4', null, st(p.bianco, 1.6)) + pa('M45 55.5c2-3 5-4 8.5-3', null, st(p.grigio2, 2.2));
+    },
     burlone: function (p) {   // il giullare
       return pa('M18 28c-6-2-10-8-12-14 5 0 10 3 14 7z', p.rosso) + pa('M46 28c6-2 10-8 12-14-5 0-10 3-14 7z', p.viola) + pa('M22 23c2-8 6-14 10-17 4 3 8 9 10 17z', p.giallo) +
         ci(6, 13, 2.4, p.giallo) + ci(58, 13, 2.4, p.giallo) + ci(32, 5, 2.4, p.rosso) + ci(32, 39, 13, p.bianco) +
@@ -478,8 +570,17 @@
       pa('M32 27c3 4 4.6 6.6 4.6 9.2a4.6 4.6 0 0 1-9.2 0c0-2.6 1.6-5.2 4.6-9.2z', fiamma) + pa('M32 32.4c1.3 1.8 1.9 3 1.9 3.9a1.9 1.9 0 0 1-3.8 0c0-.9.6-2.1 1.9-3.9z', p.fiamma ? fiamma : p.arancio, NS) +
       pa('M21 44h22l2 6H19z', p.rosso) + pa('M17 50h30v4H17z', p.grigio2) + pa('M13 30l-4-1.5M14 37H9.5M51 30l4-1.5M50 37h4.5', null, st(fiamma, 1.8));
   }
+  // Notte dei Krampus: la corona dell'Avvento, tre candele viola e una rosa, la prima accesa
+  function avvento(p) {
+    var fiamma = p.fiamma || p.giallo, h = '';
+    [[15, 30, p.viola], [26, 26, p.viola], [38, 26, p.rosa], [49, 30, p.viola]].forEach(function (c) { h += pa('M' + (c[0] - 3) + ' ' + c[1] + 'h6v16h-6z', c[2]); });
+    return h + pa('M15 22c2.6 3.4 3.6 5.4 3.6 7.2a3.6 3.6 0 0 1-7.2 0c0-1.8 1-3.8 3.6-7.2z', fiamma) + pa('M26 22v4M38 22v4M49 26v4', null, sw(1.6)) +
+      pa('M10 46a22 9 0 1 0 44 0a22 9 0 1 0-44 0zM20 46a12 4.4 0 1 0 24 0a12 4.4 0 1 0-24 0z', p.verde, ' fill-rule="evenodd"') +
+      ci(14, 49.5, 1.9, p.rosso) + ci(23, 53.4, 1.9, p.rosso) + ci(41, 53.4, 1.9, p.rosso) + ci(50, 49.5, 1.9, p.rosso) + pa('M30 53.5l2 2.5 2-2.5', null, st(p.rosso, 1.6));
+  }
   function candela(I, p) {
     if (I.id === 'lanterna') return lanterna(p);
+    if (I.id === 'avvento') return avvento(p);
     var cera = p[CERA[I.id] || 'crema'], fiamma = I.id === 'malvagia' ? (p.fiamma2 || p.verde) : (p.fiamma || p.giallo);
     return pa('M32 7c3 4 5 7 5 10a5 5 0 0 1-10 0c0-3 2-6 5-10z', fiamma) + pa('M32 13c1.4 2 2 3.4 2 4.4a2 2 0 0 1-4 0c0-1 .6-2.4 2-4.4z', p.fiamma ? fiamma : p.arancio, NS) +
       pa('M32 22v4') + pa('M23 26h18v24H23z', cera) + pa('M23 26h18v4c-2 0-2 5-4 5s-2-3-4-3-2 6-4 6-2-5-4-5-2 3-2 3z', cera, ' fill-opacity=".7"') +

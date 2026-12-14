@@ -21,7 +21,7 @@
     var sweet = cnt(s, p, K.asSweet) + add(K.asSweet), rotten = cnt(s, p, K.asRotten) + add(K.asRotten);
     var opp = s.seats.length - 1, v = I.v || 0;
     var reqOk = !I.req || (I.req === 'kid' ? kids >= 1 : I.req === 'noKid' ? kids === 0 : I.req === 'animals3' ? animals >= 3 : I.req === 'rotten3' ? rotten >= 3 :
-      I.req === 'demon' ? s.demons[p].length >= 1 :
+      I.req === 'demon' ? s.demons[p].length >= 1 : I.req === 'noRotten' ? rotten === 0 :
       (cnt(s, p, K.asBoy) + add(K.asBoy) >= 2 || cnt(s, p, K.asGirl) + add(K.asGirl) >= 2));
     var r = reqOk ? 1 : 0.25;
     switch (I.fx) {
@@ -80,6 +80,34 @@
       case 'fireflies': return K.BY[s.candle[p]] ? K.BY[s.candle[p]].nums.length : 2;
       case 'perDemon': return v * Math.max(0.5, s.demons[p].length);
       case 'discardAnimal': return 1.2;
+      // Notte dei Krampus
+      case 'gainGirl': return 0.8 * G;
+      case 'perPair': return v * Math.min(cnt(s, p, K.asBoy) + add(K.asBoy), cnt(s, p, K.asGirl) + add(K.asGirl));
+      case 'snowball': return 0.9 * Math.max(0.5, K.order(s, p).slice(1).filter(function (q) { return cnt(s, q, K.asSweet) > 0; }).length);
+      case 'snowman': return v * Math.max(1, s.block.filter(function (u) { return u && K.isKid(u); }).length);
+      case 'gift': return v - 0.2 * opp;
+      case 'sled': {
+        var ani = (s.cards[p] || []).filter(K.isAnimal).map(function (u) { return fxValue(s, p, K.info(u)); });
+        return ani.length ? Math.max.apply(null, ani) : 0;
+      }
+      case 'stealSweet': return G * 1.3;
+      case 'fireworks': return 1 + 0.5 * opp;
+      case 'allKids': {
+        var tutti = 0;
+        K.order(s, p).forEach(function (q) { tutti += cnt(s, q, kidF); });
+        return Math.min(6, tutti + add(kidF));
+      }
+      case 'perKind': {
+        var tipi = [];
+        (s.cards[p] || []).concat(extra ? [extra] : []).forEach(function (u) { if (K.isAnimal(u) && tipi.indexOf(K.typeOf(u)) < 0) tipi.push(K.typeOf(u)); });
+        return Math.max(1, tipi.length);
+      }
+      case 'ownTurn': return v / s.seats.length;   // dorme nei turni degli altri
+      case 'foxSteal': return 1.2 * Math.max(0.3, K.order(s, p).slice(1).filter(function (q) { return cnt(s, q, aniF) > animals; }).length);
+      case 'catchup': return Math.max(0.5, K.order(s, p).slice(1).filter(function (q) { return s.souls[q] > s.souls[p]; }).length);
+      case 'reindeer': return 0.3 * G;
+      case 'naughty': return K.order(s, p).slice(1).reduce(function (a, q) { return a + Math.min(3, cnt(s, q, K.asRotten)); }, 0) * 1.1 + 0.5;
+      case 'babau': return 2 * Math.max(0.5, K.order(s, p).slice(1).filter(function (q) { return s.cards[q].length > s.cards[p].length; }).length);
     }
     return 0;
   }
@@ -107,6 +135,8 @@
       case 'jester': return 2 * (s.seats.length - 1);
       case 'wisp': return 0.5 + 0.4 * s.seats.length;  // un doppio ogni sei tiri, di chiunque
       case 'sweetGain': return 1.5;
+      case 'frost': return 2.5;
+      case 'elf': return 0.7 * (s.seats.length - 1);
     }
     return 1;
   }
@@ -158,7 +188,7 @@
           return { type: 'answer', pick: cardValue(s, p, opts[0]) < 6 ? [opts[0]] : [] };
         }
         if (pr.fx === 'damian' || pr.fx === 'egg') { by(function (u) { return demonValue(s, p, u); }, true); return { type: 'answer', pick: [opts[0]] }; }
-        if (pr.fx === 'destiny') { by(function (u) { return cardValue(s, p, u); }, true); return { type: 'answer', pick: [opts[0]] }; }
+        if (pr.fx === 'destiny' || pr.fx === 'sled') { by(function (u) { return cardValue(s, p, u); }, true); return { type: 'answer', pick: [opts[0]] }; }
         if (pr.fx === 'discardKid' || pr.fx === 'discardAnimal') { by(hurtScore, true); return { type: 'answer', pick: [opts[0]] }; }
         by(gainScore, true);
         if (pr.fx === 'annie' && gainScore(opts[0]) < cardValue(s, p, pr.c) * 0.8) return { type: 'answer', pick: [] };
